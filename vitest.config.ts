@@ -6,6 +6,7 @@ const SETUP_FILES = ['src/testing/setup.ts'];
 export default defineConfig({
   test: {
     setupFiles: SETUP_FILES,
+    pool: 'threads',
     projects: [
       {
         extends: true,
