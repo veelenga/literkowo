@@ -22,7 +22,7 @@
     "@fontsource/jetbrains-mono": "^5.3.1",
     "@fontsource/nunito": "^5.3.1",
     "@playwright/test": "^1.66.1",
-    "@types/three": "^0.187.0",
+    "@types/three": "^0.188.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.1",
     "jsdom": "^31.3.0",
@@ -37,6 +37,6 @@
   },
   "dependencies": {
     "pure-rand": "^8.4.2",
-    "three": "^0.187.0"
+    "three": "^0.188.0"
   }
 }
