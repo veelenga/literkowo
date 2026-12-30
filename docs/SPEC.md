@@ -187,7 +187,7 @@ Pace:
 More rules:
 
 - Word counts are rounded.
-- Enemies come from anywhere on the spawn arc except a gap of 0.6 radians straight behind the hero (`spawnAngle` in `src/game/SpawnScript.ts`), so the hero never hides a monster from the camera.
+- Enemies never come from straight behind the hero, where the hero would hide them (`spawnAngle` in `src/game/SpawnScript.ts`).
 - Generated words of a `words` stage have at most `round(3 to 5)` letters (`GENERATED_MAX_LENGTH`) and never more than the stage allows, so early levels get generated strings of at most 3 letters. Real words and combos use the full length of the stage.
 - Boss: `round(4 to 14)` words (`BOSS_HITS`), so 6, 7, 9, 12 and 14 for the five bosses, at speed 0.3 to 0.52 (`BOSS_SPEED`). Other enemies in a boss fight use 2 to 5 letters.
 - Mini boss of a review: `round(3 to 5)` words (`MINI_BOSS_HITS`), so 3 in Polana and `las-5`, 4 from `las-10` to `jaskinia-23` and 5 in Wyspa Ogonków, at 0.8 times the speed the review ends with (`MINI_BOSS_SPEED_SHARE`), but never faster than the boss of its region (`BOSS_SPEED` at the boss level). So the `polana-3` mini boss runs at 0.34, just below the Polana boss, and every later mini boss runs at the speed of its region boss. Its words are the review's own words.
@@ -261,7 +261,7 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 - Equipped: at most one pet and one hat. An id the inventory does not own is dropped on load.
 - Word language is set per profile. Today the choices are Polish (default) and English (`WORD_LANGUAGES` in `src/profiles/Profile.ts`).
 - Avatars are character skins: 18 Kenney Blocky Characters with ids `a` to `r`. Portraits are in `public/characters`, 3D models in `public/models/characters` (`src/game/Player.ts`). The skins `a` to `f` are free. The new profile picker shows the other 12 with a lock badge: the price in coins, or the level where the rank opens them. Locked skins cannot be picked there, they come from the shop.
-- Other keys: `literkowo.activeProfile`, `literkowo.uiLanguage`, `literkowo.sound`, `literkowo.music`, `literkowo.quality`, `literkowo.measuredQuality`, `literkowo.qualityCeiling`, `literkowo.onScreenKeyboard`, `literkowo.reducedMotion`, `literkowo.reloadedAfterPreloadError`, `literkowo.rotateHintSeen`. The settings among them belong to the device, not to a profile, see [Settings](#settings).
+- Other keys: `literkowo.activeProfile`, `literkowo.uiLanguage`, `literkowo.sound`, `literkowo.music`, `literkowo.quality`, `literkowo.loweredQuality`, `literkowo.onScreenKeyboard`, `literkowo.reducedMotion`, `literkowo.reloadedAfterPreloadError`, `literkowo.rotateHintSeen`. The settings among them belong to the device, not to a profile, see [Settings](#settings).
 - When a write cannot reach localStorage, because storage is blocked or full, the value stays in memory for the session and `writeStorage` reports it (`src/storage.ts`). The first profile save of a session that stays in memory shows a small notice at the bottom of the screen: "Postęp nie zapisze się na tym urządzeniu. Zapisz go do pliku w ustawieniach" / "Поступ не збережеться на цьому пристрої. Збережи його у файл у налаштуваннях". It does not block the game, fades out after 8 seconds or on a tap, and comes at most once per session (`src/app/saveWatch.ts`, `src/ui/Notice.ts`, copy in `src/i18n/features/notice.ts`). The notice and the rotate hint share one pill (`src/ui/hintPill.ts`).
 - Progress can be saved to a file and loaded back from one in the [Settings](#settings).
 - After the first profile save of a session that reaches localStorage, the game asks the browser to keep its storage with `navigator.storage.persist()`, unless it is kept already (`src/persistentStorage.ts`). The game never waits for the answer, and a refusal or a browser without the API changes nothing.
@@ -950,15 +950,11 @@ Each theme also sets enemy colours, sky, fog, light and a fixed random seed for 
 
 Look:
 
-- The main light of every world comes from the front and the side, so the camera sees the lit side of the hero and the monsters. A weaker rim light from behind sets them off from the background (`addLights` in `src/game/World.ts`).
-- Colours go through neutral tone mapping, which keeps them close to the theme palette. Only things brighter than white glow (`src/game/RenderHost.ts`).
-- Polana, Góry and Wyspa Ogonków have clouds in the sky, and the island has a low sun disc over the sea. The disc is only a picture: it does not light the scene.
-- The ground darkens in the corners below steps and at the foot of cliffs (`src/game/environment/Terrain.ts`), and every surface has a soft pattern of lighter and darker patches (`src/game/environment/materials.ts`).
-
-Word labels:
-
-- Labels never cover each other while there is room above. The label lowest on the screen keeps its place over its enemy, and the ones it would overlap move up just enough, smoothly (`src/game/labelSpread.ts`). The keys of a swarm keep their own ring.
-- A label never moves above the HUD, so labels can still overlap when a crowd reaches the top.
+- The sun shines from the front and the side, with a weaker light from behind (`src/game/World.ts`).
+- Neutral tone mapping keeps colours close to the theme, and only things brighter than white glow (`src/game/RenderHost.ts`).
+- Polana, Góry and Wyspa Ogonków have clouds. The island has a sun disc over the sea.
+- The ground is darker in corners and at the foot of cliffs, with a soft pattern of light and dark patches.
+- Word labels move up when they would cover each other, but never above the HUD (`src/game/labelSpread.ts`).
 
 ## Menus
 
@@ -1062,14 +1058,7 @@ When the screen opens from the map or the profile screen, the row "Kopia postęp
 | "Klawiatura na ekranie" / "Клавіатура на екрані" | Auto, Zawsze, Nigdy          | `literkowo.onScreenKeyboard` | from the next level |
 | "Mniej animacji" / "Менше анімації"              | Auto, Zawsze                 | `literkowo.reducedMotion`    | at once             |
 
-- Graphics quality: Auto starts from a guess about the device and then follows the measured speed (`src/game/autoQuality.ts`). The hint says "Nowa jakość zadziała od następnego poziomu" / "Нова якість діятиме з наступного рівня".
-  - First guess: high. Medium with a touch screen, an Intel, Mali, Adreno or PowerVR graphics chip, less than 8 GB of memory or fewer than 8 cores. Low with less than 4 GB, fewer than 4 cores or software rendering.
-  - After a run that ended with at least 30 steady seconds at full resolution, the next level starts one preset higher.
-  - After a run that ended below a pixel ratio of 1, the next level starts one preset lower, and Auto does not climb back above it on this device.
-  - Software rendering and less than 4 GB of memory always stay on low.
-  - The result is stored per device. Picking Auto again in the settings forgets it and measures afresh.
-  - During a run the resolution follows the frame rate (`src/game/DynamicResolution.ts`): two seconds slower than 50 frames per second lower it, further the slower the frames are, and ten steady seconds raise it by one step of 0.25. A step up that proves too slow is not tried again in that run.
-  - The pixel ratio is at most 2 on high, 1.5 on medium and 1 on low, and never drops below 0.75.
+- Graphics quality: Auto picks a preset for the device (`src/game/quality.ts`). Touch screens and modest graphics chips get medium, weak devices low, all others high. When a run is slower than 50 frames per second for two seconds even at the lowest resolution, Auto uses the next lower preset from then on. Picking Auto again resets that. The hint says "Nowa jakość zadziała od następnego poziomu" / "Нова якість діятиме з наступного рівня".
 - Sound effects and music switch one by one. The sound toggle on the map and in the HUD still switches both together.
 - Interface language: the screen redraws in the chosen language right away. Language names are written in their own language.
 - On screen keyboard, with the hint "Na telefonie. Zadziała od następnego poziomu" / "На телефоні. Діятиме з наступного рівня": see Touch input in [Mobile and tablets](#mobile-and-tablets).
@@ -1105,8 +1094,7 @@ Layout:
 - On phones the profile screen shows a smaller logo and no tagline. The profile cards sit three in a row in portrait and five in a row in landscape, with the level and the stars under the name. The play panel keeps the name, the word language line and Play in one row. In landscape the section title is hidden, and the logo hides while the create panel is open.
 - Touch targets are at least 44 px on touch screens, except the 36 px wide HUD buttons on phones. Hover effects apply only on devices that can hover.
 - The app is `100dvh` tall. The HUD, the keyboard hint, the map header and overlays stay inside the safe area insets.
-- The camera has two poses (`src/game/board.ts`). When the visible part of the stage is at least 1.2 times as wide as it is tall, the camera sits low and shows the landscape up to the sky. On upright phones and tablets it looks from higher up, so the arena fills the tall screen.
-- The horizontal field of view is at least 78 degrees in the low pose and 62 degrees in the high one, so the whole spawn arc stays in frame. The vertical field of view grows when needed and never drops below 50 degrees in the low pose and 42 degrees in the high one.
+- The camera has two poses (`src/game/board.ts`): a low one that shows the landscape up to the sky, and a high one for upright phones and tablets, where the view is less than 1.2 times as wide as it is tall. Both widen the view on narrow screens so the whole spawn arc stays in frame.
 - On phones the camera frames the arena in the band of the stage that the HUD and the native keyboard do not cover, with a 16 px gutter at the sides so whole enemies stay in frame. The view is offset so the arena centre sits in the middle of that band, and the band keeps at least 40% of the stage (`frameBoard`). Word labels stay below the HUD by the label height and above the covered bottom.
 
 Touch input:
@@ -1125,7 +1113,7 @@ Touch input:
 
 Performance:
 
-- In auto quality, touch screens start on the medium preset and move up or down with the measured speed, see Graphics quality in [Settings](#settings). The low preset has a pixel ratio of at most 1, no MSAA, no bloom and a 512 px shadow map (`src/game/quality.ts`).
+- In auto quality, touch screens get at most the medium preset: pixel ratio at most 1.5, dynamic resolution down to 0.75, 2x MSAA, bloom and a 1024 px shadow map (`src/game/quality.ts`).
 - On touch screens and with reduced motion, the 3D hero on the profile screen is a still frame (`src/ui/LivePreview.ts`). Until the model loads, the portrait shows.
 - On touch screens and in the low preset the profile screen backdrop and the map layers stand still (`src/ui/menuMotion.ts`).
 - Reduced motion means the system asks for it or the "Mniej animacji" / "Менше анімації" setting is on Zawsze (`prefersReducedMotion` in `src/ui/motionPreference.ts`). When it is forced, the page gets the `data-reduced-motion` attribute and every CSS animation and transition is cut to 1 ms, as with the system setting.
