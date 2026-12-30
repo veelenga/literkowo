@@ -13,6 +13,7 @@ const isCI = Boolean(process.env.CI);
 export default defineConfig({
   testDir: 'e2e',
   timeout: TEST_TIMEOUT_MS,
+  fullyParallel: true,
   forbidOnly: isCI,
   retries: isCI ? CI_RETRIES : 0,
   reporter: isCI ? [['github'], ['html', { open: 'never' }]] : 'list',
