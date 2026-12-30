@@ -5,8 +5,10 @@ import { NO_MEDAL, nextMedalGoal, type Medal } from '../../arena/medals';
 import { todayOf } from '../../arena/week';
 import { format } from '../../i18n/format';
 import { i18n } from '../../i18n/i18n';
-import { el, icon, svg } from '../dom';
+import { el } from '../dom';
 import '../arena.css';
+import { headerButton } from '../headerButton';
+import { icon } from '../icons';
 
 type MedalKey = 'none' | 'bronze' | 'silver' | 'gold';
 
@@ -18,17 +20,6 @@ const MEDAL_KEYS: Readonly<Record<Medal, MedalKey>> = {
   2: 'silver',
   3: 'gold',
 };
-
-const ARENA_ICON_PATH =
-  'M12 2.2 3.8 5.4v6.1c0 5 3.5 8.9 8.2 10.3 4.7-1.4 8.2-5.3 8.2-10.3V5.4zm0 4.6 1.5 3.1 3.4.4-2.5 2.4.7 3.4-3.1-1.7-3.1 1.7.7-3.4-2.5-2.4 3.4-.4z';
-
-export function arenaIcon(className: string): SVGSVGElement {
-  return svg(
-    'svg',
-    { viewBox: '0 0 24 24', class: className, 'aria-hidden': 'true' },
-    svg('path', { d: ARENA_ICON_PATH, 'fill-rule': 'evenodd' }),
-  );
-}
 
 export function medalName(medal: Medal): string {
   return i18n.t.features.arena.medals[MEDAL_KEYS[medal]];
@@ -72,21 +63,17 @@ export function arenaButton(
   onOpen: () => void,
   today: string = todayOf(),
 ): HTMLElement {
-  const copy = i18n.t.features.arena;
   const waiting = !hasFinishedToday(profile.arena.daily, today);
-  const label = waiting ? `${copy.open}. ${i18n.t.features.daily.waiting}` : copy.open;
-  return el(
-    'button',
-    {
-      class: 'header-button arena-button',
-      title: label,
-      'aria-label': label,
-      onClick: onOpen,
+  return headerButton({
+    symbol: 'arena',
+    name: i18n.t.features.arena.open,
+    className: 'arena-button',
+    news: waiting && {
+      text: i18n.t.features.daily.waiting,
+      dotClass: 'header-button-dot daily-dot',
     },
-    arenaIcon('header-button-icon'),
-    el('span', { class: 'header-button-label', text: copy.open }),
-    waiting ? el('span', { class: 'header-button-dot daily-dot', 'aria-hidden': 'true' }) : null,
-  );
+    onOpen,
+  });
 }
 
 export function dailyMedalDot(

@@ -9,7 +9,8 @@ import type { Profile } from '../profiles/Profile';
 import { PERCENT, SECONDS_PER_MINUTE } from '../units';
 import { characterAvatar } from './CharacterAvatar';
 import { clockText } from './clock';
-import { Counter, el, icon, releaseFocus, restartAnimation } from './dom';
+import { Counter, el, releaseFocus, restartAnimation } from './dom';
+import { icon } from './icons';
 import { playerLevelOf, playerLevelTitle, xpGainText } from './progression';
 import { soundToggle } from './SoundToggle';
 

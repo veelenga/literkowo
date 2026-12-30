@@ -2,7 +2,8 @@ import { MAX_STARS, accuracyPercent, starThresholdPercents } from '../course/sco
 import type { GameResult } from '../game/Game';
 import { format } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
-import { el, icon } from './dom';
+import { el } from './dom';
+import { icon } from './icons';
 import { ResultKeys } from './mastery';
 import type { Overlay } from './overlay';
 import { resultOverlay, statTile, type ResultActions, type ResultRewards } from './ResultOverlay';

@@ -18,6 +18,7 @@ import { i18n } from '../../i18n/i18n';
 import type { Profile } from '../../profiles/Profile';
 import { releasePortraits } from '../CharacterPortraits';
 import { el, toggleChip } from '../dom';
+import { icon, type IconName } from '../icons';
 import { keyLabel } from '../levelKind';
 import { onShortcutKeys, stepWithin } from '../overlay';
 import { stageChips } from '../placement/placementParts';
@@ -25,9 +26,8 @@ import { ShopHero } from '../ShopHero';
 import { shopLink } from '../shopLink';
 import { primaryButton } from '../shortcutHint';
 import { headerCoins, hintedLockBadge, screenHeader } from '../shopParts';
-import { arenaIcon, difficultyName, medalBadge, waveLabel } from './arenaParts';
-import { dailyCard, dailyIcon, isDailyPinned } from './DailyCard';
-import { testIcon } from './testIcon';
+import { difficultyName, medalBadge, waveLabel } from './arenaParts';
+import { dailyCard, isDailyPinned } from './DailyCard';
 
 const ARENA_MODES = ['test', 'daily', 'endless'] as const;
 
@@ -49,6 +49,11 @@ export interface ArenaScreenOptions {
 }
 
 const DEFAULT_MODE: ArenaMode = 'endless';
+const MODE_ICONS = {
+  test: 'test',
+  daily: 'calendar',
+  endless: 'arena',
+} as const satisfies Record<ArenaMode, IconName>;
 const DEFAULT_DIFFICULTY_ID = 'normal';
 const ENTERING_CLASS = 'is-entering';
 const PREVIOUS = -1;
@@ -180,7 +185,7 @@ export class ArenaScreen {
         'aria-pressed': String(active),
         onClick: () => this.pick(mode),
       },
-      el('span', { class: 'arena-mode-art' }, modeIcon(mode)),
+      el('span', { class: 'arena-mode-art' }, icon(MODE_ICONS[mode], 'arena-mode-icon')),
       el('span', { class: 'arena-mode-name', text: modeName(mode) }),
       waiting ? el('span', { class: 'header-button-dot daily-dot', 'aria-hidden': 'true' }) : null,
     );
@@ -352,17 +357,6 @@ function modeName(mode: ArenaMode): string {
       return copy.daily.name;
     case 'endless':
       return copy.arena.endless.name;
-  }
-}
-
-function modeIcon(mode: ArenaMode): SVGSVGElement {
-  switch (mode) {
-    case 'test':
-      return testIcon('arena-mode-icon');
-    case 'daily':
-      return dailyIcon('arena-mode-icon');
-    case 'endless':
-      return arenaIcon('arena-mode-icon');
   }
 }
 

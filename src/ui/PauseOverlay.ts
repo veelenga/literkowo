@@ -1,7 +1,8 @@
 import type { KeyStats } from '../course/keyStats';
 import { formatParts } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
-import { el, icon } from './dom';
+import { el } from './dom';
+import { icon } from './icons';
 import { keyHeatmap } from './KeyHeatmap';
 import { createOverlay, onShortcutKeys, type Overlay } from './overlay';
 import { settingsTextButton } from './settingsParts';

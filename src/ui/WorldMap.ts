@@ -3,7 +3,8 @@ import { courseFor, type Course } from '../course/course';
 import { MAX_STARS } from '../course/scoring';
 import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
-import { el, icon, prefersReducedMotion, svg, trustedSvg } from './dom';
+import { el, prefersReducedMotion, svg, trustedSvg } from './dom';
+import { icon } from './icons';
 import {
   journeyLayout,
   journeyPath,

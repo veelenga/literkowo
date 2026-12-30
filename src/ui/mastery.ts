@@ -7,7 +7,8 @@ import type { KeyReport } from '../game/KeyTracker';
 import { format } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
 import { PERCENT } from '../units';
-import { el, icon, prefersReducedMotion } from './dom';
+import { el, prefersReducedMotion } from './dom';
+import { icon } from './icons';
 import './mastery.css';
 
 const METER_CAP = 'A';

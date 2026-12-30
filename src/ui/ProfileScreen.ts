@@ -14,7 +14,8 @@ import { dailyMedalDot } from './arena/arenaParts';
 import { avatarPicker } from './AvatarPicker';
 import { characterAvatar } from './CharacterAvatar';
 import { releasePortraits } from './CharacterPortraits';
-import { el, icon, prefersReducedMotion, svg, toggleChip } from './dom';
+import { el, prefersReducedMotion, toggleChip } from './dom';
+import { icon } from './icons';
 import { keepDockBelowRow, type StopDock } from './landing/dockRow';
 import { LandingBackdrop } from './landing/LandingBackdrop';
 import { livePreview, outfitOf } from './LivePreview';
@@ -35,9 +36,6 @@ const TILE_SELECTOR = ':scope > .profile-card';
 const NOT_FOUND = -1;
 const PREVIOUS = -1;
 const NEXT = 1;
-const PLAY_ICON_PATH =
-  'M8 5.6v12.8a1 1 0 0 0 1.5.86l10.4-6.4a1 1 0 0 0 0-1.72L9.5 4.74A1 1 0 0 0 8 5.6z';
-
 interface Actions {
   onPlay: (profile: Profile) => void;
   onSettings: () => void;
@@ -260,7 +258,7 @@ export class ProfileScreen {
           class: 'button button-primary button-large play-button',
           onClick: () => this.actions.onPlay(profile),
         },
-        playIcon(),
+        icon('play', 'play-icon'),
         t.play,
         primaryHint(),
       ),
@@ -395,12 +393,4 @@ function showOnStage(stage: HTMLElement, character: string): void {
 
 function scrollBehavior(): ScrollBehavior {
   return prefersReducedMotion() ? 'auto' : 'smooth';
-}
-
-function playIcon(): SVGSVGElement {
-  return svg(
-    'svg',
-    { viewBox: '0 0 24 24', class: 'play-icon', 'aria-hidden': 'true' },
-    svg('path', { d: PLAY_ICON_PATH }),
-  );
 }

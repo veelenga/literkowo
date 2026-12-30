@@ -152,31 +152,6 @@ export class Counter {
   }
 }
 
-const ICON_PATHS = {
-  star: 'M12 2.6l2.83 5.95 6.53.78-4.82 4.49 1.25 6.46L12 17.1l-5.79 3.18 1.25-6.46-4.82-4.49 6.53-.78z',
-  heart:
-    'M12 20.5C6 16.2 2.5 12.9 2.5 8.9 2.5 6 4.7 3.8 7.5 3.8c1.9 0 3.5 1 4.5 2.6 1-1.6 2.6-2.6 4.5-2.6 2.8 0 5 2.2 5 5.1 0 4-3.5 7.3-9.5 11.6z',
-  crown: 'M3 8l4.5 3.5L12 4l4.5 7.5L21 8l-1.8 9.5H4.8zM4.8 19h14.4v2.2H4.8z',
-  lock: 'M7 10V7.5a5 5 0 0 1 10 0V10h.5a1.5 1.5 0 0 1 1.5 1.5v8a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 5 19.5v-8A1.5 1.5 0 0 1 6.5 10zm2.2 0h5.6V7.5a2.8 2.8 0 0 0-5.6 0z',
-  pause: 'M6.5 4.5h4v15h-4zM13.5 4.5h4v15h-4z',
-  keyboard:
-    'M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2zm1 3v2h2V8zm3 0v2h2V8zm3 0v2h2V8zm3 0v2h2V8zm3 0v2h2V8zM5 11v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zm3 0v2h2v-2zM7 14.5v2h10v-2z',
-  soundOn:
-    'M3 9.5h3.8L12 5v14l-5.2-4.5H3zM15.2 8.6a4.6 4.6 0 0 1 0 6.8l-1.3-1.4a2.7 2.7 0 0 0 0-4zm2.6-2.8a8.4 8.4 0 0 1 0 12.4l-1.3-1.4a6.5 6.5 0 0 0 0-9.6z',
-  soundOff:
-    'M3 9.5h3.8L12 5v14l-5.2-4.5H3zm12.1-.9 2.2 2.2 2.2-2.2 1.4 1.4-2.2 2.2 2.2 2.2-1.4 1.4-2.2-2.2-2.2 2.2-1.4-1.4 2.2-2.2-2.2-2.2z',
-} as const;
-
-export type IconName = keyof typeof ICON_PATHS;
-
-export function icon(name: IconName, className: string): SVGSVGElement {
-  return svg(
-    'svg',
-    { viewBox: '0 0 24 24', class: className, 'aria-hidden': 'true' },
-    svg('path', { d: ICON_PATHS[name], 'fill-rule': 'evenodd' }),
-  );
-}
-
 export function fingerColor(finger: string | undefined): string {
   return `var(--finger-${finger ?? 'thumb'})`;
 }

@@ -26,6 +26,7 @@ import { PERCENT } from '../units';
 import { releasePortraits } from './CharacterPortraits';
 import { confetti } from './confetti';
 import { el, toggleChip, type Child } from './dom';
+import { icon } from './icons';
 import { itemPreview, releaseItemPreviews } from './ItemPreviews';
 import { coinIcon } from './progression';
 import { ShopHero } from './ShopHero';
@@ -38,7 +39,7 @@ import {
   rankTitle,
   trophyCopy,
 } from './shopCopy';
-import { headerCoins, lockBadge, screenHeader, shopIcon } from './shopParts';
+import { headerCoins, lockBadge, screenHeader } from './shopParts';
 
 export type ShopTab = ItemKind | 'trophy';
 
@@ -247,7 +248,7 @@ function powerNote(power: string): HTMLElement {
   return el(
     'p',
     { class: 'shop-item-power' },
-    shopIcon('bolt', 'shop-item-power-icon'),
+    icon('bolt', 'shop-item-power-icon'),
     el('span', { text: power }),
   );
 }
@@ -292,7 +293,7 @@ function trophyCard(
       class: earned ? 'shop-item shop-trophy is-earned' : 'shop-item shop-trophy is-locked',
       style: `--trophy: ${trophy.color}`,
     },
-    el('div', { class: 'shop-item-art' }, shopIcon('trophy', 'shop-trophy-icon')),
+    el('div', { class: 'shop-item-art' }, icon('trophy', 'shop-trophy-icon')),
     el('h3', { class: 'shop-item-name', text: name }),
     el('p', { class: 'shop-item-text', text: hint }),
     earned ? null : el('div', { class: 'shop-item-footer' }, trophyGoal(progress)),
