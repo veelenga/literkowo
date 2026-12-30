@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { softGlowTexture } from '../../effects/glowAssets';
-import { withLuminance } from '../../effects/luminance';
+import { withLuminance, WHITE } from '../../effects/luminance';
 
 type Strand = THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
 
@@ -13,7 +13,6 @@ const STRAND_LUMINANCE = 2;
 const CORE_WHITENESS = 0.6;
 const FLASH_SIZE = 1.6;
 const FLASH_LUMINANCE = 2.5;
-const WHITE = new THREE.Color(0xffffff);
 const POSITION_COMPONENTS = 3;
 
 export class ZapBolt {

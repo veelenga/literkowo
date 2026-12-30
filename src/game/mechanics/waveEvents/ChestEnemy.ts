@@ -1,7 +1,7 @@
 import type * as THREE from 'three';
 import type { EnemyBody, EnemyLook } from '../../Enemy';
 import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
+import { STILL } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
 import { cachedGeometry } from '../enemyTypes/bodies';
 import { EventEnemy, type EventHost } from './EventEnemy';
@@ -15,7 +15,6 @@ const LOOK: EnemyLook = { shape: 'orb', colors: [0xffc63a, 0xffb52a] };
 const WADDLE = { speed: 10, angle: 0.12 };
 const HOVER = 0.4;
 const LABEL_GAP = 1.2;
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 
 const CHEST: readonly Block[] = [
   { size: [0.9, 0.5, 0.6] },

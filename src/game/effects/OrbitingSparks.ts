@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../../angles';
 import { createAssetCache } from '../assetCache';
-import { withLuminance } from './luminance';
+import { withLuminance, WHITE } from './luminance';
 
 const SPARK_SIZE = 0.09;
 const SPARK_SPIN = 4;
@@ -14,7 +14,6 @@ const TWINKLE_SPEED = 11;
 const TWINKLE_AMOUNT = 0.35;
 const SPARK_LUMINANCE = 2.8;
 const SPARK_WHITENESS = 0.3;
-const WHITE = new THREE.Color(0xffffff);
 
 interface Orbit {
   mesh: THREE.Mesh;

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { disposeObject } from '../disposal';
 import { easeOutCubic } from './easing';
 import { groundPlaneGeometry, shockwaveTexture } from './glowAssets';
-import { withLuminance } from './luminance';
+import { withLuminance, WHITE } from './luminance';
 
 interface PulseTint {
   luminance: number;
@@ -30,7 +30,6 @@ interface Pulse extends PulseVisual {
 
 export const GROUND_RING_LIFT = 0.07;
 
-const WHITE = new THREE.Color(0xffffff);
 const FULL_OPACITY = 1;
 
 export function groundRing(): PulseVisual {

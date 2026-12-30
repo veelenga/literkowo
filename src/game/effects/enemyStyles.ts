@@ -17,6 +17,8 @@ export interface BobMotion {
   ripple: number;
 }
 
+export const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
+
 export interface ShapeStyle {
   shellOpacity: number;
   shellShade: number;

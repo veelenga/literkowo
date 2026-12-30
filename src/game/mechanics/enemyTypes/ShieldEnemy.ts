@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { el } from '../../../ui/dom';
-import { typedParts, type EnemyBody, type EnemyLook, type LabelMode } from '../../Enemy';
+import { MASK_CHAR, typedParts, type EnemyBody, type EnemyLook, type LabelMode } from '../../Enemy';
 import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
@@ -16,7 +16,6 @@ const SHIELD_COLOR = new THREE.Color(0xb8cce0);
 const SHIELD = { distance: 0.5, metalness: 0.6, roughness: 0.35, emissive: 0x2a4a6a, glow: 0.5 };
 const HOVER = 0.6;
 const LABEL_GAP = 1.4;
-const MASK_CHAR = '•';
 const KEY_CLASS = 'shield-key';
 const MASK_CLASS = 'shield-mask';
 const BOB: BobMotion = { speed: 3, height: 0.05, ripple: 0.3 };

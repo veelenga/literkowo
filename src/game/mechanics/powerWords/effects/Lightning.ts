@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { softGlowTexture } from '../../../effects/glowAssets';
 import { traceJaggedPath } from '../../../effects/jaggedPath';
-import { withLuminance } from '../../../effects/luminance';
+import { withLuminance, WHITE } from '../../../effects/luminance';
 
 type BoltLine = THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
 
@@ -28,7 +28,6 @@ const FLASH_START_SCALE = 0.4;
 const FLASH_WHITENESS = 0.5;
 const CORE_WHITENESS = 0.7;
 const FLASH_LUMINANCE = 3;
-const WHITE = new THREE.Color(0xffffff);
 
 export class Lightning {
   readonly group = new THREE.Group();

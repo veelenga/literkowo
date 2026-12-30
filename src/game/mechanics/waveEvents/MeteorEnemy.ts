@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { EnemyBody, EnemyLook } from '../../Enemy';
 import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
+import { STILL } from '../../effects/enemyStyles';
 import { softGlowTexture } from '../../effects/glowAssets';
 import { withLuminance } from '../../effects/luminance';
 import { cachedGeometry } from '../enemyTypes/bodies';
@@ -17,7 +17,6 @@ const FADE_SECONDS = 0.5;
 const FALL_OFFSET = 2.5;
 const HOVER = 0.42;
 const LABEL_GAP = 1.2;
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 const LOOK: EnemyLook = { shape: 'wisp', colors: [0xff7a1a, 0xff4a2a, 0xffb02a], scale: 1 };
 const STREAK = { puffs: 5, spacing: 0.5, lean: 0.12, size: 0.34, shrink: 0.15, opacity: 0.8 };
 const HALO = { size: 1.9, luminance: 1.3, flickerSpeed: 17, flickerAmount: 0.08 };

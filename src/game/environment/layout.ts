@@ -1,6 +1,8 @@
 import { CAMERA_Z, CLEARING_RADIUS } from '../board';
 import type { Region } from './scatter';
 
+export const CELL = 1.2;
+
 export const ARENA = {
   clearing: CLEARING_RADIUS,
   walkable: 14.5,

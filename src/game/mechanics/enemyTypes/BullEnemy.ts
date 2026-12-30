@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { SPAWN_RADIUS } from '../../board';
 import type { EnemyBody, EnemyLook } from '../../Enemy';
 import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
+import { STILL } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
 import { cachedGeometry } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
@@ -19,7 +19,6 @@ const STAMP_HOP = 0.12;
 const LEAN = { charge: 0.35, stun: -0.3 };
 const HOVER = 0.5;
 const LABEL_GAP = 1.3;
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 const LOOK: EnemyLook = { shape: 'orb', colors: [0xc0563a, 0xd8743a, 0xb04a4a] };
 
 const BULL: readonly Block[] = [

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../../angles';
-import { withLuminance } from './luminance';
+import { withLuminance, WHITE } from './luminance';
 
 const GRAVITY = -16;
 const MIN_SPEED = 4;
@@ -23,7 +23,6 @@ const EMISSIVE_STRENGTH = 0.9;
 const ROUGHNESS = 0.25;
 const METALNESS = 0.15;
 const EMISSIVE_CHUNK = '#include <emissivemap_fragment>';
-const WHITE = new THREE.Color(0xffffff);
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
 interface Fragment {

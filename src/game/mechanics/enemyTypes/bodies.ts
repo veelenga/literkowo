@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { createAssetCache } from '../../assetCache';
 import type { EnemyBody } from '../../Enemy';
 import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
+import { STILL, type BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
 
 const JUMPER_HOVER = 0.38;
@@ -12,7 +12,6 @@ const SWARM_HOVER = 1.05;
 export const BALLOON_KNOT_DROP = 0.56;
 export const BAT_SHOULDER = 0.17;
 
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 const BALLOON_BOB: BobMotion = { speed: 1.6, height: 0.12, ripple: 0.25 };
 const BAT_BOB: BobMotion = { speed: 5, height: 0.14, ripple: 0.2 };
 const SWARM_BOB: BobMotion = { speed: 3.2, height: 0.12, ripple: 0.5 };

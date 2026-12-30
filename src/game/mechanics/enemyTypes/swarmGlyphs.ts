@@ -1,7 +1,7 @@
 import { FULL_TURN } from '../../../angles';
 import { systemRandom } from '../../../random';
 import { el } from '../../../ui/dom';
-import type { LabelMode } from '../../Enemy';
+import { MASK_CHAR, type LabelMode } from '../../Enemy';
 
 export interface GlyphSpot {
   readonly x: number;
@@ -14,7 +14,6 @@ export const NEXT_CLASS = 'is-next';
 
 const SPREAD = { x: 2.3, y: 1.15 };
 const ANGLE_JITTER = 0.35;
-const MASK_CHAR = '•';
 const UNIT = 'em';
 const GLYPH_X = '--glyph-x';
 const GLYPH_Y = '--glyph-y';

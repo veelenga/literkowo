@@ -1,14 +1,13 @@
 import '../../../ui/actionEvents.css';
 import type * as THREE from 'three';
 import { Enemy, themedBody, type EnemyBody, type EnemyLook } from '../../Enemy';
-import { bobOffset, type BobMotion } from '../../effects/enemyStyles';
+import { bobOffset, STILL, type BobMotion } from '../../effects/enemyStyles';
 import type { EnemyShape } from '../../themes';
 
 export const TWIN_TAG = 'twin';
 const TWIN_SCALE = 0.85;
 
 const TWIN_BOB: BobMotion = { speed: 3.2, height: 0.22, ripple: 0 };
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 const LABEL_CLASS = 'is-twin';
 
 export interface TwinGroup {

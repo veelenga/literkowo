@@ -49,7 +49,7 @@ const CORE_ROUGHNESS = 0.35;
 const BURST_DROP = 0.8;
 const FROZEN_GLOW = 0.25;
 const FREEZE_RATE = 10;
-const MASK_CHAR = '•';
+export const MASK_CHAR = '•';
 const DONE_CLASS = 'done';
 const REST_CLASS = 'rest';
 
