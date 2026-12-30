@@ -14,7 +14,7 @@ import {
 } from './formFactor';
 import { REDUCED_MOTION_CHOICES, readReducedMotion, saveReducedMotion } from './motionPreference';
 import { claimEscapeKey, createOverlay, type Overlay } from './overlay';
-import { choiceChips, switchToggle } from './settingsControls';
+import { choiceChips, switchToggle, type ChoiceChipsOptions } from './settingsControls';
 import './settings.css';
 import { screenHeader } from './shopParts';
 
@@ -43,6 +43,7 @@ export class SettingsScreen {
   }
 
   private render(): void {
+    const copy = i18n.t.features.settings;
     this.element.replaceChildren(
       this.header(),
       el(
@@ -52,8 +53,8 @@ export class SettingsScreen {
           'section',
           { class: 'panel settings-panel' },
           qualityRow(),
-          soundEffectsRow(),
-          musicRow(),
+          soundRow(copy.effects, sfx),
+          soundRow(copy.music, music),
           this.languageRow(),
           keyboardRow(),
           motionRow(),
@@ -84,19 +85,16 @@ export class SettingsScreen {
 
   private languageRow(): HTMLElement {
     const copy = i18n.t.features.settings;
-    return settingRow(
-      copy.language,
-      choiceChips({
-        label: copy.language,
-        choices: UI_LANGUAGES,
-        current: i18n.current,
-        names: copy.languages,
-        onPick: (language) => {
-          i18n.set(language);
-          this.render();
-        },
-      }),
-    );
+    return choiceRow({
+      label: copy.language,
+      choices: UI_LANGUAGES,
+      current: i18n.current,
+      names: copy.languages,
+      onPick: (language) => {
+        i18n.set(language);
+        this.render();
+      },
+    });
   }
 }
 
@@ -131,71 +129,58 @@ export function settingsOverlay(actions: SettingsActions): Overlay {
 
 function qualityRow(): HTMLElement {
   const copy = i18n.t.features.quality;
-  return settingRow(
-    copy.title,
-    choiceChips({
-      label: copy.title,
-      choices: QUALITY_CHOICES,
-      current: readQualityChoice(),
-      names: copy.options,
-      onPick: saveQualityChoice,
-    }),
-    copy.hint,
-  );
-}
-
-function soundEffectsRow(): HTMLElement {
-  const label = i18n.t.features.settings.effects;
-  return switchRow(
-    label,
-    switchToggle({ label, enabled: sfx.enabled, onChange: (on) => sfx.setEnabled(on) }),
-  );
-}
-
-function musicRow(): HTMLElement {
-  const label = i18n.t.features.settings.music;
-  return switchRow(
-    label,
-    switchToggle({ label, enabled: music.enabled, onChange: (on) => music.setEnabled(on) }),
-  );
+  return choiceRow({
+    label: copy.title,
+    hint: copy.hint,
+    choices: QUALITY_CHOICES,
+    current: readQualityChoice(),
+    names: copy.options,
+    onPick: saveQualityChoice,
+  });
 }
 
 function keyboardRow(): HTMLElement {
   const copy = i18n.t.features.settings.keyboard;
-  return settingRow(
-    copy.title,
-    choiceChips({
-      label: copy.title,
-      choices: ON_SCREEN_KEYBOARD_CHOICES,
-      current: readOnScreenKeyboard(),
-      names: copy.options,
-      onPick: saveOnScreenKeyboard,
-    }),
-    copy.hint,
-  );
+  return choiceRow({
+    label: copy.title,
+    hint: copy.hint,
+    choices: ON_SCREEN_KEYBOARD_CHOICES,
+    current: readOnScreenKeyboard(),
+    names: copy.options,
+    onPick: saveOnScreenKeyboard,
+  });
 }
 
 function motionRow(): HTMLElement {
   const copy = i18n.t.features.settings.motion;
-  return settingRow(
-    copy.title,
-    choiceChips({
-      label: copy.title,
-      choices: REDUCED_MOTION_CHOICES,
-      current: readReducedMotion(),
-      names: copy.options,
-      onPick: saveReducedMotion,
-    }),
-    copy.hint,
-  );
+  return choiceRow({
+    label: copy.title,
+    hint: copy.hint,
+    choices: REDUCED_MOTION_CHOICES,
+    current: readReducedMotion(),
+    names: copy.options,
+    onPick: saveReducedMotion,
+  });
+}
+
+function choiceRow<T extends string>({
+  hint,
+  ...options
+}: ChoiceChipsOptions<T> & { readonly hint?: string }): HTMLElement {
+  return settingRow(options.label, choiceChips(options), hint);
+}
+
+function soundRow(label: string, sound: typeof sfx | typeof music): HTMLElement {
+  const toggle = switchToggle({
+    label,
+    enabled: sound.enabled,
+    onChange: (on) => sound.setEnabled(on),
+  });
+  return el('div', { class: 'settings-row is-inline' }, rowText(label), toggle);
 }
 
 function settingRow(title: string, control: HTMLElement, hint?: string): HTMLElement {
   return el('div', { class: 'settings-row' }, rowText(title, hint), control);
-}
-
-function switchRow(title: string, control: HTMLElement): HTMLElement {
-  return el('div', { class: 'settings-row is-inline' }, rowText(title), control);
 }
 
 function rowText(title: string, hint?: string): HTMLElement {

@@ -14,12 +14,13 @@ import { dailyMedalDot } from './arena/arenaParts';
 import { avatarPicker } from './AvatarPicker';
 import { characterAvatar } from './CharacterAvatar';
 import { releasePortraits } from './CharacterPortraits';
-import { el, prefersReducedMotion, toggleChip } from './dom';
+import { el, toggleChip } from './dom';
 import { icon } from './icons';
 import { keepDockBelowRow, type StopDock } from './landing/dockRow';
 import { LandingBackdrop } from './landing/LandingBackdrop';
 import { livePreview, outfitOf } from './LivePreview';
 import { hasAmbientMotion } from './menuMotion';
+import { scrollBehavior } from './motionPreference';
 import { onShortcutKeys } from './overlay';
 import { coinPill, levelBadge } from './progression';
 import { choiceChips } from './settingsControls';
@@ -389,8 +390,4 @@ function showOnStage(stage: HTMLElement, character: string): void {
   const avatar = characterAvatar(character);
   stage.replaceChildren(...stageLights(), avatar);
   livePreview.show(avatar, outfitOf(character));
-}
-
-function scrollBehavior(): ScrollBehavior {
-  return prefersReducedMotion() ? 'auto' : 'smooth';
 }

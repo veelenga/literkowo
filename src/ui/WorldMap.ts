@@ -3,7 +3,7 @@ import { courseFor, type Course } from '../course/course';
 import { MAX_STARS } from '../course/scoring';
 import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
-import { el, prefersReducedMotion, svg, trustedSvg } from './dom';
+import { el, svg, trustedSvg } from './dom';
 import { icon } from './icons';
 import {
   journeyLayout,
@@ -20,14 +20,15 @@ import { ART_HEIGHT, ART_WIDTH, CEILING_HEIGHT, regionArt, type ArtLayer } from 
 import { keyLabel, levelTitle } from './levelKind';
 import { keyDots, masteryMeter } from './mastery';
 import { hasAmbientMotion } from './menuMotion';
+import { scrollBehavior, prefersReducedMotion } from './motionPreference';
 import { onShortcutKeys, stepWithin } from './overlay';
 import './courseMap.css';
 import { outfitAvatar, releaseOutfitAvatars } from './OutfitAvatar';
 import { primaryHint } from './shortcutHint';
+import { starMarks } from './starMarks';
 import './worldMap.css';
 
-const STAR_BASE_DELAY_MS = 260;
-const STAR_STAGGER_MS = 110;
+const LEVEL_STARS = { className: 'level-stars', delayMs: 260, staggerMs: 110 };
 const BOSS_FACE = '🌑';
 const KIND_BADGES: Readonly<Partial<Record<LevelKind, string>>> = { learn: '✨', review: '👑' };
 const HALF = 2;
@@ -264,7 +265,7 @@ export class WorldMap {
       state === 'current' ? this.hero() : null,
       this.node(level, state),
       state === 'current' ? el('span', { class: 'node-tag' }, i18n.t.play, primaryHint()) : null,
-      state === 'done' ? this.stars(level) : null,
+      state === 'done' ? starMarks(this.starsOf(level), LEVEL_STARS) : null,
     );
   }
 
@@ -302,19 +303,6 @@ export class WorldMap {
     return el('span', { class: 'level-label', text: keyLabel(level.focusKeys) });
   }
 
-  private stars(level: Level): HTMLElement {
-    const earned = this.starsOf(level);
-    return el(
-      'span',
-      { class: 'level-stars', 'aria-label': `${earned} / ${MAX_STARS}` },
-      ...Array.from({ length: MAX_STARS }, (_, index) => {
-        const star = icon('star', index < earned ? 'star is-earned' : 'star');
-        star.style.setProperty('--delay', `${STAR_BASE_DELAY_MS + index * STAR_STAGGER_MS}ms`);
-        return star;
-      }),
-    );
-  }
-
   private stateOf(level: Level): NodeState {
     if (!this.isUnlocked(level)) return 'locked';
     if (this.starsOf(level) > 0) return 'done';
@@ -329,10 +317,6 @@ export class WorldMap {
   private isUnlocked(level: Level): boolean {
     return this.course.isUnlocked(level, this.profile);
   }
-}
-
-function scrollBehavior(): ScrollBehavior {
-  return prefersReducedMotion() ? 'auto' : 'smooth';
 }
 
 function stopStyle(point: JourneyStop, band: BandLayout): string {

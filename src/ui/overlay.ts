@@ -6,7 +6,8 @@ export interface Overlay {
 type Cleanup = () => void;
 
 export const KEY_READY_MS = 600;
-const ESCAPE_KEY = 'Escape';
+export const PRIMARY_KEY = 'Enter';
+export const CLOSE_KEY = 'Escape';
 
 export function createOverlay(element: HTMLElement, ...cleanups: Cleanup[]): Overlay {
   let disposed = false;
@@ -30,7 +31,7 @@ export function onWindowKey(handler: KeyHandler): Cleanup {
 
 export function claimEscapeKey(handler: () => void): Cleanup {
   const listener = (event: KeyboardEvent): void => {
-    if (event.key !== ESCAPE_KEY) return;
+    if (event.key !== CLOSE_KEY) return;
     event.preventDefault();
     event.stopImmediatePropagation();
     handler();
@@ -41,8 +42,6 @@ export function claimEscapeKey(handler: () => void): Cleanup {
 
 export type ShortcutKeys = Readonly<Partial<Record<string, () => void>>>;
 
-export const PRIMARY_KEY = 'Enter';
-export const CLOSE_KEY = 'Escape';
 const REPEATABLE_KEYS: ReadonlySet<string> = new Set([
   'ArrowLeft',
   'ArrowRight',

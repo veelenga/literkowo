@@ -1,6 +1,7 @@
 import { sfx } from '../audio/Sfx';
 import { confetti } from './confetti';
-import { Counter, el, prefersReducedMotion } from './dom';
+import { Counter, el } from './dom';
+import { prefersReducedMotion } from './motionPreference';
 import { CLOSE_KEY, createOverlay, onCardKeys, PRIMARY_KEY, type Overlay } from './overlay';
 import { ResultProgress, type EarnedRewards } from './ResultProgress';
 import { treasuresNote, type OpenShop, type Treasures } from './resultTreasures';
