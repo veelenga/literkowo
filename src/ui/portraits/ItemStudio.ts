@@ -6,10 +6,9 @@ import { buildPet, type PetModel } from '../../game/cosmetics/pets';
 import { disposeObject } from '../../game/disposal';
 import type { PortraitRenderer } from '../CharacterPortraits';
 import { canvasToDataUrl } from './canvasImage';
-import { createCharacterRenderer, createLights } from './characterStage';
+import { createLights, createStillRenderer, releaseRenderer } from './characterStage';
 
 const PREVIEW_SIZE = 256;
-const PREVIEW_PIXEL_RATIO = 1;
 const FIELD_OF_VIEW = 30;
 const NEAR_PLANE = 0.05;
 const FAR_PLANE = 60;
@@ -30,14 +29,12 @@ interface Pose {
 }
 
 export class ItemStudio implements PortraitRenderer {
-  private readonly renderer = createCharacterRenderer({ preserveDrawingBuffer: true });
+  private readonly renderer = createStillRenderer(PREVIEW_SIZE, PREVIEW_SIZE);
   private readonly scene = new THREE.Scene();
   private readonly camera = new THREE.PerspectiveCamera(FIELD_OF_VIEW, 1, NEAR_PLANE, FAR_PLANE);
   private closed = false;
 
   constructor() {
-    this.renderer.setPixelRatio(PREVIEW_PIXEL_RATIO);
-    this.renderer.setSize(PREVIEW_SIZE, PREVIEW_SIZE, false);
     this.scene.add(...createLights());
   }
 
@@ -55,8 +52,7 @@ export class ItemStudio implements PortraitRenderer {
   dispose(): void {
     this.closed = true;
     disposeObject(this.scene);
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    releaseRenderer(this.renderer);
   }
 
   private frame({ model, elevation }: Pose): void {

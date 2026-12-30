@@ -3,7 +3,7 @@ import type { HatSpec, PetSpec } from '../../course/shop';
 import type { PetModel } from '../../game/cosmetics/pets';
 import { disposeObject } from '../../game/disposal';
 import { MS_PER_SECOND } from '../../units';
-import { createCharacterRenderer, IdleCharacter } from './characterStage';
+import { createCharacterRenderer, IdleCharacter, releaseRenderer } from './characterStage';
 import { OutfitStage, STILL_POSE_TIME, wearHat, type Outfit } from './outfitStage';
 
 export interface OutfitViewOptions {
@@ -73,8 +73,7 @@ export class OutfitView {
     this.character?.model.dispose();
     this.removePet();
     this.stage.dispose();
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    releaseRenderer(this.renderer);
   }
 
   private attachTo(host: HTMLElement): void {

@@ -26,6 +26,7 @@ const FILL_LIGHT = { color: 0xb4caff, intensity: 0.9, position: [-3.2, 1.4, 1.6]
 const SKY_LIGHT = { sky: 0xfff4e2, ground: 0x4a4f7a, intensity: 1.3 } as const;
 const SHADOW_OPACITY = 0.3;
 
+const STILL_PIXEL_RATIO = 1;
 const EXPOSURE = 1.05;
 const TRANSPARENT = 0x000000;
 const IDLE_POSE_TIME = 0.35;
@@ -45,6 +46,18 @@ export function createCharacterRenderer(options: RendererOptions = {}): THREE.We
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = EXPOSURE;
   return renderer;
+}
+
+export function createStillRenderer(width: number, height: number): THREE.WebGLRenderer {
+  const renderer = createCharacterRenderer({ preserveDrawingBuffer: true });
+  renderer.setPixelRatio(STILL_PIXEL_RATIO);
+  renderer.setSize(width, height, false);
+  return renderer;
+}
+
+export function releaseRenderer(renderer: THREE.WebGLRenderer): void {
+  renderer.dispose();
+  renderer.forceContextLoss();
 }
 
 export class CharacterStage {

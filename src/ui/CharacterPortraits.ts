@@ -11,9 +11,9 @@ type FrameScheduler = (callback: () => void) => void;
 export interface PortraitCacheOptions<Subject = string> {
   createRenderer: PortraitRendererFactory<Subject>;
   keyOf: (subject: Subject) => string;
-  scheduleFrame: FrameScheduler;
+  scheduleFrame?: FrameScheduler;
   rosterSize: number;
-  idleReleaseMs: number;
+  idleReleaseMs?: number;
 }
 
 const CANCELLED_ERROR = 'Portrait request was cancelled';
@@ -46,7 +46,15 @@ export class PortraitCache<Subject = string> {
   private idleRelease: ReturnType<typeof setTimeout> | undefined;
   private draining = false;
 
-  constructor(private readonly options: PortraitCacheOptions<Subject>) {}
+  private readonly options: Required<PortraitCacheOptions<Subject>>;
+
+  constructor(options: PortraitCacheOptions<Subject>) {
+    this.options = {
+      scheduleFrame: onNextAnimationFrame,
+      idleReleaseMs: IDLE_RELEASE_MS,
+      ...options,
+    };
+  }
 
   cached(subject: Subject): string | undefined {
     return this.portraits.get(this.options.keyOf(subject));
@@ -162,9 +170,7 @@ function onNextAnimationFrame(callback: () => void): void {
 const portraits = new PortraitCache({
   createRenderer: loadStudio,
   keyOf: (character) => character,
-  scheduleFrame: onNextAnimationFrame,
   rosterSize: AVATARS.length,
-  idleReleaseMs: IDLE_RELEASE_MS,
 });
 
 export function portraitFor(character: string): Promise<string> {
