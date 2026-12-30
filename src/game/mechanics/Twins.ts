@@ -3,7 +3,7 @@ import { FULL_TURN } from '../../angles';
 import { format } from '../../i18n/format';
 import { i18n } from '../../i18n/i18n';
 import type { RandomSource } from '../../random';
-import { Enemy } from '../Enemy';
+import { Enemy, isPlainEnemy, themedLook } from '../Enemy';
 import type { PhaseKind } from '../RunPlan';
 import { hasForestMechanics } from './actionEvents/regions';
 import type { Mechanic, MechanicContext } from './Mechanic';
@@ -102,9 +102,14 @@ export class Twins implements Mechanic {
     group: TwinGroup,
   ): TwinEnemy {
     const { theme, phase } = this.context;
-    const look = { shape: theme.enemyShape, colors: theme.enemyColors };
     const placement = { lateral: slot.lateral, aim: slotAim(anchor, slot), group };
-    return new TwinEnemy(word, this.context.createLabel(), phase.speed, look, placement);
+    return new TwinEnemy(
+      word,
+      this.context.createLabel(),
+      phase.speed,
+      themedLook(theme),
+      placement,
+    );
   }
 
   private shape(): FormationShape {
@@ -130,10 +135,6 @@ export class Twins implements Mechanic {
     this.arc.show(byLateral(chain).map((twin) => twin.burstPosition));
     this.context.announce(format(i18n.t.features.twins.chain, { count }), 'callout', CHAIN_ACCENT);
   }
-}
-
-function isPlainEnemy(enemy: Enemy): boolean {
-  return Object.getPrototypeOf(enemy) === Enemy.prototype;
 }
 
 function byLateral(chain: readonly TwinEnemy[]): TwinEnemy[] {

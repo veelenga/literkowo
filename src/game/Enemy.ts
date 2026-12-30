@@ -17,7 +17,7 @@ import {
   type ShapeStyle,
 } from './effects/enemyStyles';
 import { setEmissiveLuminance } from './effects/luminance';
-import type { EnemyShape } from './themes';
+import type { EnemyShape, Theme } from './themes';
 
 const HOVER_HEIGHT = 1.1;
 const LABEL_HEIGHT = 2.1;
@@ -93,6 +93,18 @@ export function themedBody(shape: EnemyShape): EnemyBody {
     hasTrail: style.hasTrail,
     face: style.face,
   };
+}
+
+export function themedLook({ enemyShape, enemyColors }: Theme): EnemyLook {
+  return { shape: enemyShape, colors: enemyColors };
+}
+
+export function isPlainEnemy(enemy: Enemy): boolean {
+  return Object.getPrototypeOf(enemy) === Enemy.prototype;
+}
+
+export function nearestFirst(enemies: readonly Enemy[]): Enemy[] {
+  return [...enemies].sort((first, second) => first.distanceToCenter - second.distanceToCenter);
 }
 
 function pickRandom(values: number[]): number {
@@ -177,6 +189,10 @@ export class Enemy {
 
   get distanceToCenter(): number {
     return Math.hypot(this.object.position.x, this.object.position.z);
+  }
+
+  get threat(): number {
+    return 1 - THREE.MathUtils.clamp((this.distanceToCenter - REACH_DISTANCE) / THREAT_SPAN, 0, 1);
   }
 
   get currentSpeed(): number {
@@ -269,10 +285,6 @@ export class Enemy {
 
   protected refreshOutward(): void {
     this.outward.set(this.object.position.x, 0, this.object.position.z).normalize();
-  }
-
-  private get threat(): number {
-    return 1 - THREE.MathUtils.clamp((this.distanceToCenter - REACH_DISTANCE) / THREAT_SPAN, 0, 1);
   }
 
   private visibleRest(): string {

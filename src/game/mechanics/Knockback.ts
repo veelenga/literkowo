@@ -1,13 +1,15 @@
-import { SPAWN_RADIUS } from '../../board';
-import type { Enemy } from '../../Enemy';
+import { SPAWN_RADIUS } from '../board';
+import type { Enemy } from '../Enemy';
 
-const PUSH_SPEED = 16;
 const MAX_RADIUS = SPAWN_RADIUS + 1;
 
 export class Knockback {
   private readonly pushes = new Map<Enemy, number>();
 
-  constructor(private readonly isOnBoard: (enemy: Enemy) => boolean) {}
+  constructor(
+    private readonly speed: number,
+    private readonly isOnBoard: (enemy: Enemy) => boolean,
+  ) {}
 
   push(enemies: readonly Enemy[], distance: number): void {
     for (const enemy of enemies) this.pushes.set(enemy, (this.pushes.get(enemy) ?? 0) + distance);
@@ -22,7 +24,7 @@ export class Knockback {
       this.pushes.delete(enemy);
       return;
     }
-    const step = Math.min(left, PUSH_SPEED * delta);
+    const step = Math.min(left, this.speed * delta);
     pushOutward(enemy, step);
     if (left > step) this.pushes.set(enemy, left - step);
     else this.pushes.delete(enemy);

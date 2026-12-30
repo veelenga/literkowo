@@ -9,13 +9,14 @@ import { hasForestMechanics } from './actionEvents/regions';
 import { BomberEnemy, EMBER_COLOR } from './bombers/BomberEnemy';
 import { bomberWord } from './bombers/bomberWord';
 import { BLAST_RADIUS, Detonations } from './bombers/Detonations';
-import { Knockback } from './bombers/Knockback';
+import { Knockback } from './Knockback';
 import { playBlowback, playLit, playTick } from './bombers/sounds';
 import type { Mechanic, MechanicContext } from './Mechanic';
 
 export const BOMBER_INTERVAL = { min: 40, max: 50 };
 export const BOMBER_SPEED_SHARE = 0.55;
 export const BLOWBACK_DISTANCE = 4;
+const PUSH_SPEED = 16;
 
 const BOMBER_PHASES: ReadonlySet<PhaseKind> = new Set(['words', 'boss']);
 const RANDOM_STREAM = 'bombers';
@@ -43,7 +44,7 @@ export class Bombers implements Mechanic {
     this.random = context.random.stream(RANDOM_STREAM);
     this.enabled = hasForestMechanics(context);
     this.allowedKeys = allowedKeysFor(context.level, context.language);
-    this.knockback = new Knockback((enemy) => context.enemies.includes(enemy));
+    this.knockback = new Knockback(PUSH_SPEED, (enemy) => context.enemies.includes(enemy));
     this.detonations = new Detonations(context, (center) => this.shockwave(center));
     this.countdown = this.random.within(BOMBER_INTERVAL);
     context.scene.add(this.waves.group);
@@ -96,7 +97,7 @@ export class Bombers implements Mechanic {
     if (!this.context.playing) return;
     for (const bomber of this.bombers) {
       if (bomber.ticker.update(delta, bomber.distanceToCenter)) {
-        playTick(this.context.sfx, bomber.urgency);
+        playTick(this.context.sfx, bomber.threat);
       }
     }
   }

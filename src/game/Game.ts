@@ -21,7 +21,7 @@ import { BOSS_SCALE, Boss, MINI_BOSS_SCALE } from './Boss';
 import { CAMERA_INTRO_SECONDS, CameraRig } from './CameraRig';
 import { PageClasses } from './claims/PageClasses';
 import { TimeScale } from './claims/TimeScale';
-import { Enemy, type EnemyLook } from './Enemy';
+import { Enemy, nearestFirst, themedLook } from './Enemy';
 import { HeroHealth, type HitOutcome } from './HeroHealth';
 import type { Tally } from '../course/counters';
 import { KeyTracker, type KeyReport } from './KeyTracker';
@@ -411,7 +411,12 @@ export class Game {
   }
 
   private spawnWord(word = this.nextWord(), angle?: number): Enemy {
-    const enemy = new Enemy(word, this.labels.createLabel(), this.phase.speed, this.look());
+    const enemy = new Enemy(
+      word,
+      this.labels.createLabel(),
+      this.phase.speed,
+      themedLook(this.config.theme),
+    );
     this.addEnemy(enemy, SPAWN_RADIUS, angle);
     return enemy;
   }
@@ -422,17 +427,13 @@ export class Game {
     const boss = new Boss(
       this.labels.createLabel(),
       this.phase.speed,
-      this.look(),
+      themedLook(this.config.theme),
       isMini ? () => this.words.next() : () => this.words.bossWord(),
       this.phase.count,
       isMini ? MINI_BOSS_SCALE : BOSS_SCALE,
     );
     this.boss = boss;
     this.spawnScripted(() => this.addEnemy(boss, BOSS_SPAWN_RADIUS, this.script.angle()));
-  }
-
-  private look(): EnemyLook {
-    return { shape: this.config.theme.enemyShape, colors: this.config.theme.enemyColors };
   }
 
   private addEnemy(enemy: Enemy, radius?: number, angle?: number): void {
@@ -664,10 +665,6 @@ function runRandom(seed: number | undefined): RandomSource {
 
 function placeOnSpawnArc(enemy: Enemy, radius: number, angle: number): void {
   enemy.object.position.set(Math.cos(angle) * radius, 0, Math.sin(angle) * radius);
-}
-
-function nearestFirst(enemies: readonly Enemy[]): Enemy[] {
-  return [...enemies].sort((first, second) => first.distanceToCenter - second.distanceToCenter);
 }
 
 function nearestEnemy(enemies: readonly Enemy[]): Enemy | undefined {
