@@ -948,6 +948,18 @@ Owners: `src/game/themes.ts` for visuals, `src/game/environment/biomes/<theme>.t
 
 Each theme also sets enemy colours, sky, fog, light and a fixed random seed for the landscape. Island music has a swing of 0.2, the others have none.
 
+Look:
+
+- The main light of every world comes from the front and the side, so the camera sees the lit side of the hero and the monsters. A weaker rim light from behind sets them off from the background (`addLights` in `src/game/World.ts`).
+- Colours go through neutral tone mapping, which keeps them close to the theme palette. Only things brighter than white glow (`src/game/RenderHost.ts`).
+- Polana, Góry and Wyspa Ogonków have clouds in the sky, and the island has a low sun disc over the sea. The disc is only a picture: it does not light the scene.
+- The ground darkens in the corners below steps and at the foot of cliffs (`src/game/environment/Terrain.ts`), and every surface has a soft pattern of lighter and darker patches (`src/game/environment/materials.ts`).
+
+Word labels:
+
+- Labels never cover each other while there is room above. The label lowest on the screen keeps its place over its enemy, and the ones it would overlap move up just enough, smoothly (`src/game/labelSpread.ts`). The keys of a swarm keep their own ring.
+- A label never moves above the HUD, so labels can still overlap when a crowd reaches the top.
+
 ## Menus
 
 Owners: `src/ui/ProfileScreen.ts`, `src/ui/LivePreview.ts`, `src/ui/landing/LandingBackdrop.ts`, `src/ui/landing/dockRow.ts`, `src/ui/WorldMap.ts`, `src/ui/OutfitAvatar.ts`, `src/ui/map/journeyLayout.ts`, `src/ui/map/regionArt.ts`.

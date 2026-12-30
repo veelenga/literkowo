@@ -68,6 +68,13 @@ varying vec3 vKitWorld;
 ${NOISE_GLSL}
 `;
 
+const SURFACE_PATTERN = `
+#include <color_fragment>
+float kitPatch = smoothstep(0.25, 0.75, kitNoise(vKitWorld.xz * 0.35));
+float kitGrain = smoothstep(0.3, 0.7, kitNoise(vKitWorld.xz * 2.6 + vKitWorld.y * 1.7));
+diffuseColor.rgb *= mix(0.92, 1.08, kitPatch) * mix(0.95, 1.05, kitGrain);
+`;
+
 const SURFACE_CLOUDS = `
 #include <lights_fragment_end>
 if (uCloudStrength > 0.0) {
@@ -168,6 +175,7 @@ export class MaterialKit {
         .replace('#include <project_vertex>', SURFACE_WORLD);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', SURFACE_FRAGMENT_PARS)
+        .replace('#include <color_fragment>', SURFACE_PATTERN)
         .replace('#include <lights_fragment_end>', SURFACE_CLOUDS);
     };
     material.customProgramCacheKey = () => `kit-surface-${material.type}`;

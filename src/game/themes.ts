@@ -14,6 +14,7 @@ export type EnemyShape = 'crystal' | 'wisp' | 'shard' | 'orb' | 'shell';
 export interface LightSpec {
   hemisphere: { sky: number; ground: number; intensity: number };
   sun: { color: number; intensity: number; direction: [x: number, y: number, z: number] };
+  rim: { color: number; intensity: number };
 }
 
 export interface FogSpec {
@@ -43,15 +44,16 @@ const THEMES: Record<ThemeId, Theme> = {
     seed: 1207,
     landscape: meadow,
     sky: {
-      top: 0x6fa8ff,
-      horizon: 0xffd6a0,
-      bottom: 0xf3d4a0,
-      sun: { color: 0xffc070, size: 0.012, glow: 0.8 },
+      top: 0x2f8dff,
+      horizon: 0xcfeaff,
+      bottom: 0xcfe6f5,
+      clouds: 0.9,
     },
-    fog: { color: 0xf3d4a0, near: 30, far: 74 },
+    fog: { color: 0xcfe6f5, near: 34, far: 74 },
     light: {
-      hemisphere: { sky: 0x93a8ff, ground: 0xa88a4a, intensity: 1.35 },
-      sun: { color: 0xffa452, intensity: 4, direction: [-0.55, 0.5, -0.67] },
+      hemisphere: { sky: 0xa9c8ff, ground: 0x7fae5a, intensity: 1.5 },
+      sun: { color: 0xffe2b0, intensity: 3.6, direction: [-0.62, 0.62, 0.42] },
+      rim: { color: 0xa9c8ff, intensity: 2 },
     },
     clouds: { strength: 0.5, scale: 0.045, speed: 1.1 },
     ambient: [
@@ -77,7 +79,8 @@ const THEMES: Record<ThemeId, Theme> = {
     fog: { color: 0x1a2648, near: 18, far: 48 },
     light: {
       hemisphere: { sky: 0x6a82c8, ground: 0x1d2e2c, intensity: 1.5 },
-      sun: { color: 0x9db8ff, intensity: 1.6, direction: [0.45, 0.65, -0.6] },
+      sun: { color: 0xb8ccff, intensity: 2.4, direction: [0.55, 0.65, 0.4] },
+      rim: { color: 0x6a82c8, intensity: 1.3 },
     },
     ambient: [
       {
@@ -98,11 +101,12 @@ const THEMES: Record<ThemeId, Theme> = {
     enemyShape: 'shard',
     seed: 3301,
     landscape: mountains,
-    sky: { top: 0x4f95ff, horizon: 0xdcecff, bottom: 0xd3e4f7 },
-    fog: { color: 0xd3e4f7, near: 28, far: 70 },
+    sky: { top: 0x2f74e0, horizon: 0xbfdcff, bottom: 0xb9d4f2, clouds: 0.9 },
+    fog: { color: 0xb9d4f2, near: 34, far: 74 },
     light: {
-      hemisphere: { sky: 0x8fb8ff, ground: 0xd8e4f5, intensity: 1.35 },
-      sun: { color: 0xfff1dc, intensity: 2.5, direction: [-0.5, 0.65, -0.55] },
+      hemisphere: { sky: 0xb4d0ff, ground: 0xd8e4f5, intensity: 1.45 },
+      sun: { color: 0xffefd6, intensity: 2.7, direction: [-0.6, 0.6, 0.42] },
+      rim: { color: 0xb4d0ff, intensity: 1.5 },
     },
     clouds: { strength: 0.35, scale: 0.04, speed: 1.6 },
     ambient: [
@@ -128,7 +132,8 @@ const THEMES: Record<ThemeId, Theme> = {
     fog: { color: 0x0c0f22, near: 20, far: 50 },
     light: {
       hemisphere: { sky: 0x7078d0, ground: 0x1a1f3c, intensity: 1.9 },
-      sun: { color: 0x9aa6ff, intensity: 1.2, direction: [0.2, 0.9, -0.35] },
+      sun: { color: 0xb0b8ff, intensity: 1.9, direction: [0.4, 0.8, 0.45] },
+      rim: { color: 0x7078d0, intensity: 0.3 },
     },
     ambient: [
       {
@@ -153,12 +158,14 @@ const THEMES: Record<ThemeId, Theme> = {
       top: 0x7a6cc9,
       horizon: 0xffa27a,
       bottom: 0xffb994,
-      sun: { color: 0xffa050, size: 0.05, glow: 1.4 },
+      clouds: 0.6,
+      sun: { color: 0xffa050, size: 0.005, glow: 0.35, direction: [0.3, 0.09, -0.95] },
     },
     fog: { color: 0xffb994, near: 36, far: 84 },
     light: {
       hemisphere: { sky: 0xffd2c0, ground: 0xffe2a8, intensity: 1.35 },
-      sun: { color: 0xffb06a, intensity: 3.2, direction: [0.35, 0.32, -0.88] },
+      sun: { color: 0xffd2a0, intensity: 3.3, direction: [0.6, 0.5, 0.45] },
+      rim: { color: 0xffb06a, intensity: 1.8 },
     },
     clouds: { strength: 0.3, scale: 0.04, speed: 1.2 },
     ambient: [],
