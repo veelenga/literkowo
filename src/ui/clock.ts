@@ -1,4 +1,5 @@
-const SECONDS_PER_MINUTE = 60;
+import { SECONDS_PER_MINUTE } from '../units';
+
 const TWO_DIGITS = 2;
 
 export function clockText(seconds: number): string {

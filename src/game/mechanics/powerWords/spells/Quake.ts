@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../../../angles';
 import { SPAWN_RADIUS } from '../../../board';
 import type { Enemy } from '../../../Enemy';
 import {
@@ -37,7 +38,6 @@ const WAVE: PulseSettings = {
   groundLift: GROUND_RING_LIFT,
 };
 const WAVE_COLOR = new THREE.Color(DUST_COLOR);
-const FULL_TURN = Math.PI * 2;
 
 export class QuakeSpell extends SceneSpell {
   private readonly pushes = new Map<Enemy, number>();

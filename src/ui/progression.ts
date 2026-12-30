@@ -2,12 +2,12 @@ import { levelProgress, rankFor } from '../course/xp';
 import type { FloatingText } from '../game/LabelLayer';
 import { format } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
+import { PERCENT } from '../units';
 import { el, svg } from './dom';
 import './progression.css';
 
 const XP_POP_CLASS = 'xp-pop';
 const XP_POP_LIFETIME_MS = 900;
-const PERCENT = 100;
 
 export function xpGainText(xp: number): string {
   return format(i18n.t.features.progression.xpGain, { xp: Math.round(xp) });

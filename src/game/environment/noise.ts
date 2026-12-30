@@ -7,6 +7,8 @@ const HASH_SEED = 3266489917;
 const HASH_MIX = 1274126177;
 const UINT32_RANGE = 4294967296;
 const QUANTIZE = 1000;
+const LACUNARITY = 2;
+const GAIN = 0.5;
 
 function mix32(value: number): number {
   let h = Math.imul(value ^ (value >>> 13), HASH_MIX);
@@ -45,17 +47,17 @@ export function valueNoise(seed: number): Noise2D {
   };
 }
 
-export function fbm(seed: number, octaves = 4, lacunarity = 2, gain = 0.5): Noise2D {
+export function fbm(seed: number, octaves = 4): Noise2D {
   const layers = Array.from({ length: octaves }, (_, index) => valueNoise(seed + index * 101));
-  const total = layers.reduce((sum, _, index) => sum + gain ** index, 0);
+  const total = layers.reduce((sum, _, index) => sum + GAIN ** index, 0);
   return (x, y) => {
     let sum = 0;
     let frequency = 1;
     let amplitude = 1;
     for (const layer of layers) {
       sum += layer(x * frequency, y * frequency) * amplitude;
-      frequency *= lacunarity;
-      amplitude *= gain;
+      frequency *= LACUNARITY;
+      amplitude *= GAIN;
     }
     return sum / total;
   };

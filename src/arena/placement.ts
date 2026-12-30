@@ -7,6 +7,7 @@ import { WORD_LISTS } from '../course/wordLists';
 import type { WordRules } from '../course/wordRules';
 import type { PhaseRecord } from '../game/PhaseMeter';
 import type { WordLanguage } from '../profiles/Profile';
+import { MS_PER_SECOND } from '../units';
 import { keySetsFor, type KeySet } from './keySets';
 
 export const STAGE_SECONDS = 12;
@@ -18,7 +19,6 @@ export const MIN_STAGE_WORDS = 12;
 export const STAGE_LENGTHS: LetterRange = { min: 3, max: 5 };
 export const WIDE_STAGE_LENGTHS: LetterRange = { min: 2, max: 6 };
 
-const MS_PER_SECOND = 1000;
 const NO_ACCURACY = 0;
 
 export interface PlacementStage {

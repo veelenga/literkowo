@@ -1,4 +1,5 @@
 import { Rng } from '../../game/environment/random';
+import { PERCENT } from '../../units';
 
 export const LETTER_GLOWS = ['amber', 'cream', 'violet'] as const;
 type LetterGlow = (typeof LETTER_GLOWS)[number];
@@ -18,7 +19,6 @@ export interface LetterParticle {
 
 const ALPHABET = 'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ';
 const FIELD_SEED = 20_241;
-const PERCENT = 100;
 const EDGE = 3;
 const SIZE_REM = { min: 0.9, max: 2.3 } as const;
 const DRIFT_X_PX = 46;
@@ -26,8 +26,8 @@ const DRIFT_Y_PX = { min: 40, max: 120 } as const;
 const DRIFT_SECONDS = { min: 14, max: 26 } as const;
 const TWINKLE_SECONDS = { min: 3, max: 7 } as const;
 
-export function letterField(count: number, seed = FIELD_SEED): LetterParticle[] {
-  const rng = new Rng(seed);
+export function letterField(count: number): LetterParticle[] {
+  const rng = new Rng(FIELD_SEED);
   return Array.from({ length: count }, () => ({
     char: rng.pick([...ALPHABET]),
     x: rng.range(EDGE, PERCENT - EDGE),

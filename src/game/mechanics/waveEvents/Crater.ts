@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN, QUARTER_TURN } from '../../../angles';
 import { blockAssembly, type Block } from '../../effects/chunkyGeometry';
 import { groundPlaneGeometry, softGlowTexture } from '../../effects/glowAssets';
 import { cachedGeometry } from '../enemyTypes/bodies';
@@ -31,8 +32,6 @@ const EMBER_CAPACITY = 24;
 const EMBER_RATE = 9;
 const EMBER_SOURCE = { spread: 0.5, height: 0.8 };
 const EMBER_SPEED = { spread: 0.7, rise: { min: 0.6, max: 1.4 } };
-const FULL_TURN = Math.PI * 2;
-const QUARTER_TURN = Math.PI / 2;
 
 function rimBlocks(): Block[] {
   return Array.from({ length: RIM.count }, (_, index): Block => {

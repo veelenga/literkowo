@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { FULL_TURN } from '../../angles';
 import { format } from '../../i18n/format';
 import { i18n } from '../../i18n/i18n';
 import type { RandomSource } from '../../random';
@@ -24,7 +25,6 @@ const CHAIN_MIN_TWINS = 2;
 const TWIN_PHASE: PhaseKind = 'words';
 const RANDOM_STREAM = 'twins';
 const SHAPES: readonly FormationShape[] = ['line', 'vee'];
-const FULL_TURN = Math.PI * 2;
 const CHAIN_NOTES = [72, 76, 79, 84, 88, 91, 96] as const;
 const CHAIN_BASE_NOTES = 2;
 const CHAIN_SPACING = 0.07;

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN, QUARTER_TURN } from '../../angles';
 import type { HatId, HatSpec } from '../../course/shop';
 import { blockAssembly, type Block, type Triple } from '../effects/chunkyGeometry';
 import { finish, part, pivot, shade } from './parts';
@@ -8,8 +9,6 @@ type HatBuilder = (color: string) => THREE.Group;
 const DARK = 0x2a2140;
 const GOLD = 0xffd447;
 const GEM_COLORS = [0xff5f7e, 0x3db4ff, 0x3ee07a] as const;
-const FULL_TURN = Math.PI * 2;
-const QUARTER_TURN = Math.PI / 2;
 const RING_SEGMENTS = { radial: 8, tubular: 28 };
 const ROUND_SEGMENTS = 10;
 const TRIM_DARKEN = -0.15;

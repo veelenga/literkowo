@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN, QUARTER_TURN } from '../../../angles';
 import type { Enemy, EnemyBody, EnemyLook } from '../../Enemy';
 import { blockAssembly, chunkyBlock, type Block, type Triple } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
@@ -30,8 +31,6 @@ const WOBBLE = { seconds: 0.5, angle: 0.25, speed: 30 };
 const HOVER = 0.33;
 const LABEL_GAP = 1.45;
 const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
-const QUARTER_TURN = Math.PI / 2;
-const FULL_TURN = Math.PI * 2;
 const CORE_SIZE = 0.16;
 
 const FLOOR: Block = { size: [0.86, 0.14, 0.86], position: [0, -0.18, 0] };

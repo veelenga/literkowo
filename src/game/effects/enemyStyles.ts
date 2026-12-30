@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../angles';
 import type { EnemyShape } from '../themes';
 import { createAssetCache } from '../assetCache';
 import { blockAssembly, chunkyBlock, chunkyGem, type Block } from './chunkyGeometry';
@@ -28,7 +29,6 @@ export interface ShapeStyle {
 }
 
 const RIPPLE_FREQUENCY = 2.3;
-const FULL_TURN = Math.PI * 2;
 const SPIRAL = {
   blocks: 8,
   turns: 1.15,

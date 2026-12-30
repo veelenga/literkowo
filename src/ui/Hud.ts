@@ -6,14 +6,13 @@ import type { RunPlan, StageMark } from '../game/RunPlan';
 import type { Rewards } from '../game/RunRewards';
 import type { SessionStats } from '../game/SessionStats';
 import type { Profile } from '../profiles/Profile';
+import { PERCENT, SECONDS_PER_MINUTE } from '../units';
 import { characterAvatar } from './CharacterAvatar';
 import { clockText } from './clock';
 import { Counter, el, icon, releaseFocus, restartAnimation } from './dom';
 import { playerLevelOf, playerLevelTitle, xpGainText } from './progression';
 import { soundToggle } from './SoundToggle';
 
-const PERCENT = 100;
-const SECONDS_PER_MINUTE = 60;
 const BASE_MULTIPLIER = 1;
 const NO_XP = 0;
 

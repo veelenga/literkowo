@@ -6,10 +6,10 @@ import { masteredKeys, masteredShare, masteryOf, regionKeys } from '../course/ma
 import type { KeyReport } from '../game/KeyTracker';
 import { format } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
+import { PERCENT } from '../units';
 import { el, icon, prefersReducedMotion } from './dom';
 import './mastery.css';
 
-const PERCENT = 100;
 const METER_CAP = 'A';
 const MASTERED_CALLOUT_DELAY_MS = 1200;
 const KEY_SEPARATOR = ', ';

@@ -22,6 +22,7 @@ import { awardTrophies, trophyProgress, type TrophyProgress } from '../course/tr
 import { format, formatParts } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
+import { PERCENT } from '../units';
 import { releasePortraits } from './CharacterPortraits';
 import { confetti } from './confetti';
 import { el, toggleChip, type Child } from './dom';
@@ -48,7 +49,6 @@ const WEAR_CHIMES = { midis: [79, 84], spacing: 0.06, decay: 0.3 } as const;
 const FRESH_CLASS = 'is-fresh';
 const ENTERING_CLASS = 'is-entering';
 const CONFETTI_PIECES = 20;
-const PERCENT = 100;
 
 export interface ShopExit {
   readonly onBack: (profile: Profile) => void;

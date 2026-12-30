@@ -1,7 +1,7 @@
-const PERCENT = 100;
+import { PERCENT, SECONDS_PER_MINUTE } from '../units';
+
 const NO_SPEED = 0;
 
-const SECONDS_PER_MINUTE = 60;
 const CHARS_PER_WORD = 5;
 export const PERFECT_ACCURACY = 1;
 

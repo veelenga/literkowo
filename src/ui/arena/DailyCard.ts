@@ -14,6 +14,7 @@ import { keySetById, type KeySet } from '../../arena/keySets';
 import { format } from '../../i18n/format';
 import { i18n } from '../../i18n/i18n';
 import type { Profile } from '../../profiles/Profile';
+import { SECONDS_PER_MINUTE } from '../../units';
 import { el, svg } from '../dom';
 import { xpBar } from '../progression';
 import { primaryButton } from '../shortcutHint';
@@ -31,7 +32,6 @@ export interface DailyCardView {
 const FAMILY_SIZE = 2;
 const DAILY_ICON_PATH =
   'M7 2.5h2v2h6v-2h2v2h2.5A1.5 1.5 0 0 1 21 6v13.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5V6a1.5 1.5 0 0 1 1.5-1.5H7zM5 9v10h14V9zm7 1.4 1.3 2.6 2.8.4-2 2 .5 2.8-2.6-1.4-2.6 1.4.5-2.8-2-2 2.8-.4z';
-const SECONDS_PER_MINUTE = 60;
 const FIRST_MINUTE = 1;
 const BOARD_SEPARATOR = ', ';
 

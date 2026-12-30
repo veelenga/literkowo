@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../../angles';
 import type { EnemyLook, LabelMode } from '../../Enemy';
 import { bugGeometry, swarmBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
@@ -10,7 +11,6 @@ const ORBIT = { minRadius: 0.42, maxRadius: 0.8, minSpeed: 2.4, maxSpeed: 4.6, l
 const BUZZ = { speed: 31, amount: 0.05, spin: 9 };
 const JITTER = { speed: 17, amount: 0.07, depthRatio: 1.3 };
 const BUG_GLOW = 1.6;
-const FULL_TURN = Math.PI * 2;
 const HALF = 0.5;
 
 interface Bug {

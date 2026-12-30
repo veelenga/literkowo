@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { FULL_TURN } from '../angles';
 import type { HatSpec } from '../course/shop';
 import {
   CHARACTER_HEIGHT,
@@ -21,7 +22,6 @@ const PUNCH_CLIP = 'attack-melee-right';
 const REFUSE_CLIP = 'emote-no';
 const BLEND_DURATION = 0.12;
 const TURN_SHARPNESS = 8;
-const FULL_TURN = Math.PI * 2;
 
 const PLACEHOLDER_COLOR = 0x8fb8de;
 const PLACEHOLDER_RADIUS = 0.3;

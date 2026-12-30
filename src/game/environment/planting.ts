@@ -1,4 +1,5 @@
 import type * as THREE from 'three';
+import { QUARTER_TURN } from '../../angles';
 import { instances, type Placement } from './instancing';
 import type { Rng } from './random';
 import type { Spot } from './scatter';
@@ -28,7 +29,6 @@ export interface PlantOptions {
 }
 
 const GRID_TURN_JITTER = 0.1;
-const QUARTER_TURN = Math.PI / 2;
 
 export function variants(rng: Rng, count: number, build: (rng: Rng) => Model): Model[] {
   return Array.from({ length: count }, () => build(rng.fork()));

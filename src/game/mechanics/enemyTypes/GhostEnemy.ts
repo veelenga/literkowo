@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../../angles';
 import type { EnemyBody, EnemyLook } from '../../Enemy';
 import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
@@ -16,7 +17,6 @@ const OPACITY_DIGITS = 2;
 const DRIFT = { speed: 1.4, reach: 0.9 };
 const HOVER = 1.1;
 const LABEL_GAP = 1.05;
-const FULL_TURN = Math.PI * 2;
 const BOB: BobMotion = { speed: 1.8, height: 0.18, ripple: 0.3 };
 
 const SHEET: readonly Block[] = [

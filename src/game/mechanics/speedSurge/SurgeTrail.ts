@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../../angles';
 import { disposeObject } from '../../disposal';
 import { withLuminance } from '../../effects/luminance';
 
-const TRAIL_CAPACITY = 72;
+const CAPACITY = 72;
 
 const CUBE_SIZE = 0.22;
 const LIFETIME = 0.45;
@@ -11,7 +12,6 @@ const JITTER = 0.25;
 const LUMINANCE = 1.4;
 const SURGE_TINT = new THREE.Color(0xff3b30);
 const TINT_SHARE = 0.55;
-const FULL_TURN = Math.PI * 2;
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
 interface Cube {
@@ -44,19 +44,19 @@ export class SurgeTrail {
   private readonly cubes: Cube[];
   private cursor = 0;
 
-  constructor(capacity = TRAIL_CAPACITY) {
+  constructor() {
     const material = new THREE.MeshBasicMaterial({
       blending: THREE.AdditiveBlending,
       depthWrite: false,
       transparent: true,
     });
-    this.mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, capacity);
-    this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
+    this.mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, CAPACITY);
+    this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 3), 3);
     this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.mesh.frustumCulled = false;
     this.mesh.visible = false;
-    this.cubes = Array.from({ length: capacity }, createCube);
-    for (let index = 0; index < capacity; index += 1) this.mesh.setMatrixAt(index, HIDDEN);
+    this.cubes = Array.from({ length: CAPACITY }, createCube);
+    for (let index = 0; index < CAPACITY; index += 1) this.mesh.setMatrixAt(index, HIDDEN);
   }
 
   get liveCount(): number {

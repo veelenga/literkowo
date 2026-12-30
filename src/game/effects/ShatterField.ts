@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../angles';
 import { withLuminance } from './luminance';
 
 const GRAVITY = -16;
@@ -21,7 +22,6 @@ const FRAGMENT_LUMINANCE = 1.6;
 const EMISSIVE_STRENGTH = 0.9;
 const ROUGHNESS = 0.25;
 const METALNESS = 0.15;
-const FULL_TURN = Math.PI * 2;
 const EMISSIVE_CHUNK = '#include <emissivemap_fragment>';
 const WHITE = new THREE.Color(0xffffff);
 const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);

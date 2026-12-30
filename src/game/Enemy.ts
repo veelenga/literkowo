@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../angles';
 import { el } from '../ui/dom';
 import { REACH_DISTANCE, SPAWN_RADIUS } from './board';
 import { disposeObject } from './disposal';
@@ -45,7 +46,6 @@ const SWAY_ANGLE = 0.25;
 const SHELL_ROUGHNESS = 0.2;
 const SHELL_METALNESS = 0.1;
 const CORE_ROUGHNESS = 0.35;
-const FULL_TURN = Math.PI * 2;
 const BURST_DROP = 0.8;
 const FROZEN_GLOW = 0.25;
 const FREEZE_RATE = 10;
