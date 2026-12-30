@@ -3,9 +3,7 @@ import { needsRightAlt } from './fingers';
 import { RECENT_WINDOW, recentAccuracy, type KeyStat, type KeyStats } from './keyStats';
 import { accuracyPercent, keystrokeAccuracy, PERFECT_ACCURACY } from './scoring';
 
-const MASTERY_LEVELS = ['none', 'learning', 'solid', 'mastered'] as const;
-
-export type MasteryLevel = (typeof MASTERY_LEVELS)[number];
+export type MasteryLevel = 'none' | 'learning' | 'solid' | 'mastered';
 
 const MASTERED_ACCURACY = 0.97;
 const SOLID_ACCURACY = 0.9;

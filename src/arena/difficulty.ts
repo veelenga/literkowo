@@ -3,9 +3,7 @@ import { keySetsFor, type ArenaProfile } from './keySets';
 import { SILVER, type Medal } from './medals';
 import { arenaKey, endlessBest } from './record';
 
-const DIFFICULTY_IDS = ['calm', 'normal', 'fast', 'frenzy'] as const;
-
-export type DifficultyId = (typeof DIFFICULTY_IDS)[number];
+export type DifficultyId = 'calm' | 'normal' | 'fast' | 'frenzy';
 
 export interface ArenaDifficulty {
   readonly id: DifficultyId;
