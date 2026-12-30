@@ -1,17 +1,17 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { DeviceProbe } from './deviceProbe';
 import {
   QUALITY_PRESETS,
   currentQuality,
-  learnFromRun,
+  lowerAutoQuality,
   readQualityChoice,
+  resolveQuality,
   saveQualityChoice,
 } from './quality';
 
 const STORAGE_KEY = 'literkowo.quality';
 
 const DESKTOP: DeviceProbe = {
-  pixelRatio: 1,
   cores: 16,
   memoryGb: 8,
   gpu: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11 vs_5_0 ps_5_0, D3D11)',
@@ -20,9 +20,61 @@ const DESKTOP: DeviceProbe = {
 
 const probe = (overrides: Partial<DeviceProbe>): DeviceProbe => ({ ...DESKTOP, ...overrides });
 
+describe('resolveQuality', () => {
+  it('picks high for a desktop with a discrete GPU', () => {
+    expect(resolveQuality(DESKTOP)).toBe('high');
+  });
+
+  it('picks high when nothing is known about the device', () => {
+    const unknown = { cores: undefined, memoryGb: undefined, gpu: undefined };
+    expect(resolveQuality(probe(unknown))).toBe('high');
+  });
+
+  it.each([
+    'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)',
+    'Mali-G78',
+    'Adreno (TM) 650',
+  ])('caps modest GPU %s at medium', (gpu) => {
+    expect(resolveQuality(probe({ gpu }))).toBe('medium');
+  });
+
+  it('picks low for a software renderer', () => {
+    const gpu = 'ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero)), SwiftShader driver)';
+    expect(resolveQuality(probe({ gpu }))).toBe('low');
+  });
+
+  it('picks medium for touch first devices', () => {
+    expect(resolveQuality(probe({ coarsePointer: true }))).toBe('medium');
+  });
+
+  it.each([
+    [2, 'low'],
+    [4, 'medium'],
+    [8, 'high'],
+  ] as const)('maps %d GB of memory to %s', (memoryGb, level) => {
+    expect(resolveQuality(probe({ memoryGb }))).toBe(level);
+  });
+
+  it.each([
+    [2, 'low'],
+    [6, 'medium'],
+    [8, 'high'],
+  ] as const)('maps %d cores to %s', (cores, level) => {
+    expect(resolveQuality(probe({ cores }))).toBe(level);
+  });
+
+  it('picks high for an Apple computer', () => {
+    expect(resolveQuality(probe({ gpu: 'Apple M4' }))).toBe('high');
+  });
+
+  it('takes the lowest of all limits', () => {
+    expect(resolveQuality(probe({ coarsePointer: true, memoryGb: 2 }))).toBe('low');
+  });
+});
+
 describe('quality choice', () => {
   afterEach(() => {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.clear();
   });
 
   it('defaults to auto', () => {
@@ -53,46 +105,20 @@ describe('quality choice', () => {
     expect(currentQuality(readProbe)).toBe(QUALITY_PRESETS.medium);
     expect(readProbe).toHaveBeenCalledOnce();
   });
-});
 
-describe('learnFromRun', () => {
-  const start = () => currentQuality(() => DESKTOP).level;
-
-  beforeEach(() => localStorage.clear());
-  afterEach(() => localStorage.clear());
-
-  it('starts one level higher after a smooth run and keeps it', () => {
-    expect(start()).toBe('medium');
-    learnFromRun('medium', 'smooth');
-    expect(start()).toBe('high');
-  });
-
-  it('goes back for good when the higher level proves slow', () => {
-    learnFromRun('medium', 'smooth');
-    learnFromRun('high', 'slow');
-    learnFromRun('medium', 'smooth');
-    expect(start()).toBe('medium');
-  });
-
-  it('measures afresh when Auto is picked again', () => {
-    learnFromRun('medium', 'slow');
-    expect(start()).toBe('low');
+  it('lowers auto by one preset for good, until auto is picked again', () => {
+    lowerAutoQuality('medium');
+    expect(currentQuality()).toBe(QUALITY_PRESETS.low);
     saveQualityChoice('auto');
-    learnFromRun('medium', 'smooth');
-    expect(start()).toBe('high');
+    expect(currentQuality()).toBe(QUALITY_PRESETS.medium);
   });
 
-  it('learns nothing from an unclear run or from a level that Auto did not pick', () => {
-    learnFromRun('medium', 'unclear');
-    learnFromRun('high', 'slow');
-    expect(start()).toBe('medium');
-  });
-
-  it('learns nothing while a preset is chosen by hand', () => {
-    saveQualityChoice('medium');
-    learnFromRun('medium', 'slow');
+  it('never lowers a preset chosen by hand', () => {
+    saveQualityChoice('high');
+    lowerAutoQuality('high');
+    expect(currentQuality()).toBe(QUALITY_PRESETS.high);
     localStorage.removeItem(STORAGE_KEY);
-    expect(start()).toBe('medium');
+    expect(currentQuality()).toBe(QUALITY_PRESETS.medium);
   });
 });
 

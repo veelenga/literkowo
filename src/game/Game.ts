@@ -33,7 +33,7 @@ import { Particles } from './Particles';
 import { PhaseMeter, type PhaseRecord } from './PhaseMeter';
 import { PhaseRunner, type Progress } from './PhaseRunner';
 import { Player } from './Player';
-import { currentQuality, learnFromRun } from './quality';
+import { currentQuality, lowerAutoQuality } from './quality';
 import { renderHost } from './RenderHost';
 import type { RunPhase, RunPlan } from './RunPlan';
 import type { RewardBoost } from '../course/powers';
@@ -235,7 +235,7 @@ export class Game {
     this.particles.dispose();
     this.player.dispose();
     this.scene.clear();
-    learnFromRun(this.quality.level, renderHost.runSpeed);
+    if (renderHost.isTooSlow) lowerAutoQuality(this.quality.level);
     renderHost.detach();
     this.labels.remove();
   }

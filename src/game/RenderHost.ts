@@ -3,7 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-import { DynamicResolution, type RunSpeed } from './DynamicResolution';
+import { DynamicResolution } from './DynamicResolution';
 import type { QualityPreset } from './quality';
 
 const BLOOM = { strength: 0.5, radius: 0.7, threshold: 1.25 };
@@ -93,8 +93,8 @@ class RenderHost {
     return this.size;
   }
 
-  get runSpeed(): RunSpeed {
-    return this.resolution?.runSpeed ?? 'unclear';
+  get isTooSlow(): boolean {
+    return this.resolution?.isTooSlow ?? false;
   }
 
   attach(

@@ -1,5 +1,4 @@
 export interface DeviceProbe {
-  readonly pixelRatio: number;
   readonly cores: number | undefined;
   readonly memoryGb: number | undefined;
   readonly gpu: string | undefined;
@@ -11,7 +10,6 @@ const MASKED_RENDERER = /^webkit webgl$/i;
 
 export function readDeviceProbe(): DeviceProbe {
   return {
-    pixelRatio: window.devicePixelRatio,
     cores: navigator.hardwareConcurrency || undefined,
     memoryGb: readDeviceMemory(),
     gpu: readGpuName(),
