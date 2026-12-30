@@ -12,8 +12,8 @@ import { keySetsFor, type KeySet } from './keySets';
 export const STAGE_SECONDS = 12;
 export const STAGE_BOARD_SIZE = 3;
 export const STAGE_WORD_LIMIT = 20;
-export const PASS_ACCURACY_PERCENT = 95;
-export const MAX_REACHED = 1;
+const PASS_ACCURACY_PERCENT = 95;
+const MAX_REACHED = 1;
 export const MIN_STAGE_WORDS = 12;
 export const STAGE_LENGTHS: LetterRange = { min: 3, max: 5 };
 export const WIDE_STAGE_LENGTHS: LetterRange = { min: 2, max: 6 };
@@ -59,7 +59,7 @@ export function stagePracticeTempo(region: Region): Tempo {
   return levelTempo(practice).end;
 }
 
-export function meanIntervalMs(record: PhaseRecord): number | undefined {
+function meanIntervalMs(record: PhaseRecord): number | undefined {
   if (record.hits === 0) return undefined;
   return (record.typingSeconds * MS_PER_SECOND) / record.hits;
 }

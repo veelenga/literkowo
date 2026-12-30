@@ -1,7 +1,7 @@
 import type { ThemeId } from '../../course/catalog';
 
-export type ArtLayerName = 'ceiling' | 'sky' | 'far' | 'mid' | 'near';
-export type ArtAnchor = 'top' | 'bottom';
+type ArtLayerName = 'ceiling' | 'sky' | 'far' | 'mid' | 'near';
+type ArtAnchor = 'top' | 'bottom';
 
 export interface ArtLayer {
   readonly name: ArtLayerName;

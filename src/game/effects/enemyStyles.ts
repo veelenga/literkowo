@@ -4,7 +4,7 @@ import { createAssetCache } from '../assetCache';
 import { blockAssembly, chunkyBlock, chunkyGem, type Block } from './chunkyGeometry';
 import type { FaceSpec } from './GlowingFace';
 
-export interface SpinRates {
+interface SpinRates {
   x: number;
   y: number;
   z: number;

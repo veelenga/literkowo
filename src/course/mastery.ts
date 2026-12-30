@@ -3,13 +3,13 @@ import { needsRightAlt } from './fingers';
 import { RECENT_WINDOW, recentAccuracy, type KeyStat, type KeyStats } from './keyStats';
 import { accuracyPercent, keystrokeAccuracy, PERFECT_ACCURACY } from './scoring';
 
-export const MASTERY_LEVELS = ['none', 'learning', 'solid', 'mastered'] as const;
+const MASTERY_LEVELS = ['none', 'learning', 'solid', 'mastered'] as const;
 
 export type MasteryLevel = (typeof MASTERY_LEVELS)[number];
 
-export const MASTERED_ACCURACY = 0.97;
-export const SOLID_ACCURACY = 0.9;
-export const MIN_SOLID_KEYSTROKES = 10;
+const MASTERED_ACCURACY = 0.97;
+const SOLID_ACCURACY = 0.9;
+const MIN_SOLID_KEYSTROKES = 10;
 export const MASTERED_DAYS = 3;
 export const TARGET_INTERVAL_MS = 900;
 export const RIGHT_ALT_TARGET_INTERVAL_MS = 1400;
@@ -32,7 +32,7 @@ export function hasMasteredAccuracy(accuracy: number): boolean {
   return reachesAccuracy(accuracy, MASTERED_ACCURACY);
 }
 
-export function targetIntervalFor(key: string): number {
+function targetIntervalFor(key: string): number {
   return needsRightAlt(key) ? RIGHT_ALT_TARGET_INTERVAL_MS : TARGET_INTERVAL_MS;
 }
 
@@ -80,7 +80,7 @@ export function newlyMastered(before: KeyStats, after: KeyStats): string[] {
   );
 }
 
-export function tallyAccuracy({ hits, misses }: KeyTally): number {
+function tallyAccuracy({ hits, misses }: KeyTally): number {
   return keystrokeAccuracy(hits, misses) ?? PERFECT_ACCURACY;
 }
 

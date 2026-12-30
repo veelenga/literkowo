@@ -62,21 +62,21 @@ interface PaceSpan {
 }
 
 export const WORD_SPEED: Span = { first: 0.42, last: 1.2 };
-export const SPAWN_INTERVAL: Span = { first: 4.4, last: 1.9 };
-export const PACE_EASING = 1.5;
-export const PACE_STEPS: Readonly<Record<LevelKind, number>> = {
+const SPAWN_INTERVAL: Span = { first: 4.4, last: 1.9 };
+const PACE_EASING = 1.5;
+const PACE_STEPS: Readonly<Record<LevelKind, number>> = {
   learn: 1,
   practice: 1,
   review: 1,
   boss: 0,
 };
-export const GENERATED_MAX_LENGTH: Span = { first: 3, last: 5 };
-export const BOSS_HITS: Span = { first: 4, last: 14 };
-export const BOSS_SPEED: Span = { first: 0.3, last: 0.52 };
-export const BOSS_LENGTHS: LetterRange = { min: 2, max: 5 };
+const GENERATED_MAX_LENGTH: Span = { first: 3, last: 5 };
+const BOSS_HITS: Span = { first: 4, last: 14 };
+const BOSS_SPEED: Span = { first: 0.3, last: 0.52 };
+const BOSS_LENGTHS: LetterRange = { min: 2, max: 5 };
 export const MINI_BOSS_HITS: Span = { first: 3, last: 5 };
 export const MINI_BOSS_SPEED_SHARE = 0.8;
-export const COMBO_LENGTHS: LetterRange = { min: 1, max: 3 };
+const COMBO_LENGTHS: LetterRange = { min: 1, max: 3 };
 export const FOCUS_WORD_LENGTHS: LetterRange = { min: 2, max: 3 };
 export const PRACTICE_LENGTHS: LetterRange = { min: 2, max: 4 };
 export const REVIEW_LENGTHS: LetterRange = { min: 2, max: 5 };
@@ -131,7 +131,7 @@ export function levelTempo(level: Level): LevelTempo {
   return { start: courseTempo(span.start), end: courseTempo(span.end) };
 }
 
-export function courseTempo(progress: number): Tempo {
+function courseTempo(progress: number): Tempo {
   const eased = progress ** PACE_EASING;
   return { speed: valueAt(WORD_SPEED, eased), spawnInterval: valueAt(SPAWN_INTERVAL, eased) };
 }
@@ -182,6 +182,6 @@ function generatedWithin(lengths: LetterRange, position: number): LetterRange {
   return { min: lengths.min, max: Math.max(lengths.min, Math.min(lengths.max, cap)) };
 }
 
-export function valueAt(span: Span, position: number): number {
+function valueAt(span: Span, position: number): number {
   return span.first + (span.last - span.first) * position;
 }

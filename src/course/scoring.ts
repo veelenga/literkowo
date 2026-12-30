@@ -1,11 +1,11 @@
 const PERCENT = 100;
 const NO_SPEED = 0;
 
-export const SECONDS_PER_MINUTE = 60;
-export const CHARS_PER_WORD = 5;
+const SECONDS_PER_MINUTE = 60;
+const CHARS_PER_WORD = 5;
 export const PERFECT_ACCURACY = 1;
 
-export const STAR_THRESHOLDS = [0.85, 0.93, 0.97] as const;
+const STAR_THRESHOLDS = [0.85, 0.93, 0.97] as const;
 
 export const MAX_STARS = STAR_THRESHOLDS.length;
 

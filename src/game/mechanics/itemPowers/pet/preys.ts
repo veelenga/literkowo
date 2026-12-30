@@ -12,8 +12,8 @@ export type PreyKind = Extract<
   'popBalloon' | 'catchThief' | 'catchGhost' | 'catchBat' | 'catchBomber'
 >;
 
-export const BALLOON_CATCH_MARGIN = 1;
-export const THIEF_CATCH_LEAD = 1.6;
+const BALLOON_CATCH_MARGIN = 1;
+const THIEF_CATCH_LEAD = 1.6;
 
 type PreyRule = (enemy: Enemy, inTrouble: boolean) => boolean;
 

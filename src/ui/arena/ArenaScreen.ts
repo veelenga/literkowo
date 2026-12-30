@@ -29,7 +29,7 @@ import { arenaIcon, difficultyName, medalBadge, waveLabel } from './arenaParts';
 import { dailyCard, dailyIcon, isDailyPinned } from './DailyCard';
 import { testIcon } from './testIcon';
 
-export const ARENA_MODES = ['test', 'daily', 'endless'] as const;
+const ARENA_MODES = ['test', 'daily', 'endless'] as const;
 
 export type ArenaMode = (typeof ARENA_MODES)[number];
 

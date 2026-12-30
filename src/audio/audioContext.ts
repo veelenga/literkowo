@@ -27,7 +27,7 @@ let isUnavailable = false;
 let isPausedOnPurpose = false;
 let areGesturesArmed = false;
 
-export function getAudioOutput(): AudioOutput | undefined {
+function getAudioOutput(): AudioOutput | undefined {
   if (output || isUnavailable) return output;
   const context = createAudioContext();
   if (!context) {

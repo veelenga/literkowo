@@ -9,7 +9,7 @@ export interface CourseProgress {
   readonly arena: Pick<ArenaRecord, 'placement'>;
 }
 
-export type LockReason = 'window' | 'review' | 'boss';
+type LockReason = 'window' | 'review' | 'boss';
 
 export const OPEN_AHEAD = 3;
 

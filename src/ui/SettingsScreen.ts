@@ -18,7 +18,7 @@ import { choiceChips, switchToggle } from './settingsControls';
 import './settings.css';
 import { screenHeader } from './shopParts';
 
-export interface ProfileSettings {
+interface ProfileSettings {
   readonly profile: Profile;
   readonly onDelete: () => void;
 }

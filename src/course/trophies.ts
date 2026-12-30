@@ -43,7 +43,7 @@ export function trophyProgress(profile: Profile, rule: TrophyRule): TrophyProgre
   return isMilestone(rule) ? undefined : measure(profile, rule);
 }
 
-export function shopItemsOwned(profile: Profile): number {
+function shopItemsOwned(profile: Profile): number {
   const { pets, hats, skins } = profile.inventory;
   return pets.length + hats.length + skins.filter((skin) => !STARTER_SKINS.includes(skin)).length;
 }

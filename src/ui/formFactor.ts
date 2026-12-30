@@ -8,7 +8,7 @@ export type OnScreenKeyboardChoice = (typeof ON_SCREEN_KEYBOARD_CHOICES)[number]
 
 const DEFAULT_ON_SCREEN_KEYBOARD: OnScreenKeyboardChoice = 'auto';
 
-export function isPhoneLayout(): boolean {
+function isPhoneLayout(): boolean {
   return window.matchMedia(PHONE_LAYOUT_QUERY).matches;
 }
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { disposeObject } from '../../disposal';
 import { withLuminance } from '../../effects/luminance';
 
-export const MAX_LINKS = 3;
+const MAX_LINKS = 3;
 
 const SEGMENTS_PER_LINK = 8;
 const CAPACITY = MAX_LINKS * SEGMENTS_PER_LINK + 1;

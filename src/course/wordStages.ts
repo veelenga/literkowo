@@ -5,7 +5,7 @@ export interface StagePoint {
   readonly progress: number;
 }
 
-export const SHORTER_SHARE = 0.5;
+const SHORTER_SHARE = 0.5;
 const SHORTER_BY = 1;
 const MIN_SPREAD = 1;
 const STAGE_END = 1;

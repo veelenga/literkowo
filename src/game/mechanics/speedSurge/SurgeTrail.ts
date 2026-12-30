@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { disposeObject } from '../../disposal';
 import { withLuminance } from '../../effects/luminance';
 
-export const TRAIL_CAPACITY = 72;
+const TRAIL_CAPACITY = 72;
 
 const CUBE_SIZE = 0.22;
 const LIFETIME = 0.45;

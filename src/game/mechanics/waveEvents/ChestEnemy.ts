@@ -7,8 +7,8 @@ import { cachedGeometry } from '../enemyTypes/bodies';
 import { EventEnemy, type EventHost } from './EventEnemy';
 
 export const CHEST_DEPTH = 5.5;
-export const CHEST_REACH = 10;
-export const CHEST_SPEED = 1.4;
+const CHEST_REACH = 10;
+const CHEST_SPEED = 1.4;
 
 const LABEL_CLASS = 'is-chest';
 const LOOK: EnemyLook = { shape: 'orb', colors: [0xffc63a, 0xffb52a] };

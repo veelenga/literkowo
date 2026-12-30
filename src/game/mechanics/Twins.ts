@@ -18,8 +18,8 @@ import { SparkArc } from './twins/SparkArc';
 import { TwinEnemy, type TwinGroup } from './twins/TwinEnemy';
 
 export const TWIN_CHANCE = 1 / 8;
-export const TWIN_COUNT = { min: 2, max: 4 };
-export const CHAIN_MIN_TWINS = 2;
+const TWIN_COUNT = { min: 2, max: 4 };
+const CHAIN_MIN_TWINS = 2;
 
 const TWIN_PHASE: PhaseKind = 'words';
 const RANDOM_STREAM = 'twins';

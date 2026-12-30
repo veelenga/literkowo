@@ -24,7 +24,7 @@ interface Pipeline {
   readonly scenePass: RenderPass;
 }
 
-export type CameraFraming = (viewport: Viewport) => void;
+type CameraFraming = (viewport: Viewport) => void;
 
 interface Stage {
   container: HTMLElement;

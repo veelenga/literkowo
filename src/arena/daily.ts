@@ -38,7 +38,7 @@ export interface DailyStep {
 }
 
 export const DAILY_TRIES = 3;
-export const STREAK_STAMPS = 3;
+const STREAK_STAMPS = 3;
 export const WEEK_CHESTS: readonly WeekChest[] = [
   { stamps: 3, coins: 40 },
   { stamps: 5, coins: 100 },

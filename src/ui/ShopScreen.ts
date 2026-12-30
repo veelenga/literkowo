@@ -41,7 +41,7 @@ import { headerCoins, lockBadge, screenHeader, shopIcon } from './shopParts';
 
 export type ShopTab = ItemKind | 'trophy';
 
-export const SHOP_TABS: readonly ShopTab[] = ['pet', 'hat', 'skin', 'trophy'];
+const SHOP_TABS: readonly ShopTab[] = ['pet', 'hat', 'skin', 'trophy'];
 
 const BUY_CHIMES = { midis: [72, 76, 79, 84], spacing: 0.08, decay: 0.5 } as const;
 const WEAR_CHIMES = { midis: [79, 84], spacing: 0.06, decay: 0.3 } as const;

@@ -10,7 +10,7 @@ import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const LOOT_POINTS = 100;
 export const RETURN_BONUS_COINS = 5;
-export const FLEE_SHARE = 0.5;
+const FLEE_SHARE = 0.5;
 export const GRAB_DISTANCE = REACH_DISTANCE + 0.6;
 export const ESCAPE_RADIUS = SPAWN_RADIUS + 0.5;
 export const FLEEING_CLASS = 'is-fleeing';

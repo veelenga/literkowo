@@ -30,7 +30,7 @@ export function lettersWithin(words: WordSource, range: LetterRange, random: Ran
   return letters(words, randomInt(range.min, range.max, random));
 }
 
-export function letters(words: WordSource, count: number): string {
+function letters(words: WordSource, count: number): string {
   let pool = '';
   while (pool.length < count) pool += words.next();
   return pool.slice(0, count);

@@ -4,7 +4,7 @@ import { easeOutCubic } from './easing';
 import { groundPlaneGeometry, shockwaveTexture } from './glowAssets';
 import { withLuminance } from './luminance';
 
-export interface PulseTint {
+interface PulseTint {
   luminance: number;
   whiteBlend: number;
 }

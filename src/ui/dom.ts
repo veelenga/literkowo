@@ -7,7 +7,7 @@ export type Child = Node | string | null | undefined | false;
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const COUNT_DURATION_MS = 450;
 
-export function present(...items: Child[]): Array<Node | string> {
+function present(...items: Child[]): Array<Node | string> {
   return items.filter((item): item is Node | string => Boolean(item));
 }
 

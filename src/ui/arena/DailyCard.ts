@@ -65,7 +65,7 @@ export function dailyCard(view: DailyCardView, onPlay: (keySet: KeySet) => void)
   );
 }
 
-export function formatName({ id }: Pick<DailyFormat, 'id'>): string {
+function formatName({ id }: Pick<DailyFormat, 'id'>): string {
   return i18n.t.features.daily.formats[id].name;
 }
 

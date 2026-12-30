@@ -37,11 +37,7 @@ export function part(
   return mesh;
 }
 
-export function block(
-  size: Triple,
-  material: THREE.Material,
-  placement: Placement = {},
-): THREE.Mesh {
+function block(size: Triple, material: THREE.Material, placement: Placement = {}): THREE.Mesh {
   return part(chunkyBlock(...size), material, placement);
 }
 

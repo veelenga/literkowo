@@ -12,7 +12,7 @@ import { CAST_SOUNDS, playSummon } from './powerWords/sounds';
 import { createSpells } from './powerWords/spells';
 import type { Spell } from './powerWords/spells/Spell';
 
-export const SUMMON_INTERVAL = { min: 18, max: 28 };
+const SUMMON_INTERVAL = { min: 18, max: 28 };
 export const POWER_SPEED_SCALE = 0.8;
 
 const POWER_PHASES: ReadonlySet<PhaseKind> = new Set(['words', 'boss']);

@@ -11,7 +11,7 @@ const COUNTER_DURATION_MS = 900;
 const PANEL_CLASS = 'panel panel-center result-panel';
 const GHOST_BUTTON_CLASS = 'button button-ghost';
 
-export type ResultMood = 'won' | 'lost' | 'calm';
+type ResultMood = 'won' | 'lost' | 'calm';
 
 const MOOD_CLASSES: Readonly<Record<ResultMood, string>> = {
   won: 'is-won',
@@ -29,7 +29,7 @@ export interface ResultPart {
   stop(): void;
 }
 
-export interface ResultButton {
+interface ResultButton {
   readonly label: string;
   readonly run: () => void;
   readonly secondaryClass?: string;

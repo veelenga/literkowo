@@ -3,7 +3,7 @@ import { practiceDay } from '../course/keyStats';
 export type Clock = () => Date;
 
 export const systemClock: Clock = () => new Date();
-export const DAYS_PER_WEEK = 7;
+const DAYS_PER_WEEK = 7;
 
 const MONDAY = 0;
 const THURSDAY = 3;

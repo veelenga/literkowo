@@ -25,16 +25,16 @@ export interface BossFightPlan {
 export const DAILY_PRESET = presetOf('normal');
 export const SLOWER_PRESET = presetOf('calm');
 export const TIME_ATTACK_BOARD = 4;
-export const TIME_ATTACK_WORD_LIMIT = 300;
-export const TIME_ATTACK_SPEED_SHARE = 0.8;
-export const TIME_ATTACK_FILL_SECONDS = 1;
+const TIME_ATTACK_WORD_LIMIT = 300;
+const TIME_ATTACK_SPEED_SHARE = 0.8;
+const TIME_ATTACK_FILL_SECONDS = 1;
 export const BOSS_FIGHTS: readonly BossFightPlan[] = [
   { miniBoss: true, hits: 4 },
   { miniBoss: true, hits: 5 },
   { miniBoss: false, hits: 8 },
 ];
 export const BOSS_BREAK_WORDS = 6;
-export const BOSS_BREAK_CALM_SECONDS = 3;
+const BOSS_BREAK_CALM_SECONDS = 3;
 
 const FIRST_WAVE = 1;
 const NO_CALM = 0;

@@ -5,7 +5,7 @@ export const DEGREES_PER_OCTAVE = 7;
 const TRIAD_STEPS = [0, 2, 4] as const;
 const SNAP_STEPS = Array.from({ length: DEGREES_PER_OCTAVE }, (_, step) => step);
 
-export const MODES = {
+const MODES = {
   lydian: [0, 2, 4, 6, 7, 9, 11],
   ionian: [0, 2, 4, 5, 7, 9, 11],
   mixolydian: [0, 2, 4, 5, 7, 9, 10],

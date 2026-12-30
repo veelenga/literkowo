@@ -17,7 +17,7 @@ export interface LightSpec {
   rim: number;
 }
 
-export interface FogSpec {
+interface FogSpec {
   color: number;
   near: number;
   far: number;

@@ -20,7 +20,7 @@ import { EVENT_SOUNDS, type EventCue } from './waveEvents/sounds';
 
 export const EVENT_WINDOW = { start: 1 / 3, end: 2 / 3 };
 export const CHEST_COINS = 15;
-export const DEFAULT_EVENTS = 1;
+const DEFAULT_EVENTS = 1;
 
 const EVENT_PHASE: PhaseKind = 'words';
 const RANDOM_STREAM = 'waveEvents';

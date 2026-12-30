@@ -3,7 +3,7 @@ const SLOW_FRAME_MS = 20;
 const FAST_FRAME_MS = 12;
 const RECOVERY_MS = 10000;
 export const MIN_PIXEL_RATIO = 0.75;
-export const PIXEL_RATIO_STEP = 0.25;
+const PIXEL_RATIO_STEP = 0.25;
 
 export class DynamicResolution {
   private ratio: number;

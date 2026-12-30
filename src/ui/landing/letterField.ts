@@ -1,7 +1,7 @@
 import { Rng } from '../../game/environment/random';
 
 export const LETTER_GLOWS = ['amber', 'cream', 'violet'] as const;
-export type LetterGlow = (typeof LETTER_GLOWS)[number];
+type LetterGlow = (typeof LETTER_GLOWS)[number];
 
 export interface LetterParticle {
   readonly char: string;

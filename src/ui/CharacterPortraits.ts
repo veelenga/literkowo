@@ -5,8 +5,8 @@ export interface PortraitRenderer<Subject = string> {
   dispose(): void;
 }
 
-export type PortraitRendererFactory<Subject = string> = () => Promise<PortraitRenderer<Subject>>;
-export type FrameScheduler = (callback: () => void) => void;
+type PortraitRendererFactory<Subject = string> = () => Promise<PortraitRenderer<Subject>>;
+type FrameScheduler = (callback: () => void) => void;
 
 export interface PortraitCacheOptions<Subject = string> {
   createRenderer: PortraitRendererFactory<Subject>;

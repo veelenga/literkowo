@@ -3,7 +3,7 @@ import { ambientGlowTexture } from './effects/glowAssets';
 import type { Rng } from './environment/random';
 import type { Region } from './environment/scatter';
 
-export type AmbientMotion = 'drift' | 'fall' | 'rise' | 'blink' | 'twinkle';
+type AmbientMotion = 'drift' | 'fall' | 'rise' | 'blink' | 'twinkle';
 
 export interface AmbientSpec {
   count: number;

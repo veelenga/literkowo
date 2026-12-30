@@ -3,7 +3,7 @@ import { keySetsFor, type ArenaProfile } from './keySets';
 import { SILVER, type Medal } from './medals';
 import { arenaKey, endlessBest } from './record';
 
-export const DIFFICULTY_IDS = ['calm', 'normal', 'fast', 'frenzy'] as const;
+const DIFFICULTY_IDS = ['calm', 'normal', 'fast', 'frenzy'] as const;
 
 export type DifficultyId = (typeof DIFFICULTY_IDS)[number];
 
@@ -20,7 +20,7 @@ export interface ArenaDifficulty {
   readonly xpFactor: number;
 }
 
-export const UNLOCK_MEDAL: Medal = SILVER;
+const UNLOCK_MEDAL: Medal = SILVER;
 const FIRST_LOCKED_LEVEL = 3;
 const LEVEL_STEP = 1;
 const NO_BOSS = undefined;

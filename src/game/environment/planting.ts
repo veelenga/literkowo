@@ -4,7 +4,7 @@ import type { Rng } from './random';
 import type { Spot } from './scatter';
 import type { BiomeContext } from './types';
 
-export interface ModelPart {
+interface ModelPart {
   geometry: THREE.BufferGeometry;
   material: THREE.Material;
   castShadow?: boolean;

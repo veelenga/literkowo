@@ -1,10 +1,10 @@
 import { readChoice, removeStorage, writeStorage } from '../storage';
 import { readDeviceProbe, type DeviceProbe } from './deviceProbe';
 
-export const QUALITY_LEVELS = ['high', 'medium', 'low'] as const;
+const QUALITY_LEVELS = ['high', 'medium', 'low'] as const;
 export type QualityLevel = (typeof QUALITY_LEVELS)[number];
 
-export const AUTO_QUALITY = 'auto';
+const AUTO_QUALITY = 'auto';
 export const QUALITY_CHOICES = [AUTO_QUALITY, ...QUALITY_LEVELS] as const;
 export type QualityChoice = (typeof QUALITY_CHOICES)[number];
 
@@ -14,7 +14,7 @@ export interface SceneDetail {
   readonly extras: boolean;
 }
 
-export interface BloomSetting {
+interface BloomSetting {
   readonly enabled: boolean;
   readonly scale: number;
 }

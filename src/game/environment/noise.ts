@@ -66,7 +66,7 @@ export function ridged(seed: number, octaves = 4): Noise2D {
   return (x, y) => 1 - Math.abs(base(x, y) * 2 - 1);
 }
 
-export const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
+const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 export function smoothstep(edge0: number, edge1: number, value: number): number {
   const t = clamp01((value - edge0) / (edge1 - edge0));

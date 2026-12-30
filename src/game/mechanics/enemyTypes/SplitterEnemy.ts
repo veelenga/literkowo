@@ -7,11 +7,11 @@ import { cachedGeometry } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const SPLIT_HALF_TAG = 'split-half';
-export const WHOLE_SCALE = 1.45;
-export const HALF_SCALE = 0.85;
-export const HALF_SPEED_BOOST = 1.35;
+const WHOLE_SCALE = 1.45;
+const HALF_SCALE = 0.85;
+const HALF_SPEED_BOOST = 1.35;
 
-export type WordHalves = readonly [string, string];
+type WordHalves = readonly [string, string];
 export type SplitterPiece =
   | { readonly part: 'whole'; readonly halves: WordHalves }
   | { readonly part: 'half'; readonly color: number };

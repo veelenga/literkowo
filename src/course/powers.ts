@@ -57,7 +57,7 @@ export const STRENGTH_UNITS: Readonly<Record<PowerKind, StrengthUnit>> = {
 
 export const MAX_TIMES = 3;
 export const SWITCH_ON = 1;
-export const PERCENT = 100;
+const PERCENT = 100;
 
 export const POWER_COMBOS = {
   stopNear: 10,

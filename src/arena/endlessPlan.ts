@@ -7,11 +7,11 @@ import type { ArenaDifficulty } from './difficulty';
 import { arenaCoinsPerWord } from './economy';
 import type { KeySet } from './keySets';
 
-export const FIRST_WAVE = 1;
-export const WAVE_WORDS = { first: 8, perWave: 2, max: 30 } as const;
+const FIRST_WAVE = 1;
+const WAVE_WORDS = { first: 8, perWave: 2, max: 30 } as const;
 export const SPEED_GROWTH = { perWave: 1.05, max: 1.8 } as const;
 export const SPAWN_GAP = { perWave: 0.95, floorShare: 0.85 } as const;
-export const WORD_LENGTHS = { min: 2, firstLongest: 3, maxLongest: 8, wavesPerLetter: 3 } as const;
+const WORD_LENGTHS = { min: 2, firstLongest: 3, maxLongest: 8, wavesPerLetter: 3 } as const;
 export const CALM_SECONDS = 4;
 export const FIRST_EVENT_WAVE = 3;
 
