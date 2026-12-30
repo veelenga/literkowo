@@ -3,7 +3,7 @@ const SLOW_FRAME_MS = 20;
 const FAST_FRAME_MS = 12;
 const RECOVERY_MS = 10000;
 export const MIN_PIXEL_RATIO = 0.75;
-export const PIXEL_RATIO_STEP = 0.25;
+const PIXEL_RATIO_STEP = 0.25;
 
 export class DynamicResolution {
   private ratio: number;
@@ -13,13 +13,9 @@ export class DynamicResolution {
   private fastMs = 0;
   private tooSlow = false;
 
-  constructor(
-    private readonly max: number,
-    min = MIN_PIXEL_RATIO,
-    private readonly step = PIXEL_RATIO_STEP,
-  ) {
+  constructor(private readonly max: number) {
     this.ratio = max;
-    this.min = Math.min(min, max);
+    this.min = Math.min(MIN_PIXEL_RATIO, max);
   }
 
   get pixelRatio(): number {
@@ -44,14 +40,14 @@ export class DynamicResolution {
   private judge(average: number, span: number): boolean {
     if (average > SLOW_FRAME_MS) {
       this.fastMs = 0;
-      const lowered = this.shift(-this.step);
+      const lowered = this.shift(-PIXEL_RATIO_STEP);
       this.tooSlow ||= !lowered;
       return lowered;
     }
     this.fastMs = average < FAST_FRAME_MS ? this.fastMs + span : 0;
     if (this.fastMs < RECOVERY_MS) return false;
     this.fastMs = 0;
-    return this.shift(this.step);
+    return this.shift(PIXEL_RATIO_STEP);
   }
 
   private shift(by: number): boolean {

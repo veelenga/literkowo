@@ -1,9 +1,9 @@
 import type * as THREE from 'three';
-import type { EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
+import type { EnemyLook } from '../../Enemy';
+import type { Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from './bodies';
+import { blockBody, type BlockBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const CHANGE_SECONDS = 2.5;
@@ -14,8 +14,6 @@ export type WordSwap = (current: string) => string;
 const PALETTE = [0x5cf28a, 0x3da5ff, 0xffd23f, 0xff7ad9, 0xff8a3d, 0xb98cff];
 const LOOK: EnemyLook = { shape: 'orb', colors: [PALETTE[0]] };
 const COLOR_VARIABLE = '--chameleon-color';
-const HOVER = 0.45;
-const LABEL_GAP = 1.35;
 const BOB: BobMotion = { speed: 2.4, height: 0.05, ripple: 0.2 };
 
 const LIZARD: readonly Block[] = [
@@ -41,18 +39,17 @@ const FACE: FaceSpec = {
   blinks: true,
 };
 
-function lizardBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('chameleon-shell', () => blockAssembly(LIZARD)),
-    core: cachedGeometry('chameleon-core', () => chunkyBlock(0.24, 0.2, 0.3)),
-    shellShade: 0.9,
-    shellOpacity: 0.92,
-    motion: { hoverHeight: HOVER, bob: BOB, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: FACE,
-  };
-}
+const BODY: BlockBody = {
+  name: 'chameleon',
+  blocks: LIZARD,
+  core: [0.24, 0.2, 0.3],
+  shellShade: 0.9,
+  shellOpacity: 0.92,
+  hoverHeight: 0.45,
+  labelHeight: 1.8,
+  bob: BOB,
+  face: FACE,
+};
 
 export class ChameleonEnemy extends SpecialEnemy {
   private sinceChange = 0;
@@ -63,16 +60,12 @@ export class ChameleonEnemy extends SpecialEnemy {
     spec: SpecialSpec,
     private readonly swapWord: WordSwap,
   ) {
-    super(spec, LOOK, lizardBody());
+    super(spec, LOOK, blockBody(BODY));
     this.paintLabel();
   }
 
   get isLocked(): boolean {
     return this.locked;
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

@@ -146,8 +146,8 @@ describe('BossPhases phases', () => {
     hit(ARMOUR_HITS + 1);
     expect(boss.isFrozen).toBe(true);
     expect(timeScale.value).toBe(SLOW_MOTION);
-    expect(boss.word.length).toBeGreaterThanOrEqual(SHORT_LENGTH[0]);
-    expect(boss.word.length).toBeLessThanOrEqual(SHORT_LENGTH[1]);
+    expect(boss.word.length).toBeGreaterThanOrEqual(SHORT_LENGTH.min);
+    expect(boss.word.length).toBeLessThanOrEqual(SHORT_LENGTH.max);
     run(STUN_SECONDS - STEP);
     expect(timeScale.value).toBe(SLOW_MOTION);
     run(STEP);

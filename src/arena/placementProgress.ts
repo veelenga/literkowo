@@ -31,11 +31,7 @@ export function recordPlacement(profile: Profile, attempt: PlacementAttempt): Pl
   return { profile: updated, coins };
 }
 
-export function placedFurther(
-  record: ArenaRecord,
-  region: Region | undefined,
-  date: string,
-): ArenaRecord {
+function placedFurther(record: ArenaRecord, region: Region | undefined, date: string): ArenaRecord {
   if (!region || regionOrder(region.id) <= placedOrder(record)) return record;
   return { ...record, placement: { regionId: region.id, date } };
 }

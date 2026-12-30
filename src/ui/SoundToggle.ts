@@ -1,7 +1,8 @@
 import { music } from '../audio/Music';
 import { sfx } from '../audio/Sfx';
 import { i18n } from '../i18n/i18n';
-import { el, icon } from './dom';
+import { el } from './dom';
+import { icon } from './icons';
 
 export function soundToggle(): HTMLButtonElement {
   const button = el('button', { class: 'sound-toggle', title: i18n.t.sound });

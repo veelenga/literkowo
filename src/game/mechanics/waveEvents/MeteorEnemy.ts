@@ -1,10 +1,10 @@
 import * as THREE from 'three';
-import type { EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
-import { softGlowTexture } from '../../effects/glowAssets';
+import type { EnemyLook } from '../../Enemy';
+import { chunkyBlock, type Block } from '../../effects/chunkyGeometry';
+import { STILL } from '../../effects/enemyStyles';
+import { glowSprite } from '../../effects/glowAssets';
 import { withLuminance } from '../../effects/luminance';
-import { cachedGeometry } from '../enemyTypes/bodies';
+import { blockBody, cachedGeometry, type BlockBody } from '../enemyTypes/bodies';
 import { Crater } from './Crater';
 import { EventEnemy, type EventHost } from './EventEnemy';
 
@@ -16,13 +16,10 @@ const LABEL_CLASS = 'is-meteor';
 const FADE_SECONDS = 0.5;
 const FALL_OFFSET = 2.5;
 const HOVER = 0.42;
-const LABEL_GAP = 1.2;
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 const LOOK: EnemyLook = { shape: 'wisp', colors: [0xff7a1a, 0xff4a2a, 0xffb02a], scale: 1 };
 const STREAK = { puffs: 5, spacing: 0.5, lean: 0.12, size: 0.34, shrink: 0.15, opacity: 0.8 };
 const HALO = { size: 1.9, luminance: 1.3, flickerSpeed: 17, flickerAmount: 0.08 };
 const COOLED = { heat: 0.35, color: new THREE.Color(0xa8200c) };
-const CORE_SIZE = 0.52;
 
 const ROCK: readonly Block[] = [
   { size: [0.7, 0.32, 0.64], position: [0, -0.22, 0] },
@@ -32,30 +29,16 @@ const ROCK: readonly Block[] = [
   { size: [0.28, 0.24, 0.28], position: [0.3, -0.1, 0.26], rotation: [0.2, 0.6, 0.3] },
 ];
 
-function rockBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('meteor-rock', () => blockAssembly(ROCK)),
-    core: cachedGeometry('meteor-core', () => chunkyBlock(CORE_SIZE, CORE_SIZE, CORE_SIZE)),
-    shellShade: 0.35,
-    shellOpacity: 0.98,
-    motion: { hoverHeight: HOVER, bob: STILL, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-  };
-}
-
-function createHalo(color: THREE.Color): THREE.Sprite {
-  const material = new THREE.SpriteMaterial({
-    map: softGlowTexture(),
-    color: withLuminance(color.clone(), HALO.luminance),
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  });
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.setScalar(HALO.size);
-  return sprite;
-}
+const BODY: BlockBody = {
+  name: 'meteor',
+  blocks: ROCK,
+  core: [0.52, 0.52, 0.52],
+  shellShade: 0.35,
+  shellOpacity: 0.98,
+  hoverHeight: HOVER,
+  labelHeight: 1.62,
+  bob: STILL,
+};
 
 function createStreak(color: THREE.Color): THREE.Mesh[] {
   const geometry = cachedGeometry('meteor-streak', () =>
@@ -92,12 +75,13 @@ export class MeteorEnemy extends EventEnemy {
     target: THREE.Vector3,
     private readonly host: EventHost,
   ) {
-    super(word, label, 0, LOOK, LABEL_CLASS, rockBody());
+    super(word, label, 0, LOOK, LABEL_CLASS, blockBody(BODY));
     this.landing.set(target.x, 0, target.z);
     this.start.copy(this.landing).setLength(this.landing.length() + FALL_OFFSET);
     this.object.position.copy(this.start);
     this.streak = createStreak(this.color);
-    this.halo = createHalo(this.color);
+    this.halo = glowSprite({ color: withLuminance(this.color.clone(), HALO.luminance) });
+    this.halo.scale.setScalar(HALO.size);
     this.hot.copy(this.color);
     this.object.add(...this.streak, this.crater.group);
     this.rig.add(this.halo);
@@ -114,7 +98,7 @@ export class MeteorEnemy extends EventEnemy {
   }
 
   override get labelHeight(): number {
-    return HOVER + this.altitude + LABEL_GAP;
+    return super.labelHeight + this.altitude;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

@@ -1,21 +1,20 @@
 import type { PortraitRenderer } from '../CharacterPortraits';
 import { canvasToDataUrl } from './canvasImage';
-import { CharacterStage, createCharacterRenderer, IdleCharacter } from './characterStage';
+import {
+  CharacterStage,
+  IdleCharacter,
+  createStillRenderer,
+  releaseRenderer,
+} from './characterStage';
 
 const PORTRAIT_SIZE = 512;
-const PORTRAIT_PIXEL_RATIO = 1;
 const STUDIO_CLOSED_ERROR = 'The portrait studio is closed';
 
 export class PortraitStudio implements PortraitRenderer {
-  private readonly renderer = createCharacterRenderer({ preserveDrawingBuffer: true });
+  private readonly renderer = createStillRenderer(PORTRAIT_SIZE, PORTRAIT_SIZE);
   private readonly stage = new CharacterStage();
   private posed: IdleCharacter | undefined;
   private closed = false;
-
-  constructor() {
-    this.renderer.setPixelRatio(PORTRAIT_PIXEL_RATIO);
-    this.renderer.setSize(PORTRAIT_SIZE, PORTRAIT_SIZE, false);
-  }
 
   async render(character: string): Promise<string> {
     const next = await IdleCharacter.load(character);
@@ -30,8 +29,7 @@ export class PortraitStudio implements PortraitRenderer {
     this.closed = true;
     this.posed?.dispose();
     this.stage.dispose();
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    releaseRenderer(this.renderer);
   }
 
   private capture(next: IdleCharacter): Promise<string> {

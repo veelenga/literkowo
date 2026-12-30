@@ -7,9 +7,9 @@ export interface FormationSlot {
   readonly depth: number;
 }
 
-export const LINE_SPACING = 1.6;
-export const VEE_SPREAD = 1.1;
-export const VEE_DEPTH = 0.9;
+const LINE_SPACING = 1.6;
+const VEE_SPREAD = 1.1;
+const VEE_DEPTH = 0.9;
 export const AIM_SHARE = 0.35;
 
 const UP = new THREE.Vector3(0, 1, 0);

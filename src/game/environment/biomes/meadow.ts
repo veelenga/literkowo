@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import * as props from '../../props';
-import { ARENA, distance, NEAR_STAGE, STAGE, tallPropAllowed, viewWeight } from '../layout';
+import { ARENA, distance, NEAR_STAGE, STAGE, tallPropAllowed, viewWeight, CELL } from '../layout';
 import { fbm, smoothstep, type Noise2D } from '../noise';
 import { plant, shapes } from '../planting';
 import type { Rng } from '../random';
@@ -17,7 +17,6 @@ import {
   type BoulderOptions,
 } from './common';
 
-const CELL = 1.2;
 const STEP = 0.6;
 const PATH_WIDTH = 1.05;
 const CHECKER_SHADE = 0.035;
@@ -90,7 +89,6 @@ export function meadow(rng: Rng): Landscape {
   };
   return {
     terrain: {
-      cell: CELL,
       step: STEP,
       lip: 0.18,
       strata: 0.08,

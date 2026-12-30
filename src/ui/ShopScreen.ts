@@ -22,9 +22,11 @@ import { awardTrophies, trophyProgress, type TrophyProgress } from '../course/tr
 import { format, formatParts } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
+import { PERCENT } from '../units';
 import { releasePortraits } from './CharacterPortraits';
 import { confetti } from './confetti';
 import { el, toggleChip, type Child } from './dom';
+import { icon } from './icons';
 import { itemPreview, releaseItemPreviews } from './ItemPreviews';
 import { coinIcon } from './progression';
 import { ShopHero } from './ShopHero';
@@ -37,18 +39,17 @@ import {
   rankTitle,
   trophyCopy,
 } from './shopCopy';
-import { headerCoins, lockBadge, screenHeader, shopIcon } from './shopParts';
+import { headerCoins, lockBadge, screenHeader } from './shopParts';
 
 export type ShopTab = ItemKind | 'trophy';
 
-export const SHOP_TABS: readonly ShopTab[] = ['pet', 'hat', 'skin', 'trophy'];
+const SHOP_TABS: readonly ShopTab[] = ['pet', 'hat', 'skin', 'trophy'];
 
 const BUY_CHIMES = { midis: [72, 76, 79, 84], spacing: 0.08, decay: 0.5 } as const;
 const WEAR_CHIMES = { midis: [79, 84], spacing: 0.06, decay: 0.3 } as const;
 const FRESH_CLASS = 'is-fresh';
 const ENTERING_CLASS = 'is-entering';
 const CONFETTI_PIECES = 20;
-const PERCENT = 100;
 
 export interface ShopExit {
   readonly onBack: (profile: Profile) => void;
@@ -247,7 +248,7 @@ function powerNote(power: string): HTMLElement {
   return el(
     'p',
     { class: 'shop-item-power' },
-    shopIcon('bolt', 'shop-item-power-icon'),
+    icon('bolt', 'shop-item-power-icon'),
     el('span', { text: power }),
   );
 }
@@ -292,7 +293,7 @@ function trophyCard(
       class: earned ? 'shop-item shop-trophy is-earned' : 'shop-item shop-trophy is-locked',
       style: `--trophy: ${trophy.color}`,
     },
-    el('div', { class: 'shop-item-art' }, shopIcon('trophy', 'shop-trophy-icon')),
+    el('div', { class: 'shop-item-art' }, icon('trophy', 'shop-trophy-icon')),
     el('h3', { class: 'shop-item-name', text: name }),
     el('p', { class: 'shop-item-text', text: hint }),
     earned ? null : el('div', { class: 'shop-item-footer' }, trophyGoal(progress)),

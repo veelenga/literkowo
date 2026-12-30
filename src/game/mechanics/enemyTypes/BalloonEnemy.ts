@@ -1,6 +1,12 @@
 import * as THREE from 'three';
 import type { EnemyLook } from '../../Enemy';
-import { BALLOON_HOVER, BALLOON_KNOT_DROP, balloonBody, stringGeometry } from './bodies';
+import {
+  BALLOON_HOVER,
+  BALLOON_KNOT_DROP,
+  BALLOON_BODY,
+  blockBody,
+  stringGeometry,
+} from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const ESCAPE_HEIGHT = 7;
@@ -29,7 +35,7 @@ export class BalloonEnemy extends SpecialEnemy {
     spec: SpecialSpec,
     private readonly driftPhase: number,
   ) {
-    super({ ...spec, speed: 0 }, LOOK, balloonBody());
+    super({ ...spec, speed: 0 }, LOOK, blockBody(BALLOON_BODY));
     this.rig.add(createString());
   }
 

@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { QUARTER_TURN, EIGHTH_TURN, FULL_TURN } from '../angles';
 import {
   color,
   merge,
@@ -70,8 +71,6 @@ const BEVEL_FACE = 0.25;
 const FACE_VARIATION = 0.06;
 const BOTTOM_SHADE = 0.55;
 const BEVEL_SEGMENTS = 1;
-const QUARTER_TURN = Math.PI / 2;
-const EIGHTH_TURN = Math.PI / 4;
 const GLOW_LIGHT = new THREE.Vector3(-0.4, 0.8, 0.45).normalize();
 
 function tones(palette: Tones, seed: number, variation = FACE_VARIATION): FaceShader {
@@ -537,13 +536,13 @@ export function palmTree(rng: Rng, palette: PalmPalette): THREE.BufferGeometry {
       0.07,
       leaves,
     );
-    leaf.rotateY((f / fronds) * Math.PI * 2 + rng.range(-0.2, 0.2));
+    leaf.rotateY((f / fronds) * FULL_TURN + rng.range(-0.2, 0.2));
     leaf.translate(crown.x, crown.y, crown.z);
     parts.push(leaf);
   }
   const nut = tones(solid(palette.coconut), seed);
   for (let k = 0; k < 3; k += 1) {
-    const angle = (k / 3) * Math.PI * 2 + 0.4;
+    const angle = (k / 3) * FULL_TURN + 0.4;
     parts.push(
       paint(
         at(
@@ -575,7 +574,7 @@ export function fern(rng: Rng, leaves: Tones): THREE.BufferGeometry {
       0.04,
       shade,
     );
-    leaf.rotateY((k / count) * Math.PI * 2 + rng.range(-0.25, 0.25));
+    leaf.rotateY((k / count) * FULL_TURN + rng.range(-0.25, 0.25));
     parts.push(leaf);
   }
   return merge(parts);
@@ -615,7 +614,7 @@ export function starfish(rng: Rng): THREE.BufferGeometry {
         0,
         0.03,
         0,
-        (k / 5) * Math.PI * 2,
+        (k / 5) * FULL_TURN,
       ),
       shade,
     ),

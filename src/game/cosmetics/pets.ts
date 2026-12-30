@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN, QUARTER_TURN } from '../../angles';
 import type { PetId, PetSpec } from '../../course/shop';
 import { blockAssembly, type Block, type Triple } from '../effects/chunkyGeometry';
 import { eyes, finish, part, pivot, shade, type EyeSpec, type FinishOptions } from './parts';
@@ -26,8 +27,6 @@ const FLAME = 0xffa23a;
 const BODY_GLOW = 0.35;
 const SOFT_GLOW = 0.18;
 const BRIGHT_GLOW = 0.9;
-const FULL_TURN = Math.PI * 2;
-const QUARTER_TURN = Math.PI / 2;
 
 const CAT_FUR: readonly Block[] = [
   { size: [0.4, 0.28, 0.46] },

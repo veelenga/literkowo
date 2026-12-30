@@ -24,7 +24,7 @@ interface Playback {
   session: MusicSession;
 }
 
-export class Music {
+class Music {
   private readonly toggle = new StoredToggle(STORAGE_KEY);
   private readonly budget = new VoiceBudget(MAX_VOICES);
   private bus: MusicBus | undefined;

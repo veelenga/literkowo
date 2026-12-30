@@ -1,3 +1,4 @@
+import { FULL_TURN } from '../../../angles';
 import type { WordSource } from '../../../course/WordSource';
 import type { RandomSource } from '../../../random';
 import type { Phase } from '../../RunPlan';
@@ -41,7 +42,6 @@ const SPEED_SHARES = {
 };
 
 const HALF = 0.5;
-const FULL_TURN = Math.PI * 2;
 
 export interface SpawnSource {
   readonly words: WordSource;

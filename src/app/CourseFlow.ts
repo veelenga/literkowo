@@ -15,24 +15,14 @@ import type { Profile } from '../profiles/Profile';
 import type { StoryScene } from '../story/story';
 import { learnCard } from '../ui/LearnCard';
 import { levelResult } from '../ui/LevelResult';
-import type { Overlay } from '../ui/overlay';
-import type { ShopExit, ShopTab } from '../ui/ShopScreen';
 import { storyCard } from '../ui/StoryCard';
 import { earnedOf } from './earned';
-import type { GameRun } from './GameRun';
+import { visitShopFromMap, type FlowHost, type Leave } from './flowHost';
 import { runCoinsOf, runTotalsOf } from './runTotals';
 
-export interface CourseHost {
-  showMap(profile: Profile): void;
-  showShop(profile: Profile, exit: ShopExit, tab?: ShopTab): void;
-  startRun(profile: Profile, run: GameRun): void;
+export interface CourseHost extends FlowHost {
   clearScreen(): void;
-  openOverlay(overlay: Overlay): void;
-  dismissThen(next: () => void): () => void;
-  save(profile: Profile): Profile;
 }
-
-type Leave = (profile: Profile) => void;
 
 export class CourseFlow {
   constructor(private readonly host: CourseHost) {}
@@ -77,7 +67,7 @@ export class CourseFlow {
         onNext: next ? leave((current) => this.open(current, next)) : undefined,
         onRetry: this.host.dismissThen(() => this.open(updated, level)),
         onMap: leave((current) => this.host.showMap(current)),
-        onShop: (tab) => leave((current) => this.openShop(current, tab))(),
+        onShop: (tab) => leave((current) => visitShopFromMap(this.host, current, tab))(),
       }),
     );
   }
@@ -87,10 +77,6 @@ export class CourseFlow {
     if (!story) return then(profile);
     const seen = this.host.save(markStorySeen(profile, story.id));
     this.showStory(story, () => then(seen));
-  }
-
-  private openShop(profile: Profile, tab?: ShopTab): void {
-    this.host.showShop(profile, { onBack: (current) => this.host.showMap(current) }, tab);
   }
 
   private showStory(scene: StoryScene, then: () => void): void {

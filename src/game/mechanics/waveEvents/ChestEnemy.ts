@@ -1,21 +1,18 @@
 import type * as THREE from 'three';
-import type { EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
+import type { EnemyLook } from '../../Enemy';
+import type { Block } from '../../effects/chunkyGeometry';
+import { STILL } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from '../enemyTypes/bodies';
+import { blockBody, type BlockBody } from '../enemyTypes/bodies';
 import { EventEnemy, type EventHost } from './EventEnemy';
 
 export const CHEST_DEPTH = 5.5;
-export const CHEST_REACH = 10;
-export const CHEST_SPEED = 1.4;
+const CHEST_REACH = 10;
+const CHEST_SPEED = 1.4;
 
 const LABEL_CLASS = 'is-chest';
 const LOOK: EnemyLook = { shape: 'orb', colors: [0xffc63a, 0xffb52a] };
 const WADDLE = { speed: 10, angle: 0.12 };
-const HOVER = 0.4;
-const LABEL_GAP = 1.2;
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 
 const CHEST: readonly Block[] = [
   { size: [0.9, 0.5, 0.6] },
@@ -36,18 +33,18 @@ const FACE: FaceSpec = {
   blinks: true,
 };
 
-function chestBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('chest-shell', () => blockAssembly(CHEST)),
-    core: cachedGeometry('chest-core', () => chunkyBlock(0.2, 0.2, 0.2)),
-    shellShade: 0.6,
-    shellOpacity: 0.98,
-    motion: { hoverHeight: HOVER, bob: STILL, facesViewer: true },
-    sparkCount: 2,
-    hasTrail: false,
-    face: FACE,
-  };
-}
+const BODY: BlockBody = {
+  name: 'chest',
+  blocks: CHEST,
+  core: [0.2, 0.2, 0.2],
+  shellShade: 0.6,
+  shellOpacity: 0.98,
+  hoverHeight: 0.4,
+  labelHeight: 1.6,
+  bob: STILL,
+  sparkCount: 2,
+  face: FACE,
+};
 
 export class ChestEnemy extends EventEnemy {
   private walked = 0;
@@ -58,12 +55,8 @@ export class ChestEnemy extends EventEnemy {
     private readonly side: number,
     private readonly host: EventHost,
   ) {
-    super(word, label, 0, LOOK, LABEL_CLASS, chestBody());
+    super(word, label, 0, LOOK, LABEL_CLASS, blockBody(BODY));
     this.object.position.set(-side * CHEST_REACH, 0, -CHEST_DEPTH);
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

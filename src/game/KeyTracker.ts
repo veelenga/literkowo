@@ -9,7 +9,7 @@ import {
 } from '../course/keyStats';
 import { newlyMastered, weakestKeys, type KeyAccuracy, type KeyTally } from '../course/mastery';
 
-export const WEAKEST_KEYS_SHOWN = 2;
+const WEAKEST_KEYS_SHOWN = 2;
 
 export interface KeyReport {
   readonly practised: KeyStats;

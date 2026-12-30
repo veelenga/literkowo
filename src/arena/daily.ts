@@ -1,4 +1,4 @@
-import { DAILY_STAMP_COINS, dailyMedalCoins } from './economy';
+import { DAILY_STAMP_COINS, dailyMedalCoins, type DailyPayout } from './economy';
 import { NO_MEDAL, type Medal } from './medals';
 import type { DailyBest, DailyRecord } from './record';
 import { isoWeekKey, isSameWeek, previousWeekStart, weekDays } from './week';
@@ -22,11 +22,7 @@ export interface DailyDay {
   readonly best: DailyBest | undefined;
 }
 
-export interface DailyRewards {
-  readonly stamp: number;
-  readonly medal: number;
-  readonly chests: number;
-}
+type DailyRewards = Pick<DailyPayout, 'stamp' | 'medal' | 'chests'>;
 
 export interface StampDay {
   readonly day: string;
@@ -38,12 +34,11 @@ export interface StampDay {
 export interface DailyStep {
   readonly record: DailyRecord;
   readonly rewards: DailyRewards;
-  readonly stamped: boolean;
   readonly improved: boolean;
 }
 
 export const DAILY_TRIES = 3;
-export const STREAK_STAMPS = 3;
+const STREAK_STAMPS = 3;
 export const WEEK_CHESTS: readonly WeekChest[] = [
   { stamps: 3, coins: 40 },
   { stamps: 5, coins: 100 },
@@ -99,7 +94,7 @@ export function withDailyTry(
 ): DailyStep {
   const day = dailyDay(record, today);
   if (record && day.tries >= DAILY_TRIES) {
-    return { record, rewards: NO_REWARDS, stamped: false, improved: false };
+    return { record, rewards: NO_REWARDS, improved: false };
   }
   const stamped = !(record?.stamps ?? []).includes(today);
   const fresh = freshRecord(record, today, day.keySet ?? run.keySet);
@@ -115,7 +110,7 @@ export function withDailyTry(
     medal: dailyMedalCoins(day.best?.medal ?? NO_MEDAL, run.medal),
     chests: opened.coins,
   };
-  return { record: opened.record, rewards, stamped, improved };
+  return { record: opened.record, rewards, improved };
 }
 
 export function familyStamps(records: readonly (DailyRecord | undefined)[], today: string): number {

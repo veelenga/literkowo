@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../angles';
 import { el } from '../ui/dom';
 import { REACH_DISTANCE, SPAWN_RADIUS } from './board';
 import { disposeObject } from './disposal';
@@ -16,10 +17,10 @@ import {
   type ShapeStyle,
 } from './effects/enemyStyles';
 import { setEmissiveLuminance } from './effects/luminance';
-import type { EnemyShape } from './themes';
+import type { EnemyShape, Theme } from './themes';
 
 const HOVER_HEIGHT = 1.1;
-const LABEL_GAP = 1.0;
+const LABEL_HEIGHT = 2.1;
 const THREAT_SPAN = SPAWN_RADIUS - REACH_DISTANCE;
 const GLOW_DIAMETER = 1.8;
 const CORE_IDLE_GLOW = 1.6;
@@ -45,11 +46,10 @@ const SWAY_ANGLE = 0.25;
 const SHELL_ROUGHNESS = 0.2;
 const SHELL_METALNESS = 0.1;
 const CORE_ROUGHNESS = 0.35;
-const FULL_TURN = Math.PI * 2;
 const BURST_DROP = 0.8;
 const FROZEN_GLOW = 0.25;
 const FREEZE_RATE = 10;
-const MASK_CHAR = '•';
+export const MASK_CHAR = '•';
 const DONE_CLASS = 'done';
 const REST_CLASS = 'rest';
 
@@ -71,6 +71,7 @@ export interface EnemyBody {
   shellShade: number;
   shellOpacity: number;
   motion: EnemyMotion;
+  labelHeight?: number;
   sparkCount: number;
   hasTrail: boolean;
   face?: FaceSpec;
@@ -94,6 +95,18 @@ export function themedBody(shape: EnemyShape): EnemyBody {
   };
 }
 
+export function themedLook({ enemyShape, enemyColors }: Theme): EnemyLook {
+  return { shape: enemyShape, colors: enemyColors };
+}
+
+export function isPlainEnemy(enemy: Enemy): boolean {
+  return Object.getPrototypeOf(enemy) === Enemy.prototype;
+}
+
+export function nearestFirst(enemies: readonly Enemy[]): Enemy[] {
+  return [...enemies].sort((first, second) => first.distanceToCenter - second.distanceToCenter);
+}
+
 function pickRandom(values: number[]): number {
   return values[Math.floor(Math.random() * values.length)];
 }
@@ -114,6 +127,7 @@ export class Enemy {
   private readonly glow: GroundGlow;
   private readonly trail: WispTrail | undefined;
   private readonly bodyScale: number;
+  private readonly bodyLabelHeight: number;
   private readonly shellGlowScale: number;
   private readonly phase = Math.random() * FULL_TURN;
   private readonly pulse = new Envelope();
@@ -143,6 +157,7 @@ export class Enemy {
     this.color = new THREE.Color(pickRandom(look.colors));
     this.bodyScale = look.scale ?? 1;
     this.motion = body.motion;
+    this.bodyLabelHeight = body.labelHeight ?? LABEL_HEIGHT;
     this.shellGlowScale = body.shellShade;
     this.body = this.createBody(body);
     this.core = this.createCore(body.core);
@@ -176,12 +191,16 @@ export class Enemy {
     return Math.hypot(this.object.position.x, this.object.position.z);
   }
 
+  get threat(): number {
+    return 1 - THREE.MathUtils.clamp((this.distanceToCenter - REACH_DISTANCE) / THREAT_SPAN, 0, 1);
+  }
+
   get currentSpeed(): number {
     return this.isFrozen ? 0 : this.speed * this.speedScale;
   }
 
   get labelHeight(): number {
-    return HOVER_HEIGHT + LABEL_GAP;
+    return this.bodyLabelHeight;
   }
 
   get burstPosition(): THREE.Vector3 {
@@ -266,10 +285,6 @@ export class Enemy {
 
   protected refreshOutward(): void {
     this.outward.set(this.object.position.x, 0, this.object.position.z).normalize();
-  }
-
-  private get threat(): number {
-    return 1 - THREE.MathUtils.clamp((this.distanceToCenter - REACH_DISTANCE) / THREAT_SPAN, 0, 1);
   }
 
   private visibleRest(): string {

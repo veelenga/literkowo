@@ -1,29 +1,24 @@
 import { baseKey, fingerFor, needsRightAlt } from '../../course/fingers';
 import { i18n } from '../../i18n/i18n';
-import { closeButton } from '../closeButton';
 import { el, fingerColor } from '../dom';
 import { handsDiagram } from '../HandsDiagram';
 import { KEY_ROWS, type KeyRow } from '../keyboardLayout';
-import { createOverlay, type Overlay } from '../overlay';
-import { startButton, startOrCloseKeys, type CardActions } from './placementParts';
+import type { Overlay } from '../overlay';
+import { cardHint, startCard, type StartCardActions } from '../startCard';
 
-export function fingersCard(skippedKeys: string, actions: CardActions): Overlay {
+export function fingersCard(skippedKeys: string, actions: StartCardActions): Overlay {
   const copy = i18n.t.features.placement;
-  const element = el(
-    'div',
-    { class: 'overlay' },
-    el(
-      'div',
-      { class: 'panel panel-center learn-panel fingers-panel' },
-      closeButton(copy.close, actions.onClose),
-      el('span', { class: 'eyebrow', text: copy.fingersTitle }),
-      fingerKeyboard(skippedKeys),
-      handsDiagram(skippedKeys),
-      el('p', { class: 'learn-hint', text: copy.fingersHint }),
-      el('div', { class: 'actions' }, startButton(actions.onStart)),
-    ),
+  return startCard(
+    {
+      ...actions,
+      title: copy.fingersTitle,
+      closeLabel: copy.close,
+      className: 'fingers-panel',
+    },
+    fingerKeyboard(skippedKeys),
+    handsDiagram(skippedKeys),
+    cardHint(copy.fingersHint),
   );
-  return createOverlay(element, startOrCloseKeys(actions));
 }
 
 function fingerKeyboard(keys: string): HTMLElement {

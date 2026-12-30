@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { disposeObject } from './disposal';
-import { softGlowTexture } from './effects/glowAssets';
-import { groundRing, PulsePool, type PulseSettings, type PulseVisual } from './effects/PulsePool';
+import { glowSprite } from './effects/glowAssets';
+import { groundRing, PulsePool, type PulseSettings } from './effects/PulsePool';
 import { ShatterField } from './effects/ShatterField';
 
 const FRAGMENTS_PER_BURST = 26;
@@ -25,20 +25,10 @@ const SHOCKWAVE: PulseSettings = {
   groundLift: SHOCKWAVE_HEIGHT,
 };
 
-function createFlash(): PulseVisual {
-  const material = new THREE.SpriteMaterial({
-    map: softGlowTexture(),
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    depthTest: false,
-  });
-  return { object: new THREE.Sprite(material), material };
-}
-
 export class Particles {
   private readonly root = new THREE.Group();
   private readonly shatter = new ShatterField(FRAGMENTS_PER_BURST * CONCURRENT_BURSTS);
-  private readonly flashes = new PulsePool(FLASH, createFlash);
+  private readonly flashes = new PulsePool(FLASH, () => glowSprite({ depthTest: false }));
   private readonly shockwaves = new PulsePool(SHOCKWAVE, groundRing);
 
   constructor(scene: THREE.Scene) {
@@ -59,7 +49,6 @@ export class Particles {
   }
 
   dispose(): void {
-    this.root.removeFromParent();
     disposeObject(this.root);
   }
 }

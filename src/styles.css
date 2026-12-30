@@ -8,7 +8,6 @@
   --bg-glow-blue: rgba(56, 102, 255, 0.34);
   --bg-glow-violet: rgba(150, 70, 255, 0.24);
 
-  --surface: rgba(16, 24, 56, 0.86);
   --surface-raised: #1d2a5c;
   --surface-hover: #26367a;
   --surface-sunken: rgba(4, 8, 24, 0.6);
@@ -32,7 +31,6 @@
   --success-strong: #16b358;
   --success-glow: rgba(62, 224, 122, 0.55);
   --danger: #ff5f7e;
-  --danger-strong: #e0244c;
   --danger-soft: rgba(255, 95, 126, 0.16);
   --boss: #ff3d5f;
   --boss-edge: #6b0a22;
@@ -239,14 +237,6 @@ h3 {
   margin-top: 24px;
   align-items: center;
   justify-content: center;
-}
-
-.actions-end {
-  justify-content: flex-end;
-}
-
-.actions-split {
-  justify-content: space-between;
 }
 
 .button {

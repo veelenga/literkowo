@@ -75,9 +75,7 @@ describe('a day of the daily challenge', () => {
   it('stamps only the first finished try of a day', () => {
     const first = withDailyTry(undefined, attempt(NO_MEDAL), MONDAY);
     const second = withDailyTry(first.record, attempt(NO_MEDAL), MONDAY);
-    expect(first.stamped).toBe(true);
     expect(first.rewards.stamp).toBe(DAILY_STAMP_COINS);
-    expect(second.stamped).toBe(false);
     expect(second.rewards.stamp).toBe(0);
     expect(second.record.stamps).toEqual([MONDAY]);
     expect(second.record.totalStamps).toBe(1);

@@ -1,7 +1,8 @@
 import type { ThemeId } from '../../course/catalog';
+import { ridge, type Point } from '../ridge';
 
-export type ArtLayerName = 'ceiling' | 'sky' | 'far' | 'mid' | 'near';
-export type ArtAnchor = 'top' | 'bottom';
+type ArtLayerName = 'ceiling' | 'sky' | 'far' | 'mid' | 'near';
+type ArtAnchor = 'top' | 'bottom';
 
 export interface ArtLayer {
   readonly name: ArtLayerName;
@@ -13,7 +14,6 @@ export const ART_WIDTH = 1600;
 export const ART_HEIGHT = 680;
 export const CEILING_HEIGHT = 260;
 
-type Point = readonly [x: number, y: number];
 type Dot = readonly [x: number, y: number, radius: number];
 type Pine = readonly [x: number, base: number, height: number];
 type Stalactite = readonly [x: number, width: number, length: number];
@@ -43,14 +43,8 @@ function dots(className: string, points: readonly Dot[]): string {
     .join('');
 }
 
-function ridge(points: readonly Point[]): string {
-  const [first, ...rest] = points;
-  const curves = rest.slice(0, -1).map(([x, y], index) => {
-    const [nextX, nextY] = rest[index + 1];
-    return `Q${x} ${y} ${(x + nextX) / 2} ${(y + nextY) / 2}`;
-  });
-  const [lastX, lastY] = points[points.length - 1];
-  return `M${first[0]} ${ART_HEIGHT}V${first[1]}${curves.join('')}L${lastX} ${lastY}V${ART_HEIGHT}Z`;
+function hills(points: readonly Point[]): string {
+  return ridge(points, ART_HEIGHT);
 }
 
 function peaks(points: readonly Point[]): string {
@@ -143,7 +137,7 @@ const MEADOW: ArtLayer[] = [
     name: 'far',
     anchor: 'bottom',
     markup: shape('art-far', [
-      ridge([
+      hills([
         [0, 440],
         [200, 392],
         [430, 430],
@@ -160,7 +154,7 @@ const MEADOW: ArtLayer[] = [
     anchor: 'bottom',
     markup:
       shape('art-mid', [
-        ridge([
+        hills([
           [0, 505],
           [240, 458],
           [520, 498],
@@ -175,7 +169,7 @@ const MEADOW: ArtLayer[] = [
     name: 'near',
     anchor: 'bottom',
     markup: shape('art-near', [
-      ridge([
+      hills([
         [0, 575],
         [280, 540],
         [600, 572],
@@ -221,7 +215,7 @@ const FOREST: ArtLayer[] = [
     name: 'far',
     anchor: 'bottom',
     markup: shape('art-far', [
-      ridge([
+      hills([
         [0, 470],
         [400, 455],
         [800, 472],
@@ -235,7 +229,7 @@ const FOREST: ArtLayer[] = [
     name: 'mid',
     anchor: 'bottom',
     markup: shape('art-mid', [
-      ridge([
+      hills([
         [0, 548],
         [500, 530],
         [1000, 550],
@@ -248,7 +242,7 @@ const FOREST: ArtLayer[] = [
     name: 'near',
     anchor: 'bottom',
     markup: shape('art-near', [
-      ridge([
+      hills([
         [0, 610],
         [420, 585],
         [820, 606],
@@ -342,7 +336,7 @@ const MOUNTAINS: ArtLayer[] = [
     name: 'near',
     anchor: 'bottom',
     markup: shape('art-near', [
-      ridge([
+      hills([
         [0, 585],
         [240, 528],
         [470, 574],
@@ -427,7 +421,7 @@ const CAVE: ArtLayer[] = [
     name: 'far',
     anchor: 'bottom',
     markup: shape('art-far', [
-      ridge([
+      hills([
         [0, 420],
         [180, 380],
         [400, 440],
@@ -444,7 +438,7 @@ const CAVE: ArtLayer[] = [
     anchor: 'bottom',
     markup:
       shape('art-mid', [
-        ridge([
+        hills([
           [0, 520],
           [300, 486],
           [600, 520],
@@ -461,7 +455,7 @@ const CAVE: ArtLayer[] = [
     anchor: 'bottom',
     markup:
       shape('art-near', [
-        ridge([
+        hills([
           [0, 590],
           [400, 560],
           [800, 592],

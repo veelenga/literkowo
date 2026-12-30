@@ -36,7 +36,6 @@ export abstract class SceneSpell implements Spell {
   abstract update(delta: number): void;
 
   dispose(): void {
-    this.root.removeFromParent();
     disposeObject(this.root);
   }
 

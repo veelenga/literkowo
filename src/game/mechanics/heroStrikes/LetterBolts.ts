@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SPAWN_RADIUS } from '../../board';
-import { withLuminance } from '../../effects/luminance';
+import { withLuminance, WHITE } from '../../effects/luminance';
 import type { GlowBatch } from './GlowBatch';
 import type { GlowBursts, GlowStyle } from './GlowBursts';
 import { RibbonBatch, type RibbonLook } from './RibbonBatch';
@@ -22,7 +22,6 @@ const TRAIL_LUMINANCE = 1.5;
 const TRAIL_CORE = 0.9;
 const IMPACT_SPARKS = 3;
 const IMPACT_SPARK_SPEED = 3.5;
-const WHITE = new THREE.Color(0xffffff);
 
 const MUZZLE: GlowStyle = {
   shape: 'glow',

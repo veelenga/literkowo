@@ -50,20 +50,20 @@ describe('PulsePool', () => {
     const { pool, rings } = ringPool(RING);
     const [ring] = rings;
     pool.play(SPOT, EMBER);
-    expect(ring.object.scale.x).toBe(1);
+    expect(ring.scale.x).toBe(1);
     expect(ring.material.opacity).toBeCloseTo(0.8, PRECISION);
     pool.update(0.5);
-    expect(ring.object.scale.x).toBeCloseTo(8, PRECISION);
+    expect(ring.scale.x).toBeCloseTo(8, PRECISION);
     expect(ring.material.opacity).toBeCloseTo(0.2, PRECISION);
     pool.update(0.5);
-    expect(ring.object.visible).toBe(false);
+    expect(ring.visible).toBe(false);
   });
 
   it('keeps a pulse on its ground lift in the colour it is given without a tint', () => {
     const { pool, rings } = ringPool(RING);
     pool.play(SPOT, EMBER);
     const [ring] = rings;
-    expect(ring.object.position.toArray()).toEqual([SPOT.x, GROUND_RING_LIFT, SPOT.z]);
+    expect(ring.position.toArray()).toEqual([SPOT.x, GROUND_RING_LIFT, SPOT.z]);
     expect(ring.material.color.equals(EMBER)).toBe(true);
   });
 
@@ -71,7 +71,7 @@ describe('PulsePool', () => {
     const { pool, rings } = ringPool(TINTED);
     pool.play(SPOT, EMBER);
     const [ring] = rings;
-    expect(ring.object.position.equals(SPOT)).toBe(true);
+    expect(ring.position.equals(SPOT)).toBe(true);
     expect(luminanceOf(ring.material.color)).toBeCloseTo(1.3, PRECISION);
     expect(EMBER.getHex()).toBe(0xff6a2a);
   });
@@ -83,9 +83,9 @@ describe('PulsePool', () => {
     pool.update(0.5);
     pool.play(SPOT, EMBER);
     pool.play(later, EMBER);
-    expect(rings[0].object.position.x).toBe(later.x);
-    expect(rings[0].object.scale.x).toBe(1);
-    expect(rings.every((ring) => ring.object.visible)).toBe(true);
+    expect(rings[0].position.x).toBe(later.x);
+    expect(rings[0].scale.x).toBe(1);
+    expect(rings.every((ring) => ring.visible)).toBe(true);
   });
 
   it('frees its own materials on dispose and keeps the shared ring assets', () => {

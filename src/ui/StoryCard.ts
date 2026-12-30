@@ -1,6 +1,7 @@
 import { i18n } from '../i18n/i18n';
 import type { Speaker, StoryScene } from '../story/story';
-import { el, prefersReducedMotion, restartAnimation } from './dom';
+import { el, restartAnimation } from './dom';
+import { prefersReducedMotion } from './motionPreference';
 import { createOverlay, onWindowKey, type Overlay } from './overlay';
 
 const PORTRAITS: Record<Speaker, string> = { owl: '🦉', fox: '🦊', shadow: '🌑' };

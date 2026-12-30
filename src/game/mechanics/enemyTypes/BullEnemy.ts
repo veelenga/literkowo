@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { SPAWN_RADIUS } from '../../board';
-import type { EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
+import type { EnemyLook } from '../../Enemy';
+import type { Block } from '../../effects/chunkyGeometry';
+import { STILL } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from './bodies';
+import { blockBody, type BlockBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const STAMP_SECONDS = 1.5;
@@ -17,9 +17,6 @@ const STAMP_INTERVAL = 0.375;
 const DUST_INTERVAL = 0.12;
 const STAMP_HOP = 0.12;
 const LEAN = { charge: 0.35, stun: -0.3 };
-const HOVER = 0.5;
-const LABEL_GAP = 1.3;
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 const LOOK: EnemyLook = { shape: 'orb', colors: [0xc0563a, 0xd8743a, 0xb04a4a] };
 
 const BULL: readonly Block[] = [
@@ -45,18 +42,17 @@ const FACE: FaceSpec = {
 
 type Gait = 'stamping' | 'charging';
 
-function bullBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('bull-shell', () => blockAssembly(BULL)),
-    core: cachedGeometry('bull-core', () => chunkyBlock(0.24, 0.2, 0.24)),
-    shellShade: 0.85,
-    shellOpacity: 0.96,
-    motion: { hoverHeight: HOVER, bob: STILL, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: FACE,
-  };
-}
+const BODY: BlockBody = {
+  name: 'bull',
+  blocks: BULL,
+  core: [0.24, 0.2, 0.24],
+  shellShade: 0.85,
+  shellOpacity: 0.96,
+  hoverHeight: 0.5,
+  labelHeight: 1.8,
+  bob: STILL,
+  face: FACE,
+};
 
 export class BullEnemy extends SpecialEnemy {
   private readonly chargeSpeed: number;
@@ -68,7 +64,7 @@ export class BullEnemy extends SpecialEnemy {
   private pushLeft = 0;
 
   constructor(spec: SpecialSpec) {
-    super({ ...spec, speed: 0 }, LOOK, bullBody());
+    super({ ...spec, speed: 0 }, LOOK, blockBody(BODY));
     this.chargeSpeed = spec.speed;
   }
 
@@ -78,10 +74,6 @@ export class BullEnemy extends SpecialEnemy {
 
   get isStunned(): boolean {
     return this.stunLeft > 0;
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

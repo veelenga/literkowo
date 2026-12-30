@@ -1,9 +1,10 @@
-import type { LetterRange, Pace } from '../course/difficulty';
+import type { Pace } from '../course/difficulty';
 import type { WordRules } from '../course/wordRules';
+import type { NumberRange } from '../random';
 import type { Modifier, Phase, RunPhase, RunPlan } from './RunPlan';
 
 export const ONE_HEART = 1;
-export const LONG_WORDS: LetterRange = { min: 5, max: 8 };
+export const LONG_WORDS: NumberRange = { min: 5, max: 8 };
 export const LONG_WORD_GAP = 2;
 
 export function withModifiers(plan: RunPlan, modifiers: readonly Modifier[]): RunPlan {

@@ -1,3 +1,5 @@
+import { twoDigits } from '../units';
+
 export interface KeyStat {
   readonly hits: number;
   readonly misses: number;
@@ -19,7 +21,6 @@ const RECENT_MASK = 2 ** RECENT_WINDOW - 1;
 const SPEED_SMOOTHING = 2 / (SPEED_WINDOW + 1);
 const MISS_BIT = 1;
 const HIT_BIT = 0;
-const DATE_PART_LENGTH = 2;
 const MONTH_OFFSET = 1;
 const PRACTICE_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -59,8 +60,8 @@ export function speedInterval(previousHitAt: number | undefined, now: number): n
 }
 
 export function practiceDay(date: Date): string {
-  const month = pad(date.getMonth() + MONTH_OFFSET);
-  return `${date.getFullYear()}-${month}-${pad(date.getDate())}`;
+  const month = twoDigits(date.getMonth() + MONTH_OFFSET);
+  return `${date.getFullYear()}-${month}-${twoDigits(date.getDate())}`;
 }
 
 export function isPracticeDay(value: unknown): value is string {
@@ -89,8 +90,4 @@ function countBits(bits: number): number {
   let count = 0;
   for (let rest = bits; rest > 0; rest >>>= 1) count += rest & 1;
   return count;
-}
-
-function pad(value: number): string {
-  return String(value).padStart(DATE_PART_LENGTH, '0');
 }

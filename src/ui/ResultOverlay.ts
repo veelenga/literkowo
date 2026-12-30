@@ -1,6 +1,7 @@
 import { sfx } from '../audio/Sfx';
 import { confetti } from './confetti';
-import { Counter, el, prefersReducedMotion } from './dom';
+import { Counter, el } from './dom';
+import { prefersReducedMotion } from './motionPreference';
 import { CLOSE_KEY, createOverlay, onCardKeys, PRIMARY_KEY, type Overlay } from './overlay';
 import { ResultProgress, type EarnedRewards } from './ResultProgress';
 import { treasuresNote, type OpenShop, type Treasures } from './resultTreasures';
@@ -11,7 +12,7 @@ const COUNTER_DURATION_MS = 900;
 const PANEL_CLASS = 'panel panel-center result-panel';
 const GHOST_BUTTON_CLASS = 'button button-ghost';
 
-export type ResultMood = 'won' | 'lost' | 'calm';
+type ResultMood = 'won' | 'lost' | 'calm';
 
 const MOOD_CLASSES: Readonly<Record<ResultMood, string>> = {
   won: 'is-won',
@@ -29,7 +30,7 @@ export interface ResultPart {
   stop(): void;
 }
 
-export interface ResultButton {
+interface ResultButton {
   readonly label: string;
   readonly run: () => void;
   readonly secondaryClass?: string;

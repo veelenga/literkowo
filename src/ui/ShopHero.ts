@@ -1,18 +1,13 @@
-import { hatSpec, petSpec } from '../course/shop';
-import { hasCoarsePointer } from '../game/deviceProbe';
 import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
 import { characterAvatar } from './CharacterAvatar';
-import { el, prefersReducedMotion } from './dom';
-import type { OutfitView } from './portraits/OutfitView';
-
-const LIVE_CLASS = 'is-live';
-const PREVIEW_UNAVAILABLE = 'Outfit preview is unavailable, keeping the portrait';
+import { el } from './dom';
+import { LIVE_CLASS, loadOutfitView, outfitOf } from './LivePreview';
 
 export class ShopHero {
   readonly element: HTMLElement;
   private readonly stage = el('div', { class: 'shop-hero-stage' });
-  private readonly view = loadView();
+  private readonly view = loadOutfitView();
   private host: HTMLElement | undefined;
   private skin: string | undefined;
   private disposed = false;
@@ -28,7 +23,7 @@ export class ShopHero {
 
   show({ avatar, equipped }: Profile): void {
     const host = this.hostFor(avatar);
-    const outfit = { character: avatar, pet: petSpec(equipped.pet), hat: hatSpec(equipped.hat) };
+    const outfit = outfitOf(avatar, equipped);
     void this.view.then((view) => {
       if (!this.disposed) view?.show(host, outfit, () => host.classList.add(LIVE_CLASS));
     });
@@ -46,14 +41,4 @@ export class ShopHero {
     this.stage.replaceChildren(this.host);
     return this.host;
   }
-}
-
-function loadView(): Promise<OutfitView | undefined> {
-  const animate = !prefersReducedMotion() && !hasCoarsePointer();
-  return import('./portraits/OutfitView')
-    .then(({ OutfitView }) => new OutfitView({ animate }))
-    .catch((error: unknown) => {
-      console.warn(PREVIEW_UNAVAILABLE, error);
-      return undefined;
-    });
 }

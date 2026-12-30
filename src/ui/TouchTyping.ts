@@ -34,7 +34,7 @@ export class TouchTyping {
     private readonly builtInKeyboard: () => boolean = usesBuiltInKeyboard,
   ) {
     stage.append(this.input, this.pill);
-    stage.addEventListener('click', this.onStageTap);
+    stage.addEventListener('click', this.refocus);
     this.input.addEventListener('input', this.onInput);
     this.input.addEventListener('compositionend', this.clear);
     window.addEventListener('keydown', this.noticePhysicalKeyboard, true);
@@ -51,19 +51,15 @@ export class TouchTyping {
     else this.focus();
   };
 
-  refocus(): void {
+  readonly refocus = (): void => {
     if (!this.builtInKeyboard()) this.focus();
-  }
+  };
 
   dispose(): void {
-    this.stage.removeEventListener('click', this.onStageTap);
+    this.stage.removeEventListener('click', this.refocus);
     window.removeEventListener('keydown', this.noticePhysicalKeyboard, true);
     this.input.blur();
   }
-
-  private readonly onStageTap = (): void => {
-    if (!this.builtInKeyboard()) this.focus();
-  };
 
   private get keyboardOpen(): boolean {
     return this.root.hasAttribute(KEYBOARD_OPEN_ATTRIBUTE);

@@ -59,7 +59,7 @@ export const BONUS_WORDS: Readonly<Record<EnemyKind, number>> = {
   nest: 0,
   thief: 0,
 };
-export const KIND_LIMITS: Readonly<Partial<Record<EnemyKind, number>>> = {
+const KIND_LIMITS: Readonly<Partial<Record<EnemyKind, number>>> = {
   bull: 1,
   nest: 1,
   thief: 1,
@@ -94,7 +94,7 @@ export function unlockedKinds(level: Level, language: WordLanguage): EnemyKind[]
   );
 }
 
-export function boardCap(level: Level): number {
+function boardCap(level: Level): number {
   return regionOrder(level.regionId) === FIRST_REGION_ORDER ? FIRST_REGION_CAP : LATER_REGION_CAP;
 }
 
@@ -125,10 +125,6 @@ export function rollKind(
 
 export function kindLimit(kind: EnemyKind): number {
   return KIND_LIMITS[kind] ?? Number.POSITIVE_INFINITY;
-}
-
-export function randomInt(min: number, max: number, random: RandomSource): number {
-  return min + random.int(max - min + 1);
 }
 
 function reachableUnlock(unlock: Unlock, language: WordLanguage): Unlock {

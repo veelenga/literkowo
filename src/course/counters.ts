@@ -31,16 +31,7 @@ export interface CountedRun {
 export const EMPTY_TALLY: Tally = { words: 0, powerWords: 0, specialEnemies: 0, bossesBeaten: 0 };
 
 export function emptyCounters(): Counters {
-  return {
-    wordsTyped: 0,
-    powerWords: 0,
-    specialEnemies: 0,
-    bossesBeaten: 0,
-    coinsEarned: 0,
-    perfectLevels: 0,
-    bestWpm: 0,
-    skinsPlayed: [],
-  };
+  return countersOf(undefined);
 }
 
 export function countRun(counters: Counters, run: CountedRun): Counters {

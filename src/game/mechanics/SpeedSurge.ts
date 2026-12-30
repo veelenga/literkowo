@@ -14,7 +14,7 @@ export const SURGE_FIRST_DELAY = 20;
 export const SURGE_TELEGRAPH = 1.5;
 export const SURGE_DURATION = 7;
 export const SURGE_SPEED_SCALE = 1.8;
-export const SURGE_INTERVAL = { firstRegion: 40, lastRegion: 25 };
+const SURGE_INTERVAL = { firstRegion: 40, lastRegion: 25 };
 export const SURGE_CLASS = 'is-speed-surge';
 
 const NORMAL_SPEED = 1;

@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { difficultyById } from '../arena/difficulty';
+import { presetOf } from '../arena/difficulty';
 import { keySetById } from '../arena/keySets';
 import { FAMILY_CHEST } from '../arena/daily';
 import { dailySeed } from '../arena/dailyPlan';
@@ -9,6 +9,7 @@ import { arenaKey, withEndlessRun } from '../arena/record';
 import { LEVELS } from '../course/catalog';
 import type { GameResult } from '../game/Game';
 import { createProfile, type Profile } from '../profiles/Profile';
+import { required } from '../testing/required';
 import type { Overlay } from '../ui/overlay';
 import type { ShopExit, ShopTab } from '../ui/ShopScreen';
 import { ArenaFlow, type ArenaHost, type Screen } from './ArenaFlow';
@@ -23,14 +24,9 @@ vi.mock('../ui/ShopHero', () => ({
   },
 }));
 
-function required<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Missing test data');
-  return value;
-}
-
 const CHOICE = {
   keySet: required(keySetById('las', 'pl')),
-  difficulty: required(difficultyById('fast')),
+  difficulty: presetOf('fast'),
 };
 
 const RESULT: GameResult = {

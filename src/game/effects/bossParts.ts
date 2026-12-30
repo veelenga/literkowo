@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { EIGHTH_TURN } from '../../angles';
 import { createAssetCache } from '../assetCache';
 import { chunkyBlock, mergeParts, placed } from './chunkyGeometry';
 import type { FaceSpec } from './GlowingFace';
@@ -8,7 +9,6 @@ const BROW = { width: 0.92, height: 0.14, depth: 0.2, lift: 0.25, reach: 0.4 };
 const HORN = { radius: 0.13, height: 0.42, sides: 4, spread: 0.38, lift: 0.6, tilt: 0.35 };
 const HEART_SIZE = 0.42;
 const SIDES = [-1, 1] as const;
-const EIGHTH_TURN = Math.PI / 4;
 
 export const BOSS_FACE: FaceSpec = {
   color: 0xffe066,

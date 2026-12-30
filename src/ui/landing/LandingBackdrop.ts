@@ -1,4 +1,5 @@
 import { el, svg } from '../dom';
+import { ridge, type Point } from '../ridge';
 import { letterField, type LetterParticle } from './letterField';
 
 const PARTICLE_COUNT = 22;
@@ -10,8 +11,6 @@ const POINTER_X = '--pointer-x';
 const POINTER_Y = '--pointer-y';
 const STRETCH = 'none';
 const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
-
-type Point = readonly [x: number, y: number];
 
 const HILLS: readonly (readonly Point[])[] = [
   [
@@ -99,19 +98,9 @@ function hillLayer(points: readonly Point[], depth: number): HTMLElement {
   const hills = svg(
     'svg',
     { viewBox: `0 0 ${HILL_WIDTH * 2} ${HILL_HEIGHT}`, preserveAspectRatio: STRETCH },
-    svg('path', { d: smoothRidge(tiled) }),
+    svg('path', { d: ridge(tiled, HILL_HEIGHT) }),
   );
   return el('div', { class: `backdrop-hills hills-${depth}` }, hills);
-}
-
-function smoothRidge(points: readonly Point[]): string {
-  const [first, ...rest] = points;
-  const curves = rest.slice(0, -1).map(([x, y], index) => {
-    const [nextX, nextY] = rest[index + 1];
-    return `Q${x} ${y} ${(x + nextX) / 2} ${(y + nextY) / 2}`;
-  });
-  const [lastX, lastY] = points[points.length - 1];
-  return `M${first[0]} ${HILL_HEIGHT}V${first[1]}${curves.join('')}L${lastX} ${lastY}V${HILL_HEIGHT}Z`;
 }
 
 function particleLayer(particles: readonly LetterParticle[]): HTMLElement {

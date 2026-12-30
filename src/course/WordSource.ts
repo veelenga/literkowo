@@ -1,6 +1,7 @@
 import type { WordLanguage } from '../profiles/Profile';
-import { systemRandom, type RandomSource } from '../random';
-import type { LetterRange, WordStageKind } from './difficulty';
+import { systemRandom, type RandomSource, type NumberRange } from '../random';
+import type { WordStageKind } from './difficulty';
+import { cappedRange, isSpelledWith, isWithin, lettersIn } from './letters';
 import { RecentWords } from './recentWords';
 import { typability } from './typability';
 import type { WordRules } from './wordRules';
@@ -9,11 +10,10 @@ import { lengthsAt, stageAt } from './wordStages';
 
 export const MIN_REAL_CHOICES = 3;
 export const BOSS_MIN_LENGTH = 4;
-const BOSS_GENERATED_LENGTH: LetterRange = { min: 5, max: 7 };
-const BOSS_LENGTHS: LetterRange = { min: BOSS_MIN_LENGTH, max: Number.POSITIVE_INFINITY };
-export const SHORT_LENGTH: [number, number] = [3, 4];
+const BOSS_GENERATED_LENGTH: NumberRange = { min: 5, max: 7 };
+const BOSS_LENGTHS: NumberRange = { min: BOSS_MIN_LENGTH, max: Number.POSITIVE_INFINITY };
+export const SHORT_LENGTH: NumberRange = { min: 3, max: 4 };
 const NEW_KEY_BIAS = 0.5;
-const LETTERS_ONLY = /[a-ząćęłńóśźż]/;
 const MAX_DRAWS = 10;
 const NO_STARTS: ReadonlySet<string> = new Set();
 const EVEN_WEIGHT = 1;
@@ -78,13 +78,14 @@ export class WordSource {
     const queued = this.queuedBossWords.shift();
     if (queued) return queued;
     const long = this.fitting(BOSS_LENGTHS).all;
-    return this.shown(this.openWord(long) ?? this.generate(BOSS_GENERATED_LENGTH, this.letters()));
+    return this.shown(
+      this.openWord(long) ?? this.generate(BOSS_GENERATED_LENGTH, lettersIn(this.allowed)),
+    );
   }
 
   shortWord(): string {
-    const [min, max] = SHORT_LENGTH;
-    const short = this.fitting({ min, max }).all;
-    return this.shown(this.openWord(short) ?? this.generate({ min, max }, this.letters()));
+    const short = this.fitting(SHORT_LENGTH).all;
+    return this.shown(this.openWord(short) ?? this.generate(SHORT_LENGTH, lettersIn(this.allowed)));
   }
 
   queueBossWord(word: string): void {
@@ -99,18 +100,18 @@ export class WordSource {
     return this.pools.fresh;
   }
 
-  private stageWord(kind: WordStageKind, lengths: LetterRange): string {
+  private stageWord(kind: WordStageKind, lengths: NumberRange): string {
     if (kind === 'combos') return this.focused(lengths);
     if (kind === 'focusWords') return this.focusWord(lengths);
     return this.anyWord(lengths);
   }
 
-  private anyWord(lengths: LetterRange): string {
+  private anyWord(lengths: NumberRange): string {
     if (this.pools.rules.realWordsOnly) return this.listedWord(lengths);
     return this.realWord(lengths) ?? this.generate(this.generatedWithin(lengths));
   }
 
-  private listedWord(lengths: LetterRange): string {
+  private listedWord(lengths: NumberRange): string {
     const { all, withFocusKey } = this.fitting(lengths);
     const word =
       this.openWord(withFocusKey) ??
@@ -120,14 +121,14 @@ export class WordSource {
     return word ?? this.generate(this.generatedWithin(lengths));
   }
 
-  private realWord(lengths: LetterRange): string | undefined {
+  private realWord(lengths: NumberRange): string | undefined {
     const { all, withFocusKey } = this.fitting(lengths);
     const word = this.openWord(withFocusKey);
     if (word || this.isGeneratedTurn()) return word;
     return this.openWord(all);
   }
 
-  private focusWord(lengths: LetterRange): string {
+  private focusWord(lengths: NumberRange): string {
     return this.openWord(this.fitting(lengths).withFocusKey) ?? this.focused(lengths);
   }
 
@@ -146,7 +147,7 @@ export class WordSource {
     return word;
   }
 
-  private fitting(lengths: LetterRange): FittingWords {
+  private fitting(lengths: NumberRange): FittingWords {
     const key = `${lengths.min}:${lengths.max}`;
     const cached = this.pools.byLengths.get(key);
     if (cached) return cached;
@@ -156,9 +157,8 @@ export class WordSource {
     return words;
   }
 
-  private generatedWithin(lengths: LetterRange): LetterRange {
-    const cap = this.pools.rules.generatedLengths.max;
-    return { min: lengths.min, max: Math.max(lengths.min, Math.min(lengths.max, cap)) };
+  private generatedWithin(lengths: NumberRange): NumberRange {
+    return cappedRange(lengths, this.pools.rules.generatedLengths.max);
   }
 
   private pickWord(words: readonly string[]): string | undefined {
@@ -177,20 +177,16 @@ export class WordSource {
     return Math.max(0, this.weights.weightOf(char));
   }
 
-  private letters(): string {
-    return [...this.allowed].filter((char) => LETTERS_ONLY.test(char)).join('');
-  }
-
-  private generate(range: LetterRange, pool = this.allowed): string {
+  private generate(range: NumberRange, pool = this.allowed): string {
     const fresh = [...this.fresh].filter((char) => pool.includes(char)).join('') || pool;
-    const length = this.randomInt(range.min, range.max);
+    const length = this.random.intWithin(range);
     return easiestOf(() => Array.from({ length }, () => this.biasedChar(pool, fresh)).join(''));
   }
 
-  private focused(range: LetterRange): string {
-    const length = this.randomInt(range.min, range.max);
+  private focused(range: NumberRange): string {
+    const length = this.random.intWithin(range);
     return easiestOf(() => {
-      const anchor = this.randomInt(0, length - 1);
+      const anchor = this.random.int(length);
       return Array.from({ length }, (_, index) =>
         index === anchor ? this.pickChar(this.fresh) : this.biasedChar(this.allowed, this.fresh),
       ).join('');
@@ -217,25 +213,17 @@ export class WordSource {
   private isGeneratedTurn(): boolean {
     return this.random.next() <= NEW_KEY_BIAS;
   }
-
-  private randomInt(min: number, max: number): number {
-    return min + this.random.int(max - min + 1);
-  }
 }
 
 function poolsFor(language: WordLanguage, rules: WordRules): WordPools {
   const fresh = rules.focusKeys || rules.allowedKeys;
-  const realWords = WORD_LISTS[language].filter((word) => usesOnly(word, rules.allowedKeys));
+  const realWords = WORD_LISTS[language].filter((word) => isSpelledWith(word, rules.allowedKeys));
   const ease = new Map(realWords.map((word) => [word, easeOf(word, fresh)]));
   return { rules, fresh, realWords, ease, byLengths: new Map() };
 }
 
 function easeOf(word: string, fresh: string): number {
   return TYPABILITY_FLOOR + typability(word, fresh);
-}
-
-function usesOnly(word: string, keys: string): boolean {
-  return [...word].every((char) => keys.includes(char));
 }
 
 function usesFresh(word: string, fresh: string): boolean {
@@ -253,8 +241,4 @@ function drawAvoiding(takenStarts: ReadonlySet<string>, draw: () => string): str
     word = draw();
   }
   return word;
-}
-
-function isWithin(word: string, range: LetterRange): boolean {
-  return word.length >= range.min && word.length <= range.max;
 }

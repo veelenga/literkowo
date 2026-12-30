@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../../../angles';
 import { createAssetCache } from '../../../assetCache';
 import { withLuminance } from '../../../effects/luminance';
 
@@ -15,7 +16,6 @@ const BOB_SPEED = 2.4;
 const STAR_SPIN = 3;
 const TWINKLE_SPEED = 7;
 const TWINKLE_AMOUNT = 0.35;
-const FULL_TURN = Math.PI * 2;
 
 const geometries = createAssetCache<THREE.BufferGeometry>();
 const materials = createAssetCache<THREE.MeshBasicMaterial>();

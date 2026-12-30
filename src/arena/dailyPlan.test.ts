@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LONG_WORDS, ONE_HEART } from '../game/modifiers';
+import { required } from '../testing/required';
 import {
   BOSS_BREAK_WORDS,
   BOSS_FIGHTS,
@@ -23,11 +24,6 @@ const WAVES = 6;
 const ALL_REAL = 1;
 const TIME_ATTACK_PHASES = 1;
 const SATURDAY_PHASES = 6;
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Missing test data');
-  return value;
-}
 
 const LAS: KeySet = required(keySetById('las', 'pl'));
 

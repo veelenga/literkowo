@@ -1,22 +1,19 @@
 import type { PetPower } from '../../../../course/powers';
-import type { Phase } from '../../../RunPlan';
-import type { Mechanic, MechanicContext } from '../../Mechanic';
+import type { MechanicContext } from '../../Mechanic';
 import { powerCallout } from '../callouts';
-import { Charges } from '../Charges';
 import type { Pet } from '../Pet';
 import { isActiveThreat, nearestOpenEnemy } from '../targets';
 import type { TroubleWatch } from '../TroubleWatch';
+import { ChargedPower } from './ChargedPower';
 
-export class ZapNearest implements Partial<Mechanic> {
-  private readonly charges: Charges;
-
+export class ZapNearest extends ChargedPower {
   constructor(
     power: PetPower,
     private readonly pet: Pet,
     private readonly context: MechanicContext,
     private readonly trouble: TroubleWatch,
   ) {
-    this.charges = new Charges(power.strength);
+    super(power.strength);
   }
 
   update(): void {
@@ -28,9 +25,5 @@ export class ZapNearest implements Partial<Mechanic> {
       callout: powerCallout('zap'),
       onMissed: () => this.charges.refund(),
     });
-  }
-
-  onPhaseChange(phase: Phase): void {
-    this.charges.refillFor(phase);
   }
 }

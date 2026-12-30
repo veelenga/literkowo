@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN, QUARTER_TURN } from '../../angles';
 import { createAssetCache } from '../assetCache';
 import { chunkyBlock } from './chunkyGeometry';
 import { setEmissiveLuminance } from './luminance';
@@ -22,8 +23,6 @@ const CHUNK_SHADE = 0.3;
 const CHUNK_GLOW = 0.22;
 const CHUNK_ROUGHNESS = 0.3;
 const CHUNK_METALNESS = 0.55;
-const FULL_TURN = Math.PI * 2;
-const QUARTER_TURN = Math.PI / 2;
 
 interface Chunk {
   mesh: THREE.Mesh;

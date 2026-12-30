@@ -1,5 +1,5 @@
 import { Boss } from '../../../Boss';
-import type { Enemy } from '../../../Enemy';
+import { nearestFirst, type Enemy } from '../../../Enemy';
 import { Lightning } from '../effects/Lightning';
 import { powerColor } from '../powers';
 import { SceneSpell, type SpellContext } from './Spell';
@@ -30,10 +30,8 @@ export class StormSpell extends SceneSpell {
   }
 
   cast(): void {
-    const targets = this.bystanders
-      .filter((enemy) => !(enemy instanceof Boss))
-      .sort((first, second) => first.distanceToCenter - second.distanceToCenter)
-      .slice(0, STRIKE_COUNT);
+    const strikeable = this.bystanders.filter((enemy) => !(enemy instanceof Boss));
+    const targets = nearestFirst(strikeable).slice(0, STRIKE_COUNT);
     targets.forEach((enemy, index) =>
       this.strikes.push({ enemy, wait: index * STRIKE_STAGGER, landed: false }),
     );

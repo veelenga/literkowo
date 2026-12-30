@@ -1,13 +1,14 @@
 import type { WordLanguage } from '../profiles/Profile';
+import type { NumberRange } from '../random';
 import type { Level } from './catalog';
 import { courseFor } from './course';
-import { difficultyFor, type LetterRange, type WordStage } from './difficulty';
+import { difficultyFor, type WordStage } from './difficulty';
 
 export interface WordRules {
   readonly allowedKeys: string;
   readonly focusKeys: string;
-  readonly lengths: LetterRange;
-  readonly generatedLengths: LetterRange;
+  readonly lengths: NumberRange;
+  readonly generatedLengths: NumberRange;
   readonly stages?: readonly WordStage[];
   readonly realWordsOnly?: boolean;
 }

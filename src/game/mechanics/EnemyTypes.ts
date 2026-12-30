@@ -1,6 +1,6 @@
 import { i18n } from '../../i18n/i18n';
 import type { RandomSource } from '../../random';
-import { Enemy } from '../Enemy';
+import { Enemy, isPlainEnemy } from '../Enemy';
 import type { PhaseKind } from '../RunPlan';
 import { createSpecial } from './enemyTypes/factory';
 import {
@@ -116,5 +116,5 @@ export class EnemyTypes implements Mechanic {
 }
 
 function isReplaceable(enemy: Enemy): boolean {
-  return Object.getPrototypeOf(enemy) === Enemy.prototype && enemy.tags.size === 0;
+  return isPlainEnemy(enemy) && enemy.tags.size === 0;
 }

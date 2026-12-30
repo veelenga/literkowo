@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import * as props from '../../props';
 import { instances } from '../instancing';
-import { ARENA, distance, NEAR_STAGE, STAGE, tallPropAllowed, viewWeight } from '../layout';
+import { ARENA, distance, NEAR_STAGE, STAGE, tallPropAllowed, viewWeight, CELL } from '../layout';
 import { fbm, hash2, ridged, smoothstep, type Noise2D } from '../noise';
 import { plant, shapes, variants } from '../planting';
 import type { Rng } from '../random';
@@ -18,7 +18,6 @@ import {
   type BoulderOptions,
 } from './common';
 
-const CELL = 1.2;
 const STEP = 0.8;
 const MAX_HEIGHT = 14;
 const POND = { x: -17.6, z: -3.4, radius: 3.6 };
@@ -89,7 +88,6 @@ export function mountains(rng: Rng): Landscape {
   };
   return {
     terrain: {
-      cell: CELL,
       step: STEP,
       lip: 0.24,
       strata: 0.07,
@@ -256,15 +254,14 @@ function addPond(context: BiomeContext): void {
   const { terrain, materials } = context;
   const positions: number[] = [];
   const colors: number[] = [];
-  const cell = terrain.cell;
-  const reach = Math.ceil(POND.radius / cell) + 1;
+  const reach = Math.ceil(POND.radius / CELL) + 1;
   for (let i = -reach; i <= reach; i += 1) {
     for (let j = -reach; j <= reach; j += 1) {
-      const x = terrain.snap(POND.x + i * cell);
-      const z = terrain.snap(POND.z + j * cell);
+      const x = terrain.snap(POND.x + i * CELL);
+      const z = terrain.snap(POND.z + j * CELL);
       if (!inPond(x, z)) continue;
       const shade = GROUND.ice.clone().lerp(GROUND.iceLight, hash2(i, j, ICE_SEED) * 0.6);
-      const half = cell / 2;
+      const half = CELL / 2;
       const corners = [
         [x - half, z - half],
         [x - half, z + half],

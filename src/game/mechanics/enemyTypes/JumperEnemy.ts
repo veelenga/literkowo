@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { Envelope } from '../../effects/Envelope';
 import type { EnemyLook } from '../../Enemy';
-import { jumperBody } from './bodies';
+import { JUMPER_BODY, blockBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 const HOP_DISTANCE = 1;
@@ -13,7 +13,6 @@ const HOP_HEIGHT = 0.6;
 const CROUCH_SQUASH = 0.3;
 const AIR_STRETCH = 0.18;
 const LANDING_SQUASH = 0.38;
-const LABEL_HEIGHT = 1.55;
 const POUNCE = { seconds: 0.28, height: 0.45, stretch: 0.25 };
 const SHRINK_PER_LETTER = 0.07;
 const MIN_SIZE = 0.55;
@@ -29,12 +28,8 @@ export class JumperEnemy extends SpecialEnemy {
     spec: SpecialSpec,
     private cycle: number,
   ) {
-    super({ ...spec, speed: 0 }, LOOK, jumperBody());
+    super({ ...spec, speed: 0 }, LOOK, blockBody(JUMPER_BODY));
     this.hopSpeed = spec.speed;
-  }
-
-  override get labelHeight(): number {
-    return LABEL_HEIGHT;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

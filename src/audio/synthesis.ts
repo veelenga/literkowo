@@ -5,9 +5,9 @@ const DEFAULT_WAVE: OscillatorType = 'sine';
 
 export const SEMITONES_PER_OCTAVE = 12;
 export const HALF = 0.5;
-export const SILENCE = 0.0001;
+const SILENCE = 0.0001;
 export const BUTTERWORTH_Q_DB = -3.0103;
-export const STOP_MARGIN_SECONDS = 0.05;
+const STOP_MARGIN_SECONDS = 0.05;
 
 export interface Envelope {
   peak: number;

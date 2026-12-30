@@ -1,11 +1,12 @@
-import type { LetterRange, WordStage } from './difficulty';
+import type { NumberRange } from '../random';
+import type { WordStage } from './difficulty';
 
 export interface StagePoint {
   readonly stage: WordStage;
   readonly progress: number;
 }
 
-export const SHORTER_SHARE = 0.5;
+const SHORTER_SHARE = 0.5;
 const SHORTER_BY = 1;
 const MIN_SPREAD = 1;
 const STAGE_END = 1;
@@ -21,13 +22,13 @@ export function stageAt(stages: readonly WordStage[], progress: number): StagePo
   return last && { stage: last, progress: STAGE_END };
 }
 
-export function lengthsAt(lengths: LetterRange, progress: number): LetterRange {
+export function lengthsAt(lengths: NumberRange, progress: number): NumberRange {
   if (progress >= SHORTER_SHARE) return lengths;
   const shorter = Math.max(lengths.min + MIN_SPREAD, lengths.max - SHORTER_BY);
   return { min: lengths.min, max: Math.min(lengths.max, shorter) };
 }
 
-export function stagesSpan(stages: readonly WordStage[]): LetterRange {
+export function stagesSpan(stages: readonly WordStage[]): NumberRange {
   return {
     min: Math.min(...stages.map((stage) => stage.lengths.min)),
     max: Math.max(...stages.map((stage) => stage.lengths.max)),

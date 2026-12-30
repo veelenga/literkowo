@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { createAssetCache } from '../../assetCache';
-import { softGlowTexture } from '../../effects/glowAssets';
+import { glowSprite } from '../../effects/glowAssets';
 import { withLuminance } from '../../effects/luminance';
-import { Motes, type MoteStyle } from '../powerWords/effects/Motes';
+import { Embers, type EmberSpeed } from '../powerWords/effects/Embers';
+import type { MoteStyle } from '../powerWords/effects/Motes';
 
 const ROPE = {
   radius: 0.05,
@@ -30,7 +31,7 @@ const EMBER_STYLE: MoteStyle = {
 };
 const EMBER_CAPACITY = 32;
 const EMBER_RATE = { calm: 10, urgent: 42 };
-const EMBER_SPEED = { spread: 1.6, rise: { min: 0.8, max: 2.2 } };
+const EMBER_SPEED: EmberSpeed = { spread: 1.6, rise: { min: 0.8, max: 2.2 } };
 const SLOW_FLICKER_RATIO = 0.37;
 
 const geometries = createAssetCache<THREE.BufferGeometry>();
@@ -53,33 +54,21 @@ function ropeMaterial(): THREE.MeshStandardMaterial {
   );
 }
 
-function createSpark(): THREE.Sprite {
-  const material = new THREE.SpriteMaterial({
-    map: softGlowTexture(),
-    color: withLuminance(new THREE.Color(SPARK.color), SPARK.luminance),
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  });
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.setScalar(SPARK.size);
-  return sprite;
-}
-
 export class Fuse {
   readonly group = new THREE.Group();
-  private readonly spark = createSpark();
-  private readonly embers = new Motes(EMBER_CAPACITY, EMBER_STYLE);
+  private readonly spark = glowSprite({
+    color: withLuminance(new THREE.Color(SPARK.color), SPARK.luminance),
+  });
+  private readonly embers = new Embers(EMBER_CAPACITY, EMBER_STYLE, EMBER_SPEED);
   private readonly tip = new THREE.Vector3();
-  private readonly velocity = new THREE.Vector3();
   private time = 0;
-  private emberDebt = 0;
 
   constructor(top: number) {
     const rope = new THREE.Mesh(ropeGeometry(), ropeMaterial());
     rope.rotation.z = -ROPE.tilt;
     this.tip.set(Math.sin(ROPE.tilt) * ROPE.length, Math.cos(ROPE.tilt) * ROPE.length, 0);
     this.spark.position.copy(this.tip);
+    this.spark.scale.setScalar(SPARK.size);
     this.group.position.y = top;
     this.group.add(rope, this.spark, this.embers.points);
   }
@@ -91,20 +80,8 @@ export class Fuse {
       Math.sin(this.time * SPARK.flickerSpeed * SLOW_FLICKER_RATIO);
     const growth = 1 + urgency * SPARK.urgentGrowth;
     this.spark.scale.setScalar(SPARK.size * growth * (1 + flicker * SPARK.flickerAmount));
-    this.throwEmbers(delta, urgency);
+    const rate = THREE.MathUtils.lerp(EMBER_RATE.calm, EMBER_RATE.urgent, urgency);
+    this.embers.throw(delta * rate, (origin) => origin.copy(this.tip));
     this.embers.update(delta);
-  }
-
-  private throwEmbers(delta: number, urgency: number): void {
-    this.emberDebt += delta * THREE.MathUtils.lerp(EMBER_RATE.calm, EMBER_RATE.urgent, urgency);
-    while (this.emberDebt >= 1) {
-      this.emberDebt -= 1;
-      this.velocity.set(
-        THREE.MathUtils.randFloatSpread(EMBER_SPEED.spread),
-        THREE.MathUtils.randFloat(EMBER_SPEED.rise.min, EMBER_SPEED.rise.max),
-        THREE.MathUtils.randFloatSpread(EMBER_SPEED.spread),
-      );
-      this.embers.spawn(this.tip, this.velocity);
-    }
   }
 }

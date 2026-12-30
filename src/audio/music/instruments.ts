@@ -17,7 +17,7 @@ const PLUCK_FILTER_TAIL_RATIO = 1.5;
 const PLUCK_RESONANCE_DB = 1;
 const FM_INDEX_FLOOR = 0.05;
 
-export interface Strike extends VoiceTarget {
+interface Strike extends VoiceTarget {
   velocity: number;
 }
 

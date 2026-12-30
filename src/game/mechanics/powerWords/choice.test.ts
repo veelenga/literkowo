@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { allowedKeysFor } from '../../../course/course';
+import { isSpelledWith } from '../../../course/letters';
 import { requireLevel } from '../../../testing/levels';
-import { choosePower, choosePowerWord, isSpelledWith } from './choice';
+import { choosePower, choosePowerWord } from './choice';
 import { POWER_SPECS, POWERS, powersFor } from './powers';
 
 const SAMPLES = 100;

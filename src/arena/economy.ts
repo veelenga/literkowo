@@ -3,7 +3,7 @@ import type { ArenaDifficulty } from './difficulty';
 import { MEDALS, type Medal } from './medals';
 
 export const XP_RATE_CAP = 1.25;
-export const WORDS_PER_COIN = 2;
+const WORDS_PER_COIN = 2;
 export const NEW_BEST_WAVE_COINS = 15;
 export const MEDAL_COINS: Readonly<Record<Medal, number>> = { 0: 0, 1: 20, 2: 40, 3: 80 };
 
@@ -13,13 +13,6 @@ export interface ArenaPayoutInput {
   readonly medal: Medal;
   readonly newBestWave: boolean;
   readonly coinBoost: number;
-}
-
-export interface ArenaPayout {
-  readonly run: number;
-  readonly medals: number;
-  readonly newBest: number;
-  readonly total: number;
 }
 
 export function arenaCoinsPerWord(difficulty: ArenaDifficulty): number {
@@ -39,11 +32,9 @@ export function arenaPayout({
   medal,
   newBestWave,
   coinBoost,
-}: ArenaPayoutInput): ArenaPayout {
-  const medals = medalCoins(paidMedal, medal);
-  const newBest = newBestWave ? NEW_BEST_WAVE_COINS : 0;
-  const total = boostedCoins(runCoins + medals + newBest, coinBoost);
-  return { run: runCoins, medals, newBest, total };
+}: ArenaPayoutInput): number {
+  const newBestCoins = newBestWave ? NEW_BEST_WAVE_COINS : 0;
+  return boostedCoins(runCoins + medalCoins(paidMedal, medal) + newBestCoins, coinBoost);
 }
 
 export const DAILY_STAMP_COINS = 20;

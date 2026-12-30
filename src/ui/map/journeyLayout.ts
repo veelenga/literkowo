@@ -1,6 +1,6 @@
 import type { LevelKind } from '../../course/catalog';
 
-export type Side = 'start' | 'end';
+type Side = 'start' | 'end';
 export type StopRole = 'satellite' | 'stop' | 'boss';
 type Column = -1 | 1;
 type Shift = Column | 0;
@@ -42,7 +42,7 @@ export const JOURNEY_SPACING = {
   heroRoom: 72,
 } as const;
 
-export const NO_FOCUS = -1;
+const NO_FOCUS = -1;
 
 const CENTER = 50;
 const SWING = 20;

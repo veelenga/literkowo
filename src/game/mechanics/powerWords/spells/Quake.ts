@@ -1,12 +1,12 @@
 import * as THREE from 'three';
-import { SPAWN_RADIUS } from '../../../board';
-import type { Enemy } from '../../../Enemy';
+import { FULL_TURN } from '../../../../angles';
 import {
   GROUND_RING_LIFT,
   groundRing,
   PulsePool,
   type PulseSettings,
 } from '../../../effects/PulsePool';
+import { Knockback } from '../../Knockback';
 import { Motes, type MoteStyle } from '../effects/Motes';
 import { SceneSpell, type SpellContext } from './Spell';
 
@@ -14,7 +14,6 @@ export const KNOCKBACK = 3;
 export const QUAKE_SHAKE = { strength: 0.55, seconds: 0.6 };
 
 const KNOCKBACK_SPEED = 14;
-const MAX_RADIUS = SPAWN_RADIUS + 1;
 const DUST_COLOR = 0xd9b98c;
 const DUST: MoteStyle = {
   color: DUST_COLOR,
@@ -37,10 +36,9 @@ const WAVE: PulseSettings = {
   groundLift: GROUND_RING_LIFT,
 };
 const WAVE_COLOR = new THREE.Color(DUST_COLOR);
-const FULL_TURN = Math.PI * 2;
 
 export class QuakeSpell extends SceneSpell {
-  private readonly pushes = new Map<Enemy, number>();
+  private readonly knockback = new Knockback(KNOCKBACK_SPEED, (enemy) => this.isOnBoard(enemy));
   private readonly dust = new Motes(DUST_COUNT, DUST);
   private readonly wave = new PulsePool(WAVE, groundRing);
 
@@ -54,29 +52,16 @@ export class QuakeSpell extends SceneSpell {
   }
 
   cast(): void {
-    for (const enemy of this.bystanders) {
-      this.pushes.set(enemy, (this.pushes.get(enemy) ?? 0) + KNOCKBACK);
-    }
+    this.knockback.push(this.bystanders, KNOCKBACK);
     this.context.shakeCamera(QUAKE_SHAKE.strength, QUAKE_SHAKE.seconds);
     this.wave.play(this.heroPosition, WAVE_COLOR);
     this.raiseDust();
   }
 
   update(delta: number): void {
-    for (const [enemy, left] of this.pushes) this.knock(enemy, left, delta);
+    this.knockback.update(delta);
     this.dust.update(delta);
     this.wave.update(delta);
-  }
-
-  private knock(enemy: Enemy, left: number, delta: number): void {
-    if (!this.isOnBoard(enemy)) {
-      this.pushes.delete(enemy);
-      return;
-    }
-    const step = Math.min(left, KNOCKBACK_SPEED * delta);
-    pushOutward(enemy.object.position, step);
-    if (left > step) this.pushes.set(enemy, left - step);
-    else this.pushes.delete(enemy);
   }
 
   private raiseDust(): void {
@@ -96,12 +81,4 @@ export class QuakeSpell extends SceneSpell {
       this.dust.spawn(origin, velocity);
     }
   }
-}
-
-function pushOutward(position: THREE.Vector3, step: number): void {
-  const distance = Math.hypot(position.x, position.z);
-  if (distance === 0) return;
-  const scale = Math.min(MAX_RADIUS, distance + step) / distance;
-  position.x *= scale;
-  position.z *= scale;
 }

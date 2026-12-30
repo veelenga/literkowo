@@ -3,9 +3,7 @@ import { keySetsFor, type ArenaProfile } from './keySets';
 import { SILVER, type Medal } from './medals';
 import { arenaKey, endlessBest } from './record';
 
-export const DIFFICULTY_IDS = ['calm', 'normal', 'fast', 'frenzy'] as const;
-
-export type DifficultyId = (typeof DIFFICULTY_IDS)[number];
+export type DifficultyId = 'calm' | 'normal' | 'fast' | 'frenzy';
 
 export interface ArenaDifficulty {
   readonly id: DifficultyId;
@@ -20,7 +18,7 @@ export interface ArenaDifficulty {
   readonly xpFactor: number;
 }
 
-export const UNLOCK_MEDAL: Medal = SILVER;
+const UNLOCK_MEDAL: Medal = SILVER;
 const FIRST_LOCKED_LEVEL = 3;
 const LEVEL_STEP = 1;
 const NO_BOSS = undefined;
@@ -76,12 +74,8 @@ export const DIFFICULTIES: readonly ArenaDifficulty[] = [
   },
 ];
 
-export function difficultyById(id: string): ArenaDifficulty | undefined {
-  return DIFFICULTIES.find((difficulty) => difficulty.id === id);
-}
-
 export function presetOf(id: DifficultyId): ArenaDifficulty {
-  const preset = difficultyById(id);
+  const preset = DIFFICULTIES.find((difficulty) => difficulty.id === id);
   if (!preset) throw new Error(`Unknown arena difficulty: ${id}`);
   return preset;
 }

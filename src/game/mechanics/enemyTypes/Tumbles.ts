@@ -57,7 +57,6 @@ function fall(tumble: Tumble, delta: number): void {
 
 function crash(tumble: Tumble): Landing {
   const position = tumble.body.position.clone().setY(GROUND_HEIGHT);
-  tumble.body.removeFromParent();
   disposeObject(tumble.body);
   return { position, color: tumble.color };
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { difficultyFor, levelTempo } from '../course/difficulty';
-import { difficultyById, type ArenaDifficulty, type DifficultyId } from './difficulty';
+import { presetOf } from './difficulty';
 import { arenaCoinsPerWord } from './economy';
 import {
   CALM_SECONDS,
@@ -27,15 +27,9 @@ function requireKeySet(id: string): KeySet {
   return keySet;
 }
 
-function requireDifficulty(id: DifficultyId): ArenaDifficulty {
-  const difficulty = difficultyById(id);
-  if (!difficulty) throw new Error(`Missing difficulty ${id}`);
-  return difficulty;
-}
-
 const POLANA = requireKeySet('polana');
-const NORMAL = requireDifficulty('normal');
-const FAST = requireDifficulty('fast');
+const NORMAL = presetOf('normal');
+const FAST = presetOf('fast');
 
 function waveOf(wave: number, keySet = POLANA, difficulty = NORMAL) {
   return endlessPlan({ keySet, difficulty }).phaseAt(wave - 1);
@@ -43,7 +37,7 @@ function waveOf(wave: number, keySet = POLANA, difficulty = NORMAL) {
 
 describe('endlessPlan', () => {
   it('takes lives, XP and coins from the preset and unlocks every mechanic', () => {
-    const frenzy = requireDifficulty('frenzy');
+    const frenzy = presetOf('frenzy');
     const plan = endlessPlan({ keySet: POLANA, difficulty: frenzy });
     expect(plan).toMatchObject({
       lives: 1,

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../../angles';
 import type { PetModel } from '../../cosmetics/pets';
 
 const SHOULDER_OFFSET = new THREE.Vector3(0.95, 1.5, -0.3);
@@ -6,7 +7,6 @@ const FOLLOW_SHARPNESS = 3.5;
 const TURN_SHARPNESS = 5;
 const BOB = { speed: 2.3, height: 0.12 };
 const POUNCE = { duration: 0.35, scale: 0.35 };
-const FULL_TURN = Math.PI * 2;
 
 export class PetFollower {
   readonly object = new THREE.Group();

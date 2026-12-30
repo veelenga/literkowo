@@ -19,7 +19,6 @@ import {
   type LightPool,
 } from './common';
 
-const CELL = 1.2;
 const STEP = 1;
 const WALL_START = 18.5;
 const WALL_END = 25;
@@ -115,7 +114,6 @@ export function cave(rng: Rng): Landscape {
   };
   return {
     terrain: {
-      cell: CELL,
       step: STEP,
       strata: 0.06,
       variation: 0.07,

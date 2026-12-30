@@ -1,8 +1,8 @@
+import { CLOSE_MARK } from './closeButton';
 import { el } from './dom';
 import './hintPill.css';
 
 export const HINT_PILL_LEAVE_MS = 300;
-const CLOSE_MARK = '✕';
 const LEAVING_CLASS = 'is-leaving';
 
 export interface HintPillOptions {

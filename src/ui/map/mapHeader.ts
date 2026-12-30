@@ -3,14 +3,12 @@ import { i18n } from '../../i18n/i18n';
 import { totalStars, type Profile } from '../../profiles/Profile';
 import { arenaButton } from '../arena/arenaParts';
 import { characterAvatar } from '../CharacterAvatar';
-import { el, icon, svg } from '../dom';
+import { el } from '../dom';
+import { icon } from '../icons';
 import { coinIcon, levelDisc, rankName, xpBar } from '../progression';
 import { settingsHeaderButton } from '../settingsParts';
 import { shopButton } from '../shopParts';
 import { soundToggle } from '../SoundToggle';
-
-const BACK_ICON_PATH =
-  'M14.7 5.3a1 1 0 0 1 0 1.4L9.4 12l5.3 5.3a1 1 0 0 1-1.4 1.4l-6-6a1 1 0 0 1 0-1.4l6-6a1 1 0 0 1 1.4 0z';
 
 interface HeaderActions {
   onSwitchPlayer: () => void;
@@ -50,7 +48,7 @@ function playerChip(profile: Profile, onSwitchPlayer: () => void): HTMLElement {
       'aria-label': `${t.switchPlayer}: ${profile.name}`,
       onClick: onSwitchPlayer,
     },
-    backIcon(),
+    icon('chevron', 'profile-chip-back'),
     el(
       'span',
       { class: 'map-avatar' },
@@ -73,13 +71,5 @@ function statPill(symbol: SVGElement, value: number, label: string): HTMLElement
     { class: 'stat-pill', title: label, 'aria-label': `${label}: ${value}` },
     symbol,
     el('strong', { text: String(value) }),
-  );
-}
-
-function backIcon(): SVGSVGElement {
-  return svg(
-    'svg',
-    { viewBox: '0 0 24 24', class: 'profile-chip-back', 'aria-hidden': 'true' },
-    svg('path', { d: BACK_ICON_PATH }),
   );
 }

@@ -1,8 +1,8 @@
 import { el } from './dom';
 
-export const ENTER_LABEL = '⏎';
+const ENTER_LABEL = '⏎';
 export const ESCAPE_LABEL = 'Esc';
-export const PRIMARY_BUTTON_CLASS = 'button button-primary button-large';
+const PRIMARY_BUTTON_CLASS = 'button button-primary button-large';
 
 const HINT_CLASS = 'kbd kbd-hint';
 const PRIMARY_CLASS = 'kbd-on-primary';

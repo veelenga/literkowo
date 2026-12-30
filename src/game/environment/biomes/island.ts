@@ -21,7 +21,6 @@ import {
   type BoulderOptions,
 } from './common';
 
-const CELL = 1.2;
 const STEP = 0.4;
 const WATER_LEVEL = -0.22;
 const WATER_CELL = 0.9;
@@ -104,7 +103,6 @@ export function island(rng: Rng): Landscape {
   };
   return {
     terrain: {
-      cell: CELL,
       step: STEP,
       strata: 0.06,
       variation: 0.04,

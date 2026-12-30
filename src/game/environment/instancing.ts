@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { WHITE } from '../effects/luminance';
 
 export interface Placement {
   x: number;
@@ -17,8 +18,6 @@ export interface InstanceOptions {
   receiveShadow?: boolean;
   tinted?: boolean;
 }
-
-const WHITE = new THREE.Color(1, 1, 1);
 
 export function instances(
   geometry: THREE.BufferGeometry,

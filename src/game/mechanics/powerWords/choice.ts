@@ -1,3 +1,4 @@
+import { isSpelledWith, randomLetters } from '../../../course/letters';
 import type { WordLanguage } from '../../../profiles/Profile';
 import { systemRandom, type RandomSource } from '../../../random';
 import { POWER_SPECS, type Power } from './powers';
@@ -9,7 +10,6 @@ export interface PowerWord {
 }
 
 const GENERATED_LENGTH = { min: 4, max: 6 };
-const LETTER = /[a-ząćęłńóśźż]/;
 
 export function choosePower(
   powers: readonly Power[],
@@ -30,16 +30,5 @@ export function choosePowerWord(
     isSpelledWith(word, allowedKeys),
   );
   if (fitting.length > 0) return { power, word: random.pick(fitting), isReal: true };
-  return { power, word: generatedWord(allowedKeys, random), isReal: false };
-}
-
-export function isSpelledWith(word: string, keys: string): boolean {
-  return [...word].every((char) => keys.includes(char));
-}
-
-function generatedWord(allowedKeys: string, random: RandomSource): string {
-  const letters = [...allowedKeys].filter((char) => LETTER.test(char));
-  const span = GENERATED_LENGTH.max - GENERATED_LENGTH.min + 1;
-  const length = GENERATED_LENGTH.min + random.int(span);
-  return Array.from({ length }, () => random.pick(letters)).join('');
+  return { power, word: randomLetters(allowedKeys, GENERATED_LENGTH, random), isReal: false };
 }
