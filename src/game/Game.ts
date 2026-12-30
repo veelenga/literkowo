@@ -1,6 +1,7 @@
 import * as THREE from 'three';
+import { todayOf } from '../arena/week';
 import { sfx } from '../audio/Sfx';
-import { practiceDay, type KeyStats } from '../course/keyStats';
+import type { KeyStats } from '../course/keyStats';
 import { keyWeight } from '../course/mastery';
 import type { Level } from '../course/catalog';
 import { allowedKeysFor } from '../course/course';
@@ -144,7 +145,7 @@ export class Game {
     this.keys = new KeyTracker(
       config.keyStats,
       allowedKeysFor(config.level, config.language),
-      practiceDay(new Date()),
+      todayOf(),
     );
     this.phases = new PhaseRunner(config.plan);
     this.health = new HeroHealth(config.plan);
