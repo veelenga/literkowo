@@ -147,7 +147,7 @@ All music and sound effects are generated live in the browser with Web Audio. Th
 ## Tech stack
 
 - TypeScript and Vite.
-- three.js for the 3D world, with bloom, shadows and quality presets for slower devices.
+- three.js for the 3D world, with bloom, shadows and graphics quality that follows the measured speed of the device.
 - Web Audio for generated music and sound.
 - vite-plugin-pwa for the installable, offline web app.
 - Vitest for unit tests and Playwright for browser tests.

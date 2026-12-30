@@ -261,7 +261,7 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 - Equipped: at most one pet and one hat. An id the inventory does not own is dropped on load.
 - Word language is set per profile. Today the choices are Polish (default) and English (`WORD_LANGUAGES` in `src/profiles/Profile.ts`).
 - Avatars are character skins: 18 Kenney Blocky Characters with ids `a` to `r`. Portraits are in `public/characters`, 3D models in `public/models/characters` (`src/game/Player.ts`). The skins `a` to `f` are free. The new profile picker shows the other 12 with a lock badge: the price in coins, or the level where the rank opens them. Locked skins cannot be picked there, they come from the shop.
-- Other keys: `literkowo.activeProfile`, `literkowo.uiLanguage`, `literkowo.sound`, `literkowo.music`, `literkowo.quality`, `literkowo.onScreenKeyboard`, `literkowo.reducedMotion`, `literkowo.reloadedAfterPreloadError`, `literkowo.rotateHintSeen`. The settings among them belong to the device, not to a profile, see [Settings](#settings).
+- Other keys: `literkowo.activeProfile`, `literkowo.uiLanguage`, `literkowo.sound`, `literkowo.music`, `literkowo.quality`, `literkowo.measuredQuality`, `literkowo.qualityCeiling`, `literkowo.onScreenKeyboard`, `literkowo.reducedMotion`, `literkowo.reloadedAfterPreloadError`, `literkowo.rotateHintSeen`. The settings among them belong to the device, not to a profile, see [Settings](#settings).
 - When a write cannot reach localStorage, because storage is blocked or full, the value stays in memory for the session and `writeStorage` reports it (`src/storage.ts`). The first profile save of a session that stays in memory shows a small notice at the bottom of the screen: "Postęp nie zapisze się na tym urządzeniu. Zapisz go do pliku w ustawieniach" / "Поступ не збережеться на цьому пристрої. Збережи його у файл у налаштуваннях". It does not block the game, fades out after 8 seconds or on a tap, and comes at most once per session (`src/app/saveWatch.ts`, `src/ui/Notice.ts`, copy in `src/i18n/features/notice.ts`). The notice and the rotate hint share one pill (`src/ui/hintPill.ts`).
 - Progress can be saved to a file and loaded back from one in the [Settings](#settings).
 - After the first profile save of a session that reaches localStorage, the game asks the browser to keep its storage with `navigator.storage.persist()`, unless it is kept already (`src/persistentStorage.ts`). The game never waits for the answer, and a refusal or a browser without the API changes nothing.
@@ -967,7 +967,7 @@ Owners: `src/ui/ProfileScreen.ts`, `src/ui/LivePreview.ts`, `src/ui/landing/Land
 Profile screen:
 
 - Layered hills drift slowly behind the logo, and glowing letters float and twinkle over them. On devices that can hover, the hills lean a little toward the pointer.
-- With reduced motion or the low quality preset the hills stand still and there are no letters (`src/ui/menuMotion.ts`).
+- On touch screens, with reduced motion or with the low quality preset the hills stand still and there are no letters (`src/ui/menuMotion.ts`).
 - Each profile is a card with the rendered portrait under a spotlight, a small tag in the top left corner with the language of its words ("Słowa po polsku" / "Слова польською" or "Słowa po angielsku" / "Слова англійською"), the name, the level, the rank, a thin XP bar, pills for stars and coins, and the medal of today's [Daily challenge](#daily-challenge) once it is done. The tag hides on phones.
 - The selected card lifts, glows and shows the hero in 3D with the equipped hat and pet, swaying slowly. It uses the same outfit view as the shop (`src/ui/portraits/OutfitView.ts`). The play panel opens right under the row of the selected card, and cards from later rows move below it. The panel holds only the name, the line "Słowa po polsku" / "Слова польською" or "Słowa po angielsku" / "Слова англійською" under it, and the big Play button. Enter plays.
 - The narrow dashed new profile card opens the create panel, which takes the place of the cards until the profile is created or the panel is cancelled: a large live preview of the chosen character that switches with every pick, the name field, the word language chips "Język słów" / "Мова слів" with "Polski" / "Польська" and "Angielski" / "Англійська", the 18 characters, the main button "Zacznij naukę" / "Почни навчання" and next to it "Umiem już pisać" / "Я вже вмію друкувати", which also creates the profile and opens the [Placement test](#placement-test). On narrow phones the cancel button moves to the top right corner of the panel.
@@ -989,7 +989,7 @@ Map:
 - The header stays at the top: the avatar with the level number, the name, the rank and a thin XP bar, then stars, coins, the arena button, the shop button, the settings gear and the sound toggle. A tap on the avatar goes back to the profiles. The settings gear has the label "Ustawienia" / "Налаштування" only on screens wider than 1100 px, so the player name keeps its room on tablets. The shop button has the bag and the label "Sklep" / "Крамниця", only the bag on phones, and the green dot when something can be bought or claimed.
 - On open the map scrolls smoothly to the current level, or to the last open level when all levels have stars. Levels pop in as they scroll into view, at most 12 steps of 70 ms apart. With reduced motion the scroll is instant and nothing pops in.
 - Tab moves through the levels in course order, learn satellites included.
-- The silhouettes of each band move at different speeds while scrolling, except in the low quality preset.
+- The silhouettes of each band move at different speeds while scrolling, except on touch screens and in the low quality preset.
 
 ## Keyboard control
 
@@ -1062,7 +1062,14 @@ When the screen opens from the map or the profile screen, the row "Kopia postęp
 | "Klawiatura na ekranie" / "Клавіатура на екрані" | Auto, Zawsze, Nigdy          | `literkowo.onScreenKeyboard` | from the next level |
 | "Mniej animacji" / "Менше анімації"              | Auto, Zawsze                 | `literkowo.reducedMotion`    | at once             |
 
-- Graphics quality: Auto picks a preset for the device (`src/game/quality.ts`). The hint says "Nowa jakość zadziała od następnego poziomu" / "Нова якість діятиме з наступного рівня".
+- Graphics quality: Auto starts from a guess about the device and then follows the measured speed (`src/game/autoQuality.ts`). The hint says "Nowa jakość zadziała od następnego poziomu" / "Нова якість діятиме з наступного рівня".
+  - First guess: high. Medium with a touch screen, an Intel, Mali, Adreno or PowerVR graphics chip, less than 8 GB of memory or fewer than 8 cores. Low with less than 4 GB, fewer than 4 cores or software rendering.
+  - After a run that ended with at least 30 steady seconds at full resolution, the next level starts one preset higher.
+  - After a run that ended below a pixel ratio of 1, the next level starts one preset lower, and Auto does not climb back above it on this device.
+  - Software rendering and less than 4 GB of memory always stay on low.
+  - The result is stored per device. Picking Auto again in the settings forgets it and measures afresh.
+  - During a run the resolution follows the frame rate (`src/game/DynamicResolution.ts`): two seconds slower than 50 frames per second lower it, further the slower the frames are, and ten steady seconds raise it by one step of 0.25. A step up that proves too slow is not tried again in that run.
+  - The pixel ratio is at most 2 on high, 1.5 on medium and 1 on low, and never drops below 0.75.
 - Sound effects and music switch one by one. The sound toggle on the map and in the HUD still switches both together.
 - Interface language: the screen redraws in the chosen language right away. Language names are written in their own language.
 - On screen keyboard, with the hint "Na telefonie. Zadziała od następnego poziomu" / "На телефоні. Діятиме з наступного рівня": see Touch input in [Mobile and tablets](#mobile-and-tablets).
@@ -1118,9 +1125,9 @@ Touch input:
 
 Performance:
 
-- In auto quality, touch screens get the low preset: pixel ratio at most 1, dynamic resolution down to 0.75, no MSAA, no bloom and a 512 px shadow map (`src/game/quality.ts`).
+- In auto quality, touch screens start on the medium preset and move up or down with the measured speed, see Graphics quality in [Settings](#settings). The low preset has a pixel ratio of at most 1, no MSAA, no bloom and a 512 px shadow map (`src/game/quality.ts`).
 - On touch screens and with reduced motion, the 3D hero on the profile screen is a still frame (`src/ui/LivePreview.ts`). Until the model loads, the portrait shows.
-- In the low preset the profile screen backdrop and the map layers stand still (`src/ui/menuMotion.ts`).
+- On touch screens and in the low preset the profile screen backdrop and the map layers stand still (`src/ui/menuMotion.ts`).
 - Reduced motion means the system asks for it or the "Mniej animacji" / "Менше анімації" setting is on Zawsze (`prefersReducedMotion` in `src/ui/motionPreference.ts`). When it is forced, the page gets the `data-reduced-motion` attribute and every CSS animation and transition is cut to 1 ms, as with the system setting.
 
 Install and offline:

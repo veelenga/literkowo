@@ -1,8 +1,15 @@
 import { readChoice, writeStorage } from '../storage';
+import {
+  afterRun,
+  firstGuess,
+  forgetAutoQuality,
+  recallAutoQuality,
+  rememberAutoQuality,
+  type AutoQuality,
+} from './autoQuality';
 import { readDeviceProbe, type DeviceProbe } from './deviceProbe';
-
-export const QUALITY_LEVELS = ['high', 'medium', 'low'] as const;
-export type QualityLevel = (typeof QUALITY_LEVELS)[number];
+import type { RunSpeed } from './DynamicResolution';
+import { QUALITY_LEVELS, type QualityLevel } from './qualityLevels';
 
 export const AUTO_QUALITY = 'auto';
 export const QUALITY_CHOICES = [AUTO_QUALITY, ...QUALITY_LEVELS] as const;
@@ -35,7 +42,7 @@ export interface QualityPreset {
 export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
   high: {
     level: 'high',
-    maxPixelRatio: 1.5,
+    maxPixelRatio: 2,
     msaaSamples: 4,
     bloom: { enabled: true, scale: 0.5 },
     shadow: { mapSize: 2048 },
@@ -43,7 +50,7 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
   },
   medium: {
     level: 'medium',
-    maxPixelRatio: 1.25,
+    maxPixelRatio: 1.5,
     msaaSamples: 2,
     bloom: { enabled: true, scale: 0.5 },
     shadow: { mapSize: 1024 },
@@ -60,26 +67,8 @@ export const QUALITY_PRESETS: Readonly<Record<QualityLevel, QualityPreset>> = {
 };
 
 const STORAGE_KEY = 'literkowo.quality';
-const LEVEL_RANK: Record<QualityLevel, number> = { low: 0, medium: 1, high: 2 };
-const SOFTWARE_GPU = /swiftshader|llvmpipe|softpipe|software|basic render/i;
-const INTEGRATED_GPU = /apple|intel|mali|adreno|powervr/i;
-const LOW_MEMORY_GB = 4;
-const MEDIUM_MEMORY_GB = 8;
-const LOW_CORES = 4;
-const MEDIUM_CORES = 8;
-const DENSE_PIXEL_RATIO = 2;
 
-let detectedLevel: QualityLevel | undefined;
-
-export function resolveQuality(probe: DeviceProbe): QualityLevel {
-  return lowest([
-    probe.coarsePointer ? 'low' : 'high',
-    gpuLimit(probe.gpu),
-    countLimit(probe.memoryGb, LOW_MEMORY_GB, MEDIUM_MEMORY_GB),
-    countLimit(probe.cores, LOW_CORES, MEDIUM_CORES),
-    probe.pixelRatio > DENSE_PIXEL_RATIO ? 'medium' : 'high',
-  ]);
-}
+let guess: AutoQuality | undefined;
 
 export function readQualityChoice(): QualityChoice {
   return readChoice(STORAGE_KEY, QUALITY_CHOICES, AUTO_QUALITY);
@@ -87,31 +76,25 @@ export function readQualityChoice(): QualityChoice {
 
 export function saveQualityChoice(choice: QualityChoice): void {
   writeStorage(STORAGE_KEY, choice);
+  if (choice === AUTO_QUALITY) forgetAutoQuality();
 }
 
 export function currentQuality(probe: () => DeviceProbe = readDeviceProbe): QualityPreset {
   const choice = readQualityChoice();
-  if (choice !== AUTO_QUALITY) return QUALITY_PRESETS[choice];
-  detectedLevel ??= resolveQuality(probe());
-  return QUALITY_PRESETS[detectedLevel];
+  return QUALITY_PRESETS[choice === AUTO_QUALITY ? autoQuality(probe).level : choice];
 }
 
-function gpuLimit(gpu: string | undefined): QualityLevel {
-  if (gpu === undefined) return 'high';
-  if (SOFTWARE_GPU.test(gpu)) return 'low';
-  return INTEGRATED_GPU.test(gpu) ? 'medium' : 'high';
+export function learnFromRun(
+  played: QualityLevel,
+  speed: RunSpeed,
+  probe: () => DeviceProbe = readDeviceProbe,
+): void {
+  if (speed === 'unclear' || readQualityChoice() !== AUTO_QUALITY) return;
+  const quality = autoQuality(probe);
+  if (quality.level === played) rememberAutoQuality(afterRun(quality, speed));
 }
 
-function countLimit(
-  value: number | undefined,
-  lowBelow: number,
-  mediumBelow: number,
-): QualityLevel {
-  if (value === undefined) return 'high';
-  if (value < lowBelow) return 'low';
-  return value < mediumBelow ? 'medium' : 'high';
-}
-
-function lowest(levels: QualityLevel[]): QualityLevel {
-  return levels.reduce((worst, level) => (LEVEL_RANK[level] < LEVEL_RANK[worst] ? level : worst));
+function autoQuality(probe: () => DeviceProbe): AutoQuality {
+  guess ??= firstGuess(probe());
+  return recallAutoQuality(guess);
 }
