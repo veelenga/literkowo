@@ -3,14 +3,10 @@ import type { DailyRecord } from '../../arena/record';
 import { keySetById, type KeySet } from '../../arena/keySets';
 import { GOLD, BRONZE } from '../../arena/medals';
 import { createProfile, type Profile } from '../../profiles/Profile';
+import { required } from '../../testing/required';
 import { dailyCard, dailyKeySet, type DailyCardView } from './DailyCard';
 
 const FRIDAY = '2026-10-16';
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Missing test data');
-  return value;
-}
 
 const LAS: KeySet = required(keySetById('las', 'pl'));
 const GORY: KeySet = required(keySetById('gory', 'pl'));

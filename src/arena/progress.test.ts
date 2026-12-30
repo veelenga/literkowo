@@ -4,6 +4,7 @@ import { EMPTY_KEY_STAT, recordHit } from '../course/keyStats';
 import { recordResult } from '../course/progress';
 import { createProfile, type Profile } from '../profiles/Profile';
 import { requireLevel } from '../testing/levels';
+import { required } from '../testing/required';
 import { presetOf, type ArenaDifficulty } from './difficulty';
 import { NEW_BEST_WAVE_COINS } from './economy';
 import { keySetById, type KeySet } from './keySets';
@@ -13,11 +14,6 @@ import { arenaKey, endlessBest } from './record';
 
 const DAY = '2026-10-15';
 const KEY = arenaKey('las', 'normal');
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Missing test data');
-  return value;
-}
 
 const LAS: KeySet = required(keySetById('las', 'pl'));
 const NORMAL: ArenaDifficulty = presetOf('normal');

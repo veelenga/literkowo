@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { EMPTY_TALLY } from '../course/counters';
 import { createProfile, type Profile } from '../profiles/Profile';
+import { required } from '../testing/required';
 import { DAILY_TRIES, FAMILY_CHEST, WEEK_CHESTS } from './daily';
 import type { DailyChoice } from './dailyPlan';
 import { deviceBoard, payFamilyChest, recordDailyRun, type DailyAttempt } from './dailyProgress';
@@ -12,11 +13,6 @@ import { addDays } from './week';
 
 const MONDAY = '2026-10-12';
 const SUNDAY = 6;
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Missing test data');
-  return value;
-}
 
 const LAS: KeySet = required(keySetById('las', 'pl'));
 

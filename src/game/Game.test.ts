@@ -4,6 +4,7 @@ import { presetOf } from '../arena/difficulty';
 import { endlessPlan } from '../arena/endlessPlan';
 import { keySetById } from '../arena/keySets';
 import { regionOf } from '../course/catalog';
+import { required } from '../testing/required';
 import type { Enemy } from './Enemy';
 import { Game, themeFor, type GameEvents } from './Game';
 import type { Mechanic, MechanicContext } from './mechanics/Mechanic';
@@ -96,11 +97,6 @@ function typistEvents(onNextKey: (char: string | undefined) => void): GameEvents
     onAnnounce: () => undefined,
     onFinished: () => undefined,
   };
-}
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Missing test data');
-  return value;
 }
 
 function createGame(seed: number, events: GameEvents, rules: Partial<RunPlan> = {}): Game {
