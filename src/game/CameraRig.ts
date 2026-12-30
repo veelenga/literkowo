@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { frameBoard, LOW_POSE, type CameraPose, type StageInsets } from './board';
+import { frameBoard, LOW_POSE, type StageInsets } from './board';
 import { CameraShake } from './CameraShake';
 import type { Viewport } from './RenderHost';
 
@@ -22,12 +22,11 @@ export class CameraRig {
     CAMERA_NEAR,
     CAMERA_FAR,
   );
-  private pose: CameraPose = LOW_POSE;
+  private pose = LOW_POSE;
   private readonly shaker = new CameraShake();
 
   constructor() {
-    this.place(INTRO_SCALE);
-    this.aim();
+    this.update(0, 0);
   }
 
   shake(strength: number, seconds: number): void {
@@ -35,10 +34,11 @@ export class CameraRig {
   }
 
   update(elapsed: number, delta: number): void {
-    this.place(introScale(elapsed));
+    const { position, target } = this.pose;
+    this.camera.position.copy(position).multiplyScalar(introScale(elapsed));
     this.camera.position.x += Math.sin(elapsed * SWAY_SPEED) * SWAY;
     this.shaker.apply(this.camera.position, delta);
-    this.aim();
+    this.camera.lookAt(target.x, target.y, target.z);
   }
 
   fit({ width, height }: Viewport, insets: StageInsets): void {
@@ -47,15 +47,6 @@ export class CameraRig {
     this.pose = framing.pose;
     this.camera.fov = framing.fov;
     this.camera.setViewOffset(width, framing.fullHeight, 0, framing.offsetY, width, height);
-  }
-
-  private place(scale: number): void {
-    this.camera.position.copy(this.pose.position).multiplyScalar(scale);
-  }
-
-  private aim(): void {
-    const { x, y, z } = this.pose.target;
-    this.camera.lookAt(x, y, z);
   }
 }
 

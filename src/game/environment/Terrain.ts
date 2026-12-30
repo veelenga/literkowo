@@ -47,10 +47,8 @@ const VARIATION_SEED = 77;
 const EPSILON = 0.001;
 const CORNER_SHADE = 0.2;
 const CLIFF_FOOT_SHADE = 0.78;
-const EVEN_SHADES = [1, 1, 1, 1] as const;
-const BAND_SHADES = [CLIFF_FOOT_SHADE, CLIFF_FOOT_SHADE, 1, 1] as const;
-
-type CornerShades = readonly [number, number, number, number];
+const EVEN_SHADES = [1, 1, 1, 1];
+const CLIFF_SHADES = [CLIFF_FOOT_SHADE, CLIFF_FOOT_SHADE, 1, 1];
 
 class MeshBuffers {
   readonly positions: number[] = [];
@@ -63,7 +61,7 @@ class MeshBuffers {
     corners: THREE.Vector3[],
     normal: THREE.Vector3,
     color: THREE.Color,
-    shades: CornerShades = EVEN_SHADES,
+    shades = EVEN_SHADES,
   ): void {
     this.ab.subVectors(corners[1], corners[0]);
     this.ac.subVectors(corners[2], corners[0]);
@@ -173,12 +171,10 @@ export class Terrain {
     return buffers.geometry();
   }
 
-  private cornerShades(i: number, j: number): CornerShades {
-    const height = this.heights[j * this.cols + i];
+  private cornerShades(i: number, j: number): number[] {
     const shadeToward = (di: number, dj: number): number => {
-      const taller = [this.at(i + di, j), this.at(i, j + dj), this.at(i + di, j + dj)].filter(
-        (neighbour) => neighbour > height + EPSILON,
-      );
+      const neighbours = [this.at(i + di, j), this.at(i, j + dj), this.at(i + di, j + dj)];
+      const taller = neighbours.filter((height) => height > this.at(i, j) + EPSILON);
       return 1 - taller.length * CORNER_SHADE;
     };
     return [shadeToward(-1, -1), shadeToward(-1, 1), shadeToward(1, 1), shadeToward(1, -1)];
@@ -259,7 +255,7 @@ export class Terrain {
       ],
       normal,
       color,
-      BAND_SHADES,
+      CLIFF_SHADES,
     );
   }
 }

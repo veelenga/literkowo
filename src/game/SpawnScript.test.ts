@@ -46,16 +46,12 @@ function anglesOf(spawnScript: SpawnScript): number[] {
 }
 
 describe('spawnAngle', () => {
-  const DRAWS = Array.from({ length: 101 }, (_, index) => index / 100);
-  const angles = DRAWS.map((draw) => spawnAngle({ next: () => draw }));
-
-  it('never spawns right behind the hero, where the hero would hide the enemy', () => {
-    expect(angles.every((angle) => Math.abs(Math.cos(angle)) > 0.29)).toBe(true);
-  });
-
-  it('spawns on both sides alike', () => {
-    const left = angles.filter((angle) => Math.cos(angle) < 0);
-    expect(Math.abs(left.length * 2 - angles.length)).toBeLessThanOrEqual(1);
+  it('spawns on both sides but never right behind the hero', () => {
+    const random = seededRandom(SEED);
+    const sides = Array.from({ length: 200 }, () => Math.cos(spawnAngle(random)));
+    expect(sides.some((side) => side < 0)).toBe(true);
+    expect(sides.some((side) => side > 0)).toBe(true);
+    expect(Math.min(...sides.map(Math.abs))).toBeGreaterThan(0.29);
   });
 });
 

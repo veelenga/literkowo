@@ -67,8 +67,9 @@ export function frameBoard(view: StageView): BoardFraming {
   const center = top + band / 2;
   const fullHeight = 2 * Math.max(center, view.height - center);
   const bandWidth = view.width - 2 * Math.min(view.side, view.width * MAX_SIDE_SHARE);
-  const pose = cameraPoseFor(bandWidth / band);
-  const bandHalfTan = Math.tan(cameraFovFor(pose, bandWidth / band) / 2 / DEGREES_PER_RADIAN);
+  const aspect = bandWidth / band;
+  const pose = cameraPoseFor(aspect);
+  const bandHalfTan = Math.tan(cameraFovFor(pose, aspect) / 2 / DEGREES_PER_RADIAN);
   const fov = 2 * Math.atan((bandHalfTan * fullHeight) / band) * DEGREES_PER_RADIAN;
   return { pose, fov, fullHeight, offsetY: fullHeight / 2 - center };
 }

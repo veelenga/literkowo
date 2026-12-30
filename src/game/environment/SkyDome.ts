@@ -18,7 +18,7 @@ export interface SkySpec {
 const SKY_RADIUS = 60;
 const SKY_SEGMENTS = 24;
 const NO_SUN_SIZE = 0;
-const NO_SUN_DIRECTION = new THREE.Vector3(0, 1, 0);
+const NO_SUN_DIRECTION = [0, 1, 0] as const;
 const DRAW_AFTER_OPAQUE = 1000;
 
 const VERTEX = `
@@ -41,20 +41,16 @@ uniform float uSunGlow;
 uniform float uClouds;
 varying vec3 vDirection;
 ${NOISE_GLSL}
-vec3 withClouds(vec3 sky, vec3 direction) {
-  vec2 plane = direction.xz / (direction.y + 0.12) * 1.1;
-  float cover = smoothstep(0.5, 0.62, kitFbm(plane)) * smoothstep(0.0, 0.1, direction.y);
-  float underside = smoothstep(0.5, 0.8, kitFbm(plane - vec2(0.0, 0.15)));
-  vec3 cloud = mix(vec3(1.0), uHorizon * 0.82, underside * 0.6);
-  return mix(sky, cloud, cover * uClouds);
-}
 void main() {
   vec3 direction = normalize(vDirection);
   float height = direction.y;
   vec3 color = height > 0.0
     ? mix(uHorizon, uTop, pow(height, 0.55))
     : mix(uHorizon, uBottom, pow(-height, 0.45));
-  if (uClouds > 0.0 && height > 0.0) color = withClouds(color, direction);
+  if (uClouds > 0.0 && height > 0.0) {
+    float cover = smoothstep(0.5, 0.65, kitFbm(direction.xz / (height + 0.12) * 1.1));
+    color = mix(color, vec3(1.0), cover * smoothstep(0.0, 0.1, height) * uClouds);
+  }
   float facing = max(dot(direction, uSunDirection), 0.0);
   float disc = uSunSize > 0.0 ? smoothstep(1.0 - uSunSize, 1.0 - uSunSize * 0.85, facing) : 0.0;
   color += uSunColor * (disc * 1.4 + pow(facing, 24.0) * uSunGlow);
@@ -63,9 +59,7 @@ void main() {
 `;
 
 export function createSkyDome(spec: SkySpec): THREE.Mesh {
-  const sunDirection = spec.sun
-    ? new THREE.Vector3(...spec.sun.direction).normalize()
-    : NO_SUN_DIRECTION;
+  const sunDirection = new THREE.Vector3(...(spec.sun?.direction ?? NO_SUN_DIRECTION));
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -76,7 +70,7 @@ export function createSkyDome(spec: SkySpec): THREE.Mesh {
       uHorizon: { value: new THREE.Color(spec.horizon) },
       uBottom: { value: new THREE.Color(spec.bottom) },
       uSunColor: { value: new THREE.Color(spec.sun?.color ?? 0x000000) },
-      uSunDirection: { value: sunDirection },
+      uSunDirection: { value: sunDirection.normalize() },
       uSunSize: { value: spec.sun?.size ?? NO_SUN_SIZE },
       uSunGlow: { value: spec.sun?.glow ?? 0 },
       uClouds: { value: spec.clouds ?? 0 },

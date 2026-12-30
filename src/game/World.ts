@@ -10,7 +10,6 @@ import type { QualityPreset, SceneDetail, ShadowSetting } from './quality';
 import type { LightSpec, Theme } from './themes';
 
 const SUN_DISTANCE = 60;
-const RIM_DISTANCE = 40;
 const RIM_HEIGHT = 0.5;
 const SHADOW_TARGET = new THREE.Vector3(0, 0, -4);
 const SHADOW_FOCUS_HEIGHT = 7;
@@ -92,9 +91,9 @@ export class World {
     directional.castShadow = true;
     configureSunShadow(directional, shadow);
     this.root.add(directional, directional.target);
-    const edge = new THREE.DirectionalLight(rim.color, rim.intensity);
-    edge.position.set(-sunDirection.x, RIM_HEIGHT, -1).multiplyScalar(RIM_DISTANCE);
-    this.root.add(edge);
+    const rimLight = new THREE.DirectionalLight(hemisphere.sky, rim);
+    rimLight.position.set(-sunDirection.x, RIM_HEIGHT, -1);
+    this.root.add(rimLight);
   }
 
   private addAmbient(spec: AmbientSpec, rng: Rng): void {

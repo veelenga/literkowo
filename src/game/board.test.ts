@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { seededRandom } from '../random';
 import {
   BOSS_SPAWN_RADIUS,
   CAMERA_Z,
@@ -78,8 +79,9 @@ describe('cameraFovFor', () => {
     camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
-    for (const draw of [0, 0.25, 0.5, 0.75, 1]) {
-      const angle = spawnAngle({ next: () => draw });
+    const random = seededRandom(1);
+    for (let spawn = 0; spawn < 100; spawn += 1) {
+      const angle = spawnAngle(random);
       const x = Math.cos(angle) * SPAWN_RADIUS;
       const z = Math.sin(angle) * SPAWN_RADIUS;
       const spot = new THREE.Vector3(x, 1, z).project(camera);
