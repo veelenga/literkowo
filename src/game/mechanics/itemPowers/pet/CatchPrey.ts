@@ -1,18 +1,16 @@
 import type { PetPower } from '../../../../course/powers';
 import type { Enemy } from '../../../Enemy';
-import type { Phase } from '../../../RunPlan';
-import type { Mechanic, MechanicContext } from '../../Mechanic';
+import type { MechanicContext } from '../../Mechanic';
 import { powerCallout } from '../callouts';
-import { Charges } from '../Charges';
 import type { Pet } from '../Pet';
 import { isOpen } from '../targets';
 import type { TroubleWatch } from '../TroubleWatch';
+import { ChargedPower } from './ChargedPower';
 import { PREYS, celebrateCatch, type PreyKind } from './preys';
 
 export const NOTICE_SECONDS = 1;
 
-export class CatchPrey implements Partial<Mechanic> {
-  private readonly charges: Charges;
+export class CatchPrey extends ChargedPower {
   private readonly sightings = new WeakMap<Enemy, number>();
   private clock = 0;
 
@@ -23,7 +21,7 @@ export class CatchPrey implements Partial<Mechanic> {
     private readonly context: MechanicContext,
     private readonly trouble: TroubleWatch,
   ) {
-    this.charges = new Charges(power.strength);
+    super(power.strength);
   }
 
   update(delta: number): void {
@@ -39,10 +37,6 @@ export class CatchPrey implements Partial<Mechanic> {
       onMissed: () => this.charges.refund(),
       onCaught: celebrateCatch,
     });
-  }
-
-  onPhaseChange(phase: Phase): void {
-    this.charges.refillFor(phase);
   }
 
   private notice(enemy: Enemy): void {
