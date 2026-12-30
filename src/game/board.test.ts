@@ -1,18 +1,22 @@
+import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { seededRandom } from '../random';
 import {
   BOSS_SPAWN_RADIUS,
-  CAMERA_FOV,
-  CAMERA_POSITION,
-  CAMERA_TARGET,
+  CAMERA_Z,
   CLEARING_RADIUS,
+  HIGH_POSE,
+  LOW_POSE,
   NO_INSETS,
   REACH_DISTANCE,
   SPAWN_RADIUS,
   cameraFovFor,
+  cameraPoseFor,
   frameBoard,
 } from './board';
 import { ARENA, inView } from './environment/layout';
 import { TERRAIN_EXTENT } from './environment/Terrain';
+import { spawnAngle } from './SpawnScript';
 
 describe('board', () => {
   it('orders the rings from the player outwards', () => {
@@ -26,9 +30,9 @@ describe('board', () => {
     expect(ARENA.clearing).toBe(CLEARING_RADIUS);
   });
 
-  it('places the camera above and in front of the arena', () => {
-    expect(CAMERA_POSITION.y).toBeGreaterThan(CAMERA_TARGET.y);
-    expect(CAMERA_POSITION.z).toBeGreaterThan(BOSS_SPAWN_RADIUS);
+  it.each([LOW_POSE, HIGH_POSE])('places the camera above and in front of the arena', (pose) => {
+    expect(pose.position.y).toBeGreaterThan(pose.target.y);
+    expect(pose.position.z).toBeGreaterThan(BOSS_SPAWN_RADIUS);
   });
 
   it('keeps the reach zone and the far spawn ring in view', () => {
@@ -37,24 +41,53 @@ describe('board', () => {
   });
 
   it('extends the terrain behind the camera', () => {
-    expect(TERRAIN_EXTENT.maxZ).toBeGreaterThan(CAMERA_POSITION.z);
+    expect(TERRAIN_EXTENT.maxZ).toBeGreaterThan(CAMERA_Z);
+  });
+});
+
+describe('cameraPoseFor', () => {
+  it.each([16 / 9, 4 / 3, 750 / 180])('looks from low down on a wide view of %d', (aspect) => {
+    expect(cameraPoseFor(aspect)).toBe(LOW_POSE);
+  });
+
+  it.each([1, 768 / 1024, 390 / 432])('looks from high up on a tall view of %d', (aspect) => {
+    expect(cameraPoseFor(aspect)).toBe(HIGH_POSE);
   });
 });
 
 describe('cameraFovFor', () => {
+  const fovFor = (aspect: number) => cameraFovFor(cameraPoseFor(aspect), aspect);
   const horizontalFov = (aspect: number) => {
-    const half = Math.tan((cameraFovFor(aspect) * Math.PI) / 360) * aspect;
+    const half = Math.tan((fovFor(aspect) * Math.PI) / 360) * aspect;
     return (Math.atan(half) * 360) / Math.PI;
   };
 
   it('keeps the base field of view on wide screens', () => {
-    expect(cameraFovFor(16 / 9)).toBe(CAMERA_FOV);
+    expect(fovFor(16 / 9)).toBe(LOW_POSE.fov);
   });
 
   it('widens the view on narrow screens so the spawn arc stays in frame', () => {
-    expect(cameraFovFor(390 / 844)).toBeGreaterThan(CAMERA_FOV);
-    expect(horizontalFov(390 / 844)).toBeCloseTo(62);
-    expect(horizontalFov(820 / 1180)).toBeCloseTo(62);
+    expect(horizontalFov(4 / 3)).toBeCloseTo(LOW_POSE.minHorizontalFov);
+    expect(horizontalFov(390 / 844)).toBeCloseTo(HIGH_POSE.minHorizontalFov);
+    expect(horizontalFov(820 / 1180)).toBeCloseTo(HIGH_POSE.minHorizontalFov);
+  });
+
+  it.each([16 / 9, 4 / 3, 1.2, 390 / 432])('shows the whole spawn arc at %d', (aspect) => {
+    const pose = cameraPoseFor(aspect);
+    const camera = new THREE.PerspectiveCamera(cameraFovFor(pose, aspect), aspect);
+    camera.position.copy(pose.position);
+    camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
+    camera.updateMatrixWorld();
+    camera.updateProjectionMatrix();
+    const random = seededRandom(1);
+    for (let spawn = 0; spawn < 100; spawn += 1) {
+      const angle = spawnAngle(random);
+      const x = Math.cos(angle) * SPAWN_RADIUS;
+      const z = Math.sin(angle) * SPAWN_RADIUS;
+      const spot = new THREE.Vector3(x, 1, z).project(camera);
+      expect(Math.abs(spot.x)).toBeLessThan(1);
+      expect(Math.abs(spot.y)).toBeLessThan(1);
+    }
   });
 });
 
@@ -64,7 +97,8 @@ describe('frameBoard', () => {
 
   it('matches the plain camera when nothing covers the stage', () => {
     const framing = frameBoard({ ...PORTRAIT, ...NO_INSETS });
-    expect(framing.fov).toBeCloseTo(cameraFovFor(390 / 432));
+    expect(framing.pose).toBe(HIGH_POSE);
+    expect(framing.fov).toBeCloseTo(cameraFovFor(HIGH_POSE, 390 / 432));
     expect(framing.fullHeight).toBe(432);
     expect(framing.offsetY).toBe(0);
   });
@@ -75,7 +109,7 @@ describe('frameBoard', () => {
     expect(framing.fullHeight).toBe(432 + 44);
     expect(framing.offsetY).toBe(0);
     const bandHalfTan = (halfTan(framing.fov) * band) / framing.fullHeight;
-    expect(bandHalfTan).toBeCloseTo(halfTan(cameraFovFor(390 / band)));
+    expect(bandHalfTan).toBeCloseTo(halfTan(cameraFovFor(HIGH_POSE, 390 / band)));
   });
 
   it('widens the view to keep a gutter at the sides', () => {
@@ -83,7 +117,7 @@ describe('frameBoard', () => {
     const framing = frameBoard({ ...PORTRAIT, top: 0, bottom: 0, side: 16 });
     const fittedWidth = 390 - 2 * 16;
     expect(framing.fov).toBeGreaterThan(plain.fov);
-    expect(halfTan(framing.fov)).toBeCloseTo(halfTan(cameraFovFor(fittedWidth / 432)));
+    expect(halfTan(framing.fov)).toBeCloseTo(halfTan(cameraFovFor(HIGH_POSE, fittedWidth / 432)));
   });
 
   it('extends the view above the stage when the bottom is covered', () => {
@@ -97,6 +131,6 @@ describe('frameBoard', () => {
     const band = 432 * 0.4;
     expect(framing.fullHeight).toBe(432);
     const bandHalfTan = (halfTan(framing.fov) * band) / framing.fullHeight;
-    expect(bandHalfTan).toBeCloseTo(halfTan(cameraFovFor(390 / band)));
+    expect(bandHalfTan).toBeCloseTo(halfTan(cameraFovFor(LOW_POSE, 390 / band)));
   });
 });

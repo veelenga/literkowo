@@ -33,7 +33,7 @@ import { Particles } from './Particles';
 import { PhaseMeter, type PhaseRecord } from './PhaseMeter';
 import { PhaseRunner, type Progress } from './PhaseRunner';
 import { Player } from './Player';
-import { currentQuality } from './quality';
+import { currentQuality, lowerAutoQuality } from './quality';
 import { renderHost } from './RenderHost';
 import type { RunPhase, RunPlan } from './RunPlan';
 import type { RewardBoost } from '../course/powers';
@@ -99,6 +99,7 @@ export class Game {
   private readonly timer = new THREE.Timer();
   private readonly player: Player;
   private readonly particles = new Particles(this.scene);
+  private readonly quality = currentQuality();
   private readonly world: World;
   private readonly random: RandomSource;
   private readonly placement: RandomSource;
@@ -162,10 +163,9 @@ export class Game {
       this.random.stream(WORDS_STREAM),
       new RecentWords(this.script.recent),
     );
-    const quality = currentQuality();
-    this.world = new World(this.scene, config.theme, quality);
+    this.world = new World(this.scene, config.theme, this.quality);
     this.scene.add(this.player.object);
-    renderHost.attach(container, this.scene, this.rig.camera, quality, (viewport) =>
+    renderHost.attach(container, this.scene, this.rig.camera, this.quality, (viewport) =>
       this.rig.fit(viewport, this.insets),
     );
     this.labels = new LabelLayer(container);
@@ -235,6 +235,7 @@ export class Game {
     this.particles.dispose();
     this.player.dispose();
     this.scene.clear();
+    if (renderHost.isTooSlow) lowerAutoQuality(this.quality.level);
     renderHost.detach();
     this.labels.remove();
   }

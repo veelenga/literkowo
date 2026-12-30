@@ -6,7 +6,7 @@ import { levelWordRules, type WordRules } from '../course/wordRules';
 import { seededRandom, type RandomSource } from '../random';
 import { requireLevel } from '../testing/levels';
 import type { Phase } from './RunPlan';
-import { SpawnScript } from './SpawnScript';
+import { SpawnScript, spawnAngle } from './SpawnScript';
 
 const SEED = 11;
 const OTHER_SEED = 12;
@@ -44,6 +44,16 @@ function wordsOf(spawnScript: SpawnScript): string[] {
 function anglesOf(spawnScript: SpawnScript): number[] {
   return Array.from({ length: SPAWNS }, () => spawnScript.angle());
 }
+
+describe('spawnAngle', () => {
+  it('spawns on both sides but never right behind the hero', () => {
+    const random = seededRandom(SEED);
+    const sides = Array.from({ length: 200 }, () => Math.cos(spawnAngle(random)));
+    expect(sides.some((side) => side < 0)).toBe(true);
+    expect(sides.some((side) => side > 0)).toBe(true);
+    expect(Math.min(...sides.map(Math.abs))).toBeGreaterThan(0.29);
+  });
+});
 
 describe('SpawnScript', () => {
   it('gives the same words and angles for the same seed', () => {

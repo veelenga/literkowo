@@ -11,6 +11,7 @@ export class DynamicResolution {
   private windowMs = 0;
   private windowFrames = 0;
   private fastMs = 0;
+  private tooSlow = false;
 
   constructor(
     private readonly max: number,
@@ -23,6 +24,10 @@ export class DynamicResolution {
 
   get pixelRatio(): number {
     return this.ratio;
+  }
+
+  get isTooSlow(): boolean {
+    return this.tooSlow;
   }
 
   record(frameMs: number): boolean {
@@ -39,7 +44,9 @@ export class DynamicResolution {
   private judge(average: number, span: number): boolean {
     if (average > SLOW_FRAME_MS) {
       this.fastMs = 0;
-      return this.shift(-this.step);
+      const lowered = this.shift(-this.step);
+      this.tooSlow ||= !lowered;
+      return lowered;
     }
     this.fastMs = average < FAST_FRAME_MS ? this.fastMs + span : 0;
     if (this.fastMs < RECOVERY_MS) return false;

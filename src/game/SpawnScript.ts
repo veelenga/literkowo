@@ -9,6 +9,7 @@ const WORDS_STREAM = 'scriptWords';
 const ARC_STREAM = 'scriptArc';
 const SPAWN_ARC_MARGIN = 0.35;
 const SPAWN_ARC = { from: Math.PI - SPAWN_ARC_MARGIN, span: Math.PI + SPAWN_ARC_MARGIN * 2 };
+const BEHIND_HERO_GAP = 0.6;
 const NO_STARTS: ReadonlySet<string> = new Set();
 const FIRST_PHASE = 0;
 
@@ -73,5 +74,7 @@ export class SpawnScript {
 }
 
 export function spawnAngle(random: RandomSource): number {
-  return SPAWN_ARC.from + random.next() * SPAWN_ARC.span;
+  const sides = SPAWN_ARC.span - BEHIND_HERO_GAP;
+  const turn = random.next() * sides;
+  return SPAWN_ARC.from + turn + (turn > sides / 2 ? BEHIND_HERO_GAP : 0);
 }

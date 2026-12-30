@@ -6,8 +6,8 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { DynamicResolution } from './DynamicResolution';
 import type { QualityPreset } from './quality';
 
-const BLOOM = { strength: 0.5, radius: 0.7, threshold: 0.8 };
-const EXPOSURE = 1.05;
+const BLOOM = { strength: 0.5, radius: 0.7, threshold: 1.25 };
+const EXPOSURE = 1;
 const INITIAL_SIZE = 1;
 const MIN_BLOOM_SIZE = 1;
 const MS_PER_SECOND = 1000;
@@ -49,7 +49,7 @@ class ScaledBloomPass extends UnrealBloomPass {
 function createRenderer(): THREE.WebGLRenderer {
   const renderer = new THREE.WebGLRenderer({ antialias: false });
   renderer.shadowMap.enabled = true;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = EXPOSURE;
   return renderer;
 }
@@ -91,6 +91,10 @@ class RenderHost {
 
   get viewport(): Viewport {
     return this.size;
+  }
+
+  get isTooSlow(): boolean {
+    return this.resolution?.isTooSlow ?? false;
   }
 
   attach(

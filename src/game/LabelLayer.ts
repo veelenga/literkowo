@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { StageInsets } from './board';
+import { liftLabels, type LabelBox } from './labelSpread';
 import type { Viewport } from './RenderHost';
 
 const LAYER_CLASS = 'label-layer';
@@ -70,16 +71,21 @@ export class LabelLayer {
     const { width, height } = viewport;
     const top = Math.max(this.safeTop, insets.top + LABEL_CLEARANCE);
     const bottom = Math.max(top, height - insets.bottom);
-    for (const target of targets) {
+    const boxes = targets.map((target): LabelBox => {
       this.anchor.copy(target.object.position).setY(target.labelHeight).project(camera);
-      const x = THREE.MathUtils.clamp(
-        ((this.anchor.x + 1) / 2) * width,
-        SAFE_SIDE,
-        width - SAFE_SIDE,
-      );
-      const y = THREE.MathUtils.clamp(((1 - this.anchor.y) / 2) * height, top, bottom);
-      target.label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
-    }
+      return {
+        x: THREE.MathUtils.clamp(((this.anchor.x + 1) / 2) * width, SAFE_SIDE, width - SAFE_SIDE),
+        bottom: THREE.MathUtils.clamp(((1 - this.anchor.y) / 2) * height, top, bottom),
+        width: target.label.offsetWidth,
+        height: target.label.offsetHeight,
+      };
+    });
+    const lifts = liftLabels(boxes, top);
+    targets.forEach(({ label }, index) => {
+      const { x, bottom: y } = boxes[index];
+      label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+      label.style.translate = `0 ${-lifts[index]}px`;
+    });
   }
 
   remove(): void {

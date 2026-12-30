@@ -24,10 +24,19 @@ describe('strikeTarget', () => {
 
 describe('hand position', () => {
   it('reaches from the hero toward the target at hand height', () => {
-    const hand = handToward(new THREE.Vector3(), new THREE.Vector3(0, 2, -6), new THREE.Vector3());
+    const hero = new THREE.Object3D();
+    const hand = handToward(hero, new THREE.Vector3(0, 2, -6), new THREE.Vector3());
     expect(hand.x).toBeCloseTo(0);
     expect(hand.y).toBeCloseTo(HAND_HEIGHT);
     expect(hand.z).toBeCloseTo(-HAND_REACH);
+  });
+
+  it('grows with the hero', () => {
+    const hero = new THREE.Object3D();
+    hero.scale.setScalar(2);
+    const hand = handToward(hero, new THREE.Vector3(0, 2, -6), new THREE.Vector3());
+    expect(hand.y).toBeCloseTo(HAND_HEIGHT * 2);
+    expect(hand.z).toBeCloseTo(-HAND_REACH * 2);
   });
 
   it('sits in front of the hero when there is no target', () => {

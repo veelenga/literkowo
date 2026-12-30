@@ -41,7 +41,7 @@ const RANDOM_SEED = 20261016;
 const BATTLE_PATH = '/?arena=wyspa-3';
 const BATTLE_VIEWPORT = { width: 1600, height: 840 };
 const BATTLE_SCALE = 1.5;
-const HERO_SCREEN = { x: 0.5, y: 0.47 };
+const HERO_SCREEN = { x: 0.5, y: 0.54 };
 const BOT_REACH = 0.12;
 const BOT_KEY_MS = 110;
 const BUSY_LABELS = 7;

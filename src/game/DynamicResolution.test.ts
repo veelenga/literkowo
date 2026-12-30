@@ -33,6 +33,14 @@ describe('DynamicResolution', () => {
     expect(controller.pixelRatio).toBe(0.75);
   });
 
+  it('is too slow only when frames stay slow at the lowest ratio', () => {
+    const controller = new DynamicResolution(1);
+    play(controller, SLOW_MS, WINDOW_MS);
+    expect(controller.isTooSlow).toBe(false);
+    play(controller, SLOW_MS, WINDOW_MS);
+    expect(controller.isTooSlow).toBe(true);
+  });
+
   it('holds steady frames at the current ratio', () => {
     const controller = new DynamicResolution(1.25);
     play(controller, SLOW_MS, WINDOW_MS);

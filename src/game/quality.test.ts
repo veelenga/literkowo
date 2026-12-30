@@ -3,6 +3,7 @@ import type { DeviceProbe } from './deviceProbe';
 import {
   QUALITY_PRESETS,
   currentQuality,
+  lowerAutoQuality,
   readQualityChoice,
   resolveQuality,
   saveQualityChoice,
@@ -11,7 +12,6 @@ import {
 const STORAGE_KEY = 'literkowo.quality';
 
 const DESKTOP: DeviceProbe = {
-  pixelRatio: 1,
   cores: 16,
   memoryGb: 8,
   gpu: 'ANGLE (NVIDIA, NVIDIA GeForce RTX 3070 Direct3D11 vs_5_0 ps_5_0, D3D11)',
@@ -31,11 +31,10 @@ describe('resolveQuality', () => {
   });
 
   it.each([
-    'ANGLE (Apple, ANGLE Metal Renderer: Apple M4, Unspecified Version)',
     'ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11 vs_5_0 ps_5_0, D3D11)',
     'Mali-G78',
     'Adreno (TM) 650',
-  ])('caps integrated or mobile GPU %s at medium', (gpu) => {
+  ])('caps modest GPU %s at medium', (gpu) => {
     expect(resolveQuality(probe({ gpu }))).toBe('medium');
   });
 
@@ -44,8 +43,8 @@ describe('resolveQuality', () => {
     expect(resolveQuality(probe({ gpu }))).toBe('low');
   });
 
-  it('picks low for touch first devices', () => {
-    expect(resolveQuality(probe({ coarsePointer: true }))).toBe('low');
+  it('picks medium for touch first devices', () => {
+    expect(resolveQuality(probe({ coarsePointer: true }))).toBe('medium');
   });
 
   it.each([
@@ -64,18 +63,18 @@ describe('resolveQuality', () => {
     expect(resolveQuality(probe({ cores }))).toBe(level);
   });
 
-  it('caps very dense screens at medium', () => {
-    expect(resolveQuality(probe({ pixelRatio: 3 }))).toBe('medium');
+  it('picks high for an Apple computer', () => {
+    expect(resolveQuality(probe({ gpu: 'Apple M4' }))).toBe('high');
   });
 
   it('takes the lowest of all limits', () => {
-    expect(resolveQuality(probe({ gpu: 'Apple GPU', memoryGb: 2 }))).toBe('low');
+    expect(resolveQuality(probe({ coarsePointer: true, memoryGb: 2 }))).toBe('low');
   });
 });
 
 describe('quality choice', () => {
   afterEach(() => {
-    localStorage.removeItem(STORAGE_KEY);
+    localStorage.clear();
   });
 
   it('defaults to auto', () => {
@@ -102,16 +101,31 @@ describe('quality choice', () => {
 
   it('probes once and reuses the detected preset for auto', () => {
     const readProbe = vi.fn(() => probe({ coarsePointer: true }));
-    expect(currentQuality(readProbe)).toBe(QUALITY_PRESETS.low);
-    expect(currentQuality(readProbe)).toBe(QUALITY_PRESETS.low);
+    expect(currentQuality(readProbe)).toBe(QUALITY_PRESETS.medium);
+    expect(currentQuality(readProbe)).toBe(QUALITY_PRESETS.medium);
     expect(readProbe).toHaveBeenCalledOnce();
+  });
+
+  it('lowers auto by one preset for good, until auto is picked again', () => {
+    lowerAutoQuality('medium');
+    expect(currentQuality()).toBe(QUALITY_PRESETS.low);
+    saveQualityChoice('auto');
+    expect(currentQuality()).toBe(QUALITY_PRESETS.medium);
+  });
+
+  it('never lowers a preset chosen by hand', () => {
+    saveQualityChoice('high');
+    lowerAutoQuality('high');
+    expect(currentQuality()).toBe(QUALITY_PRESETS.high);
+    localStorage.removeItem(STORAGE_KEY);
+    expect(currentQuality()).toBe(QUALITY_PRESETS.medium);
   });
 });
 
 describe('quality presets', () => {
   it('step down in cost from high to low', () => {
     const { high, medium, low } = QUALITY_PRESETS;
-    expect([high, medium, low].map((preset) => preset.maxPixelRatio)).toEqual([1.5, 1.25, 1]);
+    expect([high, medium, low].map((preset) => preset.maxPixelRatio)).toEqual([2, 1.5, 1]);
     expect([high, medium, low].map((preset) => preset.msaaSamples)).toEqual([4, 2, 0]);
     expect([high, medium, low].map((preset) => preset.shadow.mapSize)).toEqual([2048, 1024, 512]);
     expect(low.bloom.enabled).toBe(false);

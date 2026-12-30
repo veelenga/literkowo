@@ -1173,7 +1173,8 @@ h3 {
     background var(--duration-fast) ease,
     border-color var(--duration-fast) ease,
     box-shadow var(--duration-fast) ease,
-    font-size var(--duration-fast) ease;
+    font-size var(--duration-fast) ease,
+    translate var(--duration-fast) ease;
 }
 
 .word-label .done {

@@ -1,19 +1,24 @@
 import * as THREE from 'three';
+import { noiseTexture } from './noiseTexture';
+import { NOISE_GLSL } from './shaders';
 
 export interface SkySpec {
   top: number;
   horizon: number;
   bottom: number;
+  clouds?: number;
   sun?: {
     color: number;
     size: number;
     glow: number;
+    direction: [x: number, y: number, z: number];
   };
 }
 
 const SKY_RADIUS = 60;
 const SKY_SEGMENTS = 24;
 const NO_SUN_SIZE = 0;
+const NO_SUN_DIRECTION = [0, 1, 0] as const;
 const DRAW_AFTER_OPAQUE = 1000;
 
 const VERTEX = `
@@ -33,21 +38,28 @@ uniform vec3 uSunColor;
 uniform vec3 uSunDirection;
 uniform float uSunSize;
 uniform float uSunGlow;
+uniform float uClouds;
 varying vec3 vDirection;
+${NOISE_GLSL}
 void main() {
   vec3 direction = normalize(vDirection);
   float height = direction.y;
   vec3 color = height > 0.0
     ? mix(uHorizon, uTop, pow(height, 0.55))
     : mix(uHorizon, uBottom, pow(-height, 0.45));
+  if (uClouds > 0.0 && height > 0.0) {
+    float cover = smoothstep(0.5, 0.65, kitFbm(direction.xz / (height + 0.12) * 1.1));
+    color = mix(color, vec3(1.0), cover * smoothstep(0.0, 0.1, height) * uClouds);
+  }
   float facing = max(dot(direction, uSunDirection), 0.0);
   float disc = uSunSize > 0.0 ? smoothstep(1.0 - uSunSize, 1.0 - uSunSize * 0.85, facing) : 0.0;
-  color += uSunColor * (disc * 2.5 + pow(facing, 24.0) * uSunGlow);
+  color += uSunColor * (disc * 1.4 + pow(facing, 24.0) * uSunGlow);
   gl_FragColor = vec4(color, 1.0);
 }
 `;
 
-export function createSkyDome(spec: SkySpec, sunDirection: THREE.Vector3): THREE.Mesh {
+export function createSkyDome(spec: SkySpec): THREE.Mesh {
+  const sunDirection = new THREE.Vector3(...(spec.sun?.direction ?? NO_SUN_DIRECTION));
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX,
     fragmentShader: FRAGMENT,
@@ -58,9 +70,11 @@ export function createSkyDome(spec: SkySpec, sunDirection: THREE.Vector3): THREE
       uHorizon: { value: new THREE.Color(spec.horizon) },
       uBottom: { value: new THREE.Color(spec.bottom) },
       uSunColor: { value: new THREE.Color(spec.sun?.color ?? 0x000000) },
-      uSunDirection: { value: sunDirection.clone().normalize() },
+      uSunDirection: { value: sunDirection.normalize() },
       uSunSize: { value: spec.sun?.size ?? NO_SUN_SIZE },
       uSunGlow: { value: spec.sun?.glow ?? 0 },
+      uClouds: { value: spec.clouds ?? 0 },
+      uKitNoise: { value: noiseTexture() },
     },
   });
   const dome = new THREE.Mesh(

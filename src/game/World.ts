@@ -10,6 +10,7 @@ import type { QualityPreset, SceneDetail, ShadowSetting } from './quality';
 import type { LightSpec, Theme } from './themes';
 
 const SUN_DISTANCE = 60;
+const RIM_HEIGHT = 0.5;
 const SHADOW_TARGET = new THREE.Vector3(0, 0, -4);
 const SHADOW_FOCUS_HEIGHT = 7;
 const SHADOW_FOCUS_GROUND: ReadonlyArray<readonly [x: number, z: number]> = [
@@ -38,7 +39,7 @@ export class World {
     scene.background = new THREE.Color(theme.fog.color);
     scene.fog = new THREE.Fog(theme.fog.color, theme.fog.near, theme.fog.far);
     scene.add(this.root);
-    this.root.add(createSkyDome(theme.sky, sunDirection));
+    this.root.add(createSkyDome(theme.sky));
     this.addLights(theme.light, sunDirection, quality.shadow);
     const rng = new Rng(theme.seed);
     this.addLandscape(theme, rng, sunDirection, quality.detail);
@@ -80,7 +81,7 @@ export class World {
   }
 
   private addLights(light: LightSpec, sunDirection: THREE.Vector3, shadow: ShadowSetting): void {
-    const { hemisphere, sun } = light;
+    const { hemisphere, sun, rim } = light;
     this.root.add(
       new THREE.HemisphereLight(hemisphere.sky, hemisphere.ground, hemisphere.intensity),
     );
@@ -90,6 +91,9 @@ export class World {
     directional.castShadow = true;
     configureSunShadow(directional, shadow);
     this.root.add(directional, directional.target);
+    const rimLight = new THREE.DirectionalLight(hemisphere.sky, rim);
+    rimLight.position.set(-sunDirection.x, RIM_HEIGHT, -1);
+    this.root.add(rimLight);
   }
 
   private addAmbient(spec: AmbientSpec, rng: Rng): void {

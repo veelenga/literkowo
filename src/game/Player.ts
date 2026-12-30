@@ -14,6 +14,7 @@ import {
 import { buildHat } from './cosmetics/hats';
 import { disposeObject } from './disposal';
 
+const HERO_SCALE = 1.2;
 const MODEL_LOAD_ERROR = 'Could not load the character model, keeping the placeholder';
 
 const PUNCH_CLIP = 'attack-melee-right';
@@ -43,6 +44,7 @@ export class Player {
 
   constructor(character: string) {
     this.object.add(this.placeholder, createContactShadow());
+    this.object.scale.setScalar(HERO_SCALE);
     this.loadModel(characterModelUrl(character));
   }
 
