@@ -62,7 +62,7 @@ const ALWAYS_HIDDEN = ['.overlay', '.callouts'];
 const SCREEN_VIEWPORT = { width: 1024, height: 576 };
 const SCREEN_SETTLE_MS = 2500;
 
-const SHARE_CROP = { left: 0.1, top: 0.02, width: 0.8, height: 0.8 };
+const SHARE_CROP = { left: 0.1, top: 0.16, width: 0.8, height: 0.8 };
 const SQUARE_CROP = { left: 0.2375, top: 0, width: 0.525, height: 1 };
 const COMPOSER_VIEWPORT = { width: 1600, height: 1200 };
 const README_WIDTH = 1600;
