@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { createAssetCache } from '../../assetCache';
-import { softGlowTexture } from '../../effects/glowAssets';
+import { glowSprite } from '../../effects/glowAssets';
 import { withLuminance } from '../../effects/luminance';
 import { Motes, type MoteStyle } from '../powerWords/effects/Motes';
 
@@ -53,22 +53,11 @@ function ropeMaterial(): THREE.MeshStandardMaterial {
   );
 }
 
-function createSpark(): THREE.Sprite {
-  const material = new THREE.SpriteMaterial({
-    map: softGlowTexture(),
-    color: withLuminance(new THREE.Color(SPARK.color), SPARK.luminance),
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  });
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.setScalar(SPARK.size);
-  return sprite;
-}
-
 export class Fuse {
   readonly group = new THREE.Group();
-  private readonly spark = createSpark();
+  private readonly spark = glowSprite({
+    color: withLuminance(new THREE.Color(SPARK.color), SPARK.luminance),
+  });
   private readonly embers = new Motes(EMBER_CAPACITY, EMBER_STYLE);
   private readonly tip = new THREE.Vector3();
   private readonly velocity = new THREE.Vector3();
@@ -80,6 +69,7 @@ export class Fuse {
     rope.rotation.z = -ROPE.tilt;
     this.tip.set(Math.sin(ROPE.tilt) * ROPE.length, Math.cos(ROPE.tilt) * ROPE.length, 0);
     this.spark.position.copy(this.tip);
+    this.spark.scale.setScalar(SPARK.size);
     this.group.position.y = top;
     this.group.add(rope, this.spark, this.embers.points);
   }

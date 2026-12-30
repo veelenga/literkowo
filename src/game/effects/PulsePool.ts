@@ -19,12 +19,10 @@ export interface PulseSettings {
   groundLift?: number;
 }
 
-export interface PulseVisual {
-  object: THREE.Object3D;
-  material: THREE.MeshBasicMaterial | THREE.SpriteMaterial;
-}
+export type PulseVisual = THREE.Sprite | THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
 
-interface Pulse extends PulseVisual {
+interface Pulse {
+  readonly visual: PulseVisual;
   age: number;
 }
 
@@ -39,7 +37,7 @@ export function groundRing(): PulseVisual {
     transparent: true,
     depthWrite: false,
   });
-  return { object: new THREE.Mesh(groundPlaneGeometry(), material), material };
+  return new THREE.Mesh(groundPlaneGeometry(), material);
 }
 
 export class PulsePool {
@@ -52,10 +50,10 @@ export class PulsePool {
     createVisual: () => PulseVisual,
   ) {
     for (let index = 0; index < settings.poolSize; index += 1) {
-      const pulse = { ...createVisual(), age: 0 };
-      pulse.object.visible = false;
-      this.pulses.push(pulse);
-      this.group.add(pulse.object);
+      const visual = createVisual();
+      visual.visible = false;
+      this.pulses.push({ visual, age: 0 });
+      this.group.add(visual);
     }
   }
 
@@ -63,24 +61,23 @@ export class PulsePool {
     const pulse = this.pulses[this.cursor];
     this.cursor = (this.cursor + 1) % this.pulses.length;
     pulse.age = 0;
-    this.place(pulse.object, position);
-    pulse.object.visible = true;
-    this.paint(pulse.material.color.copy(color));
+    this.place(pulse.visual, position);
+    pulse.visual.visible = true;
+    this.paint(pulse.visual.material.color.copy(color));
     this.shape(pulse, 0);
   }
 
   update(delta: number): void {
     for (const pulse of this.pulses) {
-      if (!pulse.object.visible) continue;
+      if (!pulse.visual.visible) continue;
       pulse.age += delta;
       const progress = pulse.age / this.settings.duration;
-      if (progress >= 1) pulse.object.visible = false;
+      if (progress >= 1) pulse.visual.visible = false;
       else this.shape(pulse, progress);
     }
   }
 
   dispose(): void {
-    this.group.removeFromParent();
     disposeObject(this.group);
   }
 
@@ -99,7 +96,7 @@ export class PulsePool {
   private shape(pulse: Pulse, progress: number): void {
     const { startScale, endScale, opacity = FULL_OPACITY } = this.settings;
     const scale = THREE.MathUtils.lerp(startScale, endScale, easeOutCubic(progress));
-    pulse.object.scale.setScalar(scale);
-    pulse.material.opacity = (1 - progress) ** 2 * opacity;
+    pulse.visual.scale.setScalar(scale);
+    pulse.visual.material.opacity = (1 - progress) ** 2 * opacity;
   }
 }

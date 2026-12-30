@@ -89,7 +89,6 @@ export class SurgeTrail {
   }
 
   dispose(): void {
-    this.mesh.removeFromParent();
     disposeObject(this.mesh);
   }
 

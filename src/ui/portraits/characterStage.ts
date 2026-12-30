@@ -96,7 +96,6 @@ export class IdleCharacter {
   dispose(): void {
     this.mixer.stopAllAction();
     this.mixer.uncacheRoot(this.model);
-    this.model.removeFromParent();
     disposeObject(this.model);
   }
 }

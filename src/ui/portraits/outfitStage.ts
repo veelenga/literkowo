@@ -49,7 +49,6 @@ export class OutfitStage extends CharacterStage {
   }
 
   removePet(pet: PetModel): void {
-    pet.object.removeFromParent();
     disposeObject(pet.object);
   }
 

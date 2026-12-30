@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { EnemyLook } from '../../Enemy';
 import { chunkyBlock, type Block } from '../../effects/chunkyGeometry';
 import { STILL } from '../../effects/enemyStyles';
-import { softGlowTexture } from '../../effects/glowAssets';
+import { glowSprite } from '../../effects/glowAssets';
 import { withLuminance } from '../../effects/luminance';
 import { blockBody, cachedGeometry, type BlockBody } from '../enemyTypes/bodies';
 import { Crater } from './Crater';
@@ -39,19 +39,6 @@ const BODY: BlockBody = {
   labelHeight: 1.62,
   bob: STILL,
 };
-
-function createHalo(color: THREE.Color): THREE.Sprite {
-  const material = new THREE.SpriteMaterial({
-    map: softGlowTexture(),
-    color: withLuminance(color.clone(), HALO.luminance),
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  });
-  const sprite = new THREE.Sprite(material);
-  sprite.scale.setScalar(HALO.size);
-  return sprite;
-}
 
 function createStreak(color: THREE.Color): THREE.Mesh[] {
   const geometry = cachedGeometry('meteor-streak', () =>
@@ -93,7 +80,8 @@ export class MeteorEnemy extends EventEnemy {
     this.start.copy(this.landing).setLength(this.landing.length() + FALL_OFFSET);
     this.object.position.copy(this.start);
     this.streak = createStreak(this.color);
-    this.halo = createHalo(this.color);
+    this.halo = glowSprite({ color: withLuminance(this.color.clone(), HALO.luminance) });
+    this.halo.scale.setScalar(HALO.size);
     this.hot.copy(this.color);
     this.object.add(...this.streak, this.crater.group);
     this.rig.add(this.halo);

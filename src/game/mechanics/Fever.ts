@@ -56,7 +56,6 @@ export class Fever implements Mechanic {
   }
 
   dispose(): void {
-    this.ring.removeFromParent();
     disposeObject(this.ring);
   }
 

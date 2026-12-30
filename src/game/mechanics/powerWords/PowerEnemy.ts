@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { softGlowTexture } from '../../effects/glowAssets';
+import { glowSprite } from '../../effects/glowAssets';
 import { Enemy } from '../../Enemy';
 import type { EnemyShape } from '../../themes';
 import { StarSparks } from './effects/StarSparks';
@@ -15,7 +15,7 @@ const HALO = { size: 3.2, minOpacity: 0.25, maxOpacity: 0.6 };
 
 export class PowerEnemy extends Enemy {
   private readonly stars = new StarSparks(STAR_COUNT);
-  private readonly halo = createHalo();
+  private readonly halo = glowSprite({ color: GOLD });
 
   constructor(
     word: string,
@@ -26,6 +26,7 @@ export class PowerEnemy extends Enemy {
   ) {
     super(word, label, speed, { shape, colors: [GOLD], scale: BODY_SCALE });
     this.tags.add(POWER_TAG);
+    this.halo.scale.setScalar(HALO.size);
     this.rig.add(this.stars.group, this.halo);
   }
 
@@ -40,17 +41,4 @@ export class PowerEnemy extends Enemy {
 
 export function isPowerEnemy(enemy: Pick<Enemy, 'tags'>): boolean {
   return enemy.tags.has(POWER_TAG);
-}
-
-function createHalo(): THREE.Sprite {
-  const material = new THREE.SpriteMaterial({
-    map: softGlowTexture(),
-    color: GOLD,
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-  });
-  const halo = new THREE.Sprite(material);
-  halo.scale.setScalar(HALO.size);
-  return halo;
 }

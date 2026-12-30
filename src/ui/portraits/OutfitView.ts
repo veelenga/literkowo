@@ -115,7 +115,6 @@ export class OutfitView {
 
   private removeHat(): void {
     if (!this.hat) return;
-    this.hat.model.removeFromParent();
     disposeObject(this.hat.model);
     this.hat = undefined;
   }

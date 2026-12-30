@@ -54,7 +54,6 @@ export class World {
   }
 
   dispose(): void {
-    this.root.removeFromParent();
     disposeObject(this.root);
     this.materials.dispose();
     this.animated.length = 0;

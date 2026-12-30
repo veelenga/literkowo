@@ -108,7 +108,6 @@ export class Player {
 
   private removeHat(): void {
     if (!this.hat) return;
-    this.hat.removeFromParent();
     disposeObject(this.hat);
     this.hat = null;
   }

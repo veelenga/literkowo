@@ -48,7 +48,6 @@ export class ItemStudio implements PortraitRenderer {
     this.scene.add(pose.model);
     this.frame(pose);
     this.renderer.render(this.scene, this.camera);
-    this.scene.remove(pose.model);
     disposeObject(pose.model);
     return canvasToDataUrl(this.renderer.domElement);
   }
