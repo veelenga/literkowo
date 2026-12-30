@@ -1,4 +1,4 @@
-import { CAMERA_POSITION, CLEARING_RADIUS } from '../board';
+import { CAMERA_Z, CLEARING_RADIUS } from '../board';
 import type { Region } from './scatter';
 
 export const ARENA = {
@@ -13,13 +13,13 @@ export const NEAR_STAGE: Region = { minX: -27, maxX: 27, minZ: -22, maxZ: 12 };
 const VIEW_NEAR_EDGE_FROM_CAMERA = 6.5;
 const VIEW_FAR_EDGE_FROM_CAMERA = 34.5;
 const CAMERA_LANE_FROM_CAMERA = 8.5;
-const VIEW_BOTTOM_Z = CAMERA_POSITION.z - VIEW_NEAR_EDGE_FROM_CAMERA;
-const VIEW_TOP_Z = CAMERA_POSITION.z - VIEW_FAR_EDGE_FROM_CAMERA;
+const VIEW_BOTTOM_Z = CAMERA_Z - VIEW_NEAR_EDGE_FROM_CAMERA;
+const VIEW_TOP_Z = CAMERA_Z - VIEW_FAR_EDGE_FROM_CAMERA;
 const VIEW_BOTTOM_HALF_WIDTH = 12;
 const VIEW_WIDENING = 0.42;
 const VIEW_WEIGHT_MARGIN = 3;
 const OUTSIDE_VIEW_WEIGHT = 0.3;
-const CAMERA_LANE_Z = CAMERA_POSITION.z - CAMERA_LANE_FROM_CAMERA;
+const CAMERA_LANE_Z = CAMERA_Z - CAMERA_LANE_FROM_CAMERA;
 const CAMERA_LANE_HALF_WIDTH = 16;
 
 export const distance = (x: number, z: number): number => Math.hypot(x, z);

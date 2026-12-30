@@ -187,6 +187,7 @@ Pace:
 More rules:
 
 - Word counts are rounded.
+- Enemies come from anywhere on the spawn arc except a gap of 0.6 radians straight behind the hero (`spawnAngle` in `src/game/SpawnScript.ts`), so the hero never hides a monster from the camera.
 - Generated words of a `words` stage have at most `round(3 to 5)` letters (`GENERATED_MAX_LENGTH`) and never more than the stage allows, so early levels get generated strings of at most 3 letters. Real words and combos use the full length of the stage.
 - Boss: `round(4 to 14)` words (`BOSS_HITS`), so 6, 7, 9, 12 and 14 for the five bosses, at speed 0.3 to 0.52 (`BOSS_SPEED`). Other enemies in a boss fight use 2 to 5 letters.
 - Mini boss of a review: `round(3 to 5)` words (`MINI_BOSS_HITS`), so 3 in Polana and `las-5`, 4 from `las-10` to `jaskinia-23` and 5 in Wyspa Ogonków, at 0.8 times the speed the review ends with (`MINI_BOSS_SPEED_SHARE`), but never faster than the boss of its region (`BOSS_SPEED` at the boss level). So the `polana-3` mini boss runs at 0.34, just below the Polana boss, and every later mini boss runs at the speed of its region boss. Its words are the review's own words.
@@ -1085,7 +1086,8 @@ Layout:
 - On phones the profile screen shows a smaller logo and no tagline. The profile cards sit three in a row in portrait and five in a row in landscape, with the level and the stars under the name. The play panel keeps the name, the word language line and Play in one row. In landscape the section title is hidden, and the logo hides while the create panel is open.
 - Touch targets are at least 44 px on touch screens, except the 36 px wide HUD buttons on phones. Hover effects apply only on devices that can hover.
 - The app is `100dvh` tall. The HUD, the keyboard hint, the map header and overlays stay inside the safe area insets.
-- The camera keeps a horizontal field of view of at least 62 degrees, so the whole spawn arc stays in frame on narrow and portrait screens. The vertical field of view grows when needed and never drops below 42 degrees (`src/game/board.ts`).
+- The camera has two poses (`src/game/board.ts`). When the visible part of the stage is at least 1.2 times as wide as it is tall, the camera sits low and shows the landscape up to the sky. On upright phones and tablets it looks from higher up, so the arena fills the tall screen.
+- The horizontal field of view is at least 78 degrees in the low pose and 62 degrees in the high one, so the whole spawn arc stays in frame. The vertical field of view grows when needed and never drops below 50 degrees in the low pose and 42 degrees in the high one.
 - On phones the camera frames the arena in the band of the stage that the HUD and the native keyboard do not cover, with a 16 px gutter at the sides so whole enemies stay in frame. The view is offset so the arena centre sits in the middle of that band, and the band keeps at least 40% of the stage (`frameBoard`). Word labels stay below the HUD by the label height and above the covered bottom.
 
 Touch input:

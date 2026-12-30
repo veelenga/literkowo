@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { CAMERA_POSITION } from '../board';
+import { CAMERA_Z } from '../board';
 import type { MaterialKit } from './materials';
 import { hash2 } from './noise';
 import type { Region } from './scatter';
@@ -31,7 +31,7 @@ export const TERRAIN_EXTENT: Readonly<Region> = {
   minX: -54,
   maxX: 54,
   minZ: -42,
-  maxZ: CAMERA_POSITION.z + BEHIND_CAMERA,
+  maxZ: CAMERA_Z + BEHIND_CAMERA,
 };
 const NEIGHBOURS: Neighbour[] = [
   { di: 1, dj: 0 },

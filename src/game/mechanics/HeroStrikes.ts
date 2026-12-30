@@ -104,7 +104,7 @@ export class HeroStrikes implements Mechanic {
     const enemy = strikeTarget(this.context.enemies);
     if (!enemy) return;
     const target = enemy.burstPosition;
-    const hand = handToward(this.heroPosition, target, this.hand);
+    const hand = handToward(this.context.player.object, target, this.hand);
     this.letterBolts.fire(hand, target, this.currentColor(this.context.stats.fever));
   }
 
@@ -137,7 +137,7 @@ export class HeroStrikes implements Mechanic {
   }
 
   private strikeWord(target: THREE.Vector3, fever: boolean): void {
-    const hand = handToward(this.heroPosition, target, this.hand);
+    const hand = handToward(this.context.player.object, target, this.hand);
     this.wordBolts.fire(hand, target, this.currentColor(fever), fever);
     this.context.shakeCamera(WORD_SHAKE.strength, WORD_SHAKE.seconds);
     this.context.sfx.impact(WORD_CRACK);

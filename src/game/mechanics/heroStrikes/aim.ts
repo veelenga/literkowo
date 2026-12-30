@@ -16,24 +16,25 @@ export function strikeTarget<T extends Striking>(enemies: readonly T[]): T | und
 }
 
 export function handToward(
-  hero: THREE.Vector3,
+  hero: THREE.Object3D,
   target: THREE.Vector3,
   hand: THREE.Vector3,
 ): THREE.Vector3 {
-  hand.set(target.x - hero.x, 0, target.z - hero.z).normalize();
-  return hand
-    .multiplyScalar(HAND_REACH)
-    .add(hero)
-    .setY(hero.y + HAND_HEIGHT);
+  hand.set(target.x - hero.position.x, 0, target.z - hero.position.z);
+  return reachAlong(hero, hand);
 }
 
 export function handAhead(hero: THREE.Object3D, hand: THREE.Vector3): THREE.Vector3 {
   const yaw = hero.rotation.y;
-  hand.set(Math.sin(yaw), 0, Math.cos(yaw));
+  return reachAlong(hero, hand.set(Math.sin(yaw), 0, Math.cos(yaw)));
+}
+
+function reachAlong({ position, scale }: THREE.Object3D, hand: THREE.Vector3): THREE.Vector3 {
   return hand
-    .multiplyScalar(HAND_REACH)
-    .add(hero.position)
-    .setY(hero.position.y + HAND_HEIGHT);
+    .normalize()
+    .multiplyScalar(HAND_REACH * scale.y)
+    .add(position)
+    .setY(position.y + HAND_HEIGHT * scale.y);
 }
 
 function isBeingTyped(enemy: Striking): boolean {

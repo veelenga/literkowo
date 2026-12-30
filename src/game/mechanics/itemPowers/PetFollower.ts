@@ -49,6 +49,7 @@ export class PetFollower {
   private restingPoint(): THREE.Vector3 {
     return this.target
       .copy(SHOULDER_OFFSET)
+      .multiply(this.hero.scale)
       .applyAxisAngle(THREE.Object3D.DEFAULT_UP, this.hero.rotation.y)
       .add(this.hero.position);
   }

@@ -1,15 +1,33 @@
 import type { Vector3Like } from 'three';
 
-export const CAMERA_POSITION: Vector3Like = { x: 0, y: 15, z: 15.5 };
-export const CAMERA_TARGET: Vector3Like = { x: 0, y: 0.8, z: 0 };
+export interface CameraPose {
+  readonly position: Vector3Like;
+  readonly target: Vector3Like;
+  readonly fov: number;
+  readonly minHorizontalFov: number;
+}
+
+export const CAMERA_Z = 15.5;
+export const LOW_POSE: CameraPose = {
+  position: { x: 0, y: 7.8, z: CAMERA_Z },
+  target: { x: 0, y: 1.4, z: -2 },
+  fov: 50,
+  minHorizontalFov: 78,
+};
+export const HIGH_POSE: CameraPose = {
+  position: { x: 0, y: 15, z: CAMERA_Z },
+  target: { x: 0, y: 0.8, z: 0 },
+  fov: 42,
+  minHorizontalFov: 62,
+};
+const LOW_POSE_MIN_ASPECT = 1.2;
+
 export const SPAWN_RADIUS = 11;
 export const BOSS_SPAWN_RADIUS = 12;
 export const REACH_DISTANCE = 1.6;
 export const CLEARING_RADIUS = 7;
 export const MAX_ENEMIES = 6;
 
-export const CAMERA_FOV = 42;
-const MIN_HORIZONTAL_FOV = 62;
 const MIN_BAND_SHARE = 0.4;
 const MAX_SIDE_SHARE = 0.25;
 const DEGREES_PER_RADIAN = 180 / Math.PI;
@@ -28,15 +46,20 @@ export interface StageView extends StageInsets {
 }
 
 export interface BoardFraming {
+  readonly pose: CameraPose;
   readonly fov: number;
   readonly fullHeight: number;
   readonly offsetY: number;
 }
 
-export function cameraFovFor(aspect: number): number {
-  const halfWidth = Math.tan(MIN_HORIZONTAL_FOV / 2 / DEGREES_PER_RADIAN);
+export function cameraPoseFor(aspect: number): CameraPose {
+  return aspect < LOW_POSE_MIN_ASPECT ? HIGH_POSE : LOW_POSE;
+}
+
+export function cameraFovFor(pose: CameraPose, aspect: number): number {
+  const halfWidth = Math.tan(pose.minHorizontalFov / 2 / DEGREES_PER_RADIAN);
   const fitted = 2 * Math.atan(halfWidth / aspect) * DEGREES_PER_RADIAN;
-  return Math.max(CAMERA_FOV, fitted);
+  return Math.max(pose.fov, fitted);
 }
 
 export function frameBoard(view: StageView): BoardFraming {
@@ -44,9 +67,10 @@ export function frameBoard(view: StageView): BoardFraming {
   const center = top + band / 2;
   const fullHeight = 2 * Math.max(center, view.height - center);
   const bandWidth = view.width - 2 * Math.min(view.side, view.width * MAX_SIDE_SHARE);
-  const bandHalfTan = Math.tan(cameraFovFor(bandWidth / band) / 2 / DEGREES_PER_RADIAN);
+  const pose = cameraPoseFor(bandWidth / band);
+  const bandHalfTan = Math.tan(cameraFovFor(pose, bandWidth / band) / 2 / DEGREES_PER_RADIAN);
   const fov = 2 * Math.atan((bandHalfTan * fullHeight) / band) * DEGREES_PER_RADIAN;
-  return { fov, fullHeight, offsetY: fullHeight / 2 - center };
+  return { pose, fov, fullHeight, offsetY: fullHeight / 2 - center };
 }
 
 function visibleBand({ height, top, bottom }: StageView): { top: number; band: number } {
