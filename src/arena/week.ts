@@ -1,4 +1,5 @@
 import { practiceDay } from '../course/keyStats';
+import { twoDigits } from '../units';
 
 export type Clock = () => Date;
 
@@ -14,7 +15,6 @@ const JANUARY = 0;
 const ISO_ANCHOR_DATE = 4;
 const FIRST_WEEK = 1;
 const MONTH_OFFSET = 1;
-const TWO_DIGITS = 2;
 const DAY_SEPARATOR = '-';
 const WEEK_MARK = 'W';
 
@@ -68,8 +68,4 @@ function dayOfUtc(time: number): string {
   const date = new Date(time);
   const month = twoDigits(date.getUTCMonth() + MONTH_OFFSET);
   return [date.getUTCFullYear(), month, twoDigits(date.getUTCDate())].join(DAY_SEPARATOR);
-}
-
-function twoDigits(value: number): string {
-  return String(value).padStart(TWO_DIGITS, '0');
 }

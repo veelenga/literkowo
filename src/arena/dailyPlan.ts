@@ -1,11 +1,18 @@
 import { MINI_BOSS_SPEED_SHARE, type Pace } from '../course/difficulty';
-import { LEVEL_HIT_COST } from '../game/LevelPlan';
 import { withModifiers } from '../game/modifiers';
 import type { RunPhase, RunPlan } from '../game/RunPlan';
 import { hashSeed } from '../random';
 import { presetOf, type ArenaDifficulty } from './difficulty';
-import { arenaCoinsPerWord } from './economy';
-import { bossPace, endlessPlan, startingPace, waveRules } from './endlessPlan';
+import {
+  arenaRules,
+  bossPace,
+  endlessPlan,
+  FIRST_WAVE,
+  NO_CALM,
+  NO_EVENTS,
+  startingPace,
+  waveRules,
+} from './endlessPlan';
 import type { DailyFormat } from './formats';
 import type { KeySet } from './keySets';
 import { stagePracticeTempo, STAGE_LENGTHS } from './placement';
@@ -36,9 +43,6 @@ export const BOSS_FIGHTS: readonly BossFightPlan[] = [
 export const BOSS_BREAK_WORDS = 6;
 const BOSS_BREAK_CALM_SECONDS = 3;
 
-const FIRST_WAVE = 1;
-const NO_CALM = 0;
-const NO_EVENTS = 0;
 const NO_SPAWN_GAP = 0;
 const PHASES_PER_FIGHT = 2;
 
@@ -83,7 +87,7 @@ function timeAttackPlan(keySet: KeySet, format: DailyFormat, difficulty: ArenaDi
     },
   });
   return {
-    ...sharedRules(difficulty),
+    ...arenaRules(difficulty),
     lives: TIME_ATTACK_LIVES,
     hitCost: TIME_ATTACK_HIT_COST,
     allMechanicsUnlocked: false,
@@ -121,10 +125,7 @@ function bossesPlan(keySet: KeySet, difficulty: ArenaDifficulty): RunPlan {
     return [pause, duel];
   });
   return {
-    ...sharedRules(difficulty),
-    lives: difficulty.lives,
-    hitCost: LEVEL_HIT_COST,
-    allMechanicsUnlocked: true,
+    ...arenaRules(difficulty),
     phaseAt: (index) => phases.at(index),
   };
 }
@@ -134,8 +135,4 @@ function fightPace(fight: BossFightPlan, start: Pace, boss: Pace): Pace {
   if (!fight.miniBoss) return { ...boss, count: hits };
   const speed = Math.min(start.speed * MINI_BOSS_SPEED_SHARE, boss.speed);
   return { count: fight.hits, speed, spawnInterval: NO_SPAWN_GAP };
-}
-
-function sharedRules(difficulty: ArenaDifficulty): Pick<RunPlan, 'xpFactor' | 'coinsPerWord'> {
-  return { xpFactor: difficulty.xpFactor, coinsPerWord: arenaCoinsPerWord(difficulty) };
 }

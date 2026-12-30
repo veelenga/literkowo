@@ -4,7 +4,7 @@ import { EMPTY_KEY_STAT, recordHit } from '../course/keyStats';
 import { recordResult } from '../course/progress';
 import { createProfile, type Profile } from '../profiles/Profile';
 import { requireLevel } from '../testing/levels';
-import { difficultyById, type ArenaDifficulty } from './difficulty';
+import { presetOf, type ArenaDifficulty } from './difficulty';
 import { NEW_BEST_WAVE_COINS } from './economy';
 import { keySetById, type KeySet } from './keySets';
 import { BRONZE, NO_MEDAL, SILVER } from './medals';
@@ -20,7 +20,7 @@ function required<T>(value: T | undefined): T {
 }
 
 const LAS: KeySet = required(keySetById('las', 'pl'));
-const NORMAL: ArenaDifficulty = required(difficultyById('normal'));
+const NORMAL: ArenaDifficulty = presetOf('normal');
 
 function attempt(overrides: Partial<EndlessAttempt> = {}): EndlessAttempt {
   return {

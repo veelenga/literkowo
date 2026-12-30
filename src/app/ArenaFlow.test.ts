@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { difficultyById } from '../arena/difficulty';
+import { presetOf } from '../arena/difficulty';
 import { keySetById } from '../arena/keySets';
 import { FAMILY_CHEST } from '../arena/daily';
 import { dailySeed } from '../arena/dailyPlan';
@@ -30,7 +30,7 @@ function required<T>(value: T | undefined): T {
 
 const CHOICE = {
   keySet: required(keySetById('las', 'pl')),
-  difficulty: required(difficultyById('fast')),
+  difficulty: presetOf('fast'),
 };
 
 const RESULT: GameResult = {

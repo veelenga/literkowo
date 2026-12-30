@@ -7,7 +7,7 @@ import type { ArenaDifficulty } from './difficulty';
 import { arenaCoinsPerWord } from './economy';
 import type { KeySet } from './keySets';
 
-const FIRST_WAVE = 1;
+export const FIRST_WAVE = 1;
 const WAVE_WORDS = { first: 8, perWave: 2, max: 30 } as const;
 export const SPEED_GROWTH = { perWave: 1.05, max: 1.8 } as const;
 export const SPAWN_GAP = { perWave: 0.95, floorShare: 0.85 } as const;
@@ -15,8 +15,8 @@ const WORD_LENGTHS = { min: 2, firstLongest: 3, maxLongest: 8, wavesPerLetter: 3
 export const CALM_SECONDS = 4;
 export const FIRST_EVENT_WAVE = 3;
 
-const NO_CALM = 0;
-const NO_EVENTS = 0;
+export const NO_CALM = 0;
+export const NO_EVENTS = 0;
 
 export interface EndlessPlan extends RunPlan {
   phaseAt(index: number): RunPhase;
@@ -42,12 +42,18 @@ export function endlessPlan(setup: ArenaChoice): EndlessPlan {
     rules: waveRules(keySet.keys),
   };
   return {
+    ...arenaRules(difficulty),
+    phaseAt: (index) => wavePhase(index + FIRST_WAVE, context),
+  };
+}
+
+export function arenaRules(difficulty: ArenaDifficulty): Omit<RunPlan, 'phaseAt'> {
+  return {
     lives: difficulty.lives,
     hitCost: LEVEL_HIT_COST,
     xpFactor: difficulty.xpFactor,
     coinsPerWord: arenaCoinsPerWord(difficulty),
     allMechanicsUnlocked: true,
-    phaseAt: (index) => wavePhase(index + FIRST_WAVE, context),
   };
 }
 

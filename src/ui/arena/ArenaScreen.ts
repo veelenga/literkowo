@@ -1,7 +1,7 @@
 import { hasFinishedToday } from '../../arena/daily';
 import {
   DIFFICULTIES,
-  difficultyById,
+  presetOf,
   isDifficultyOpen,
   unlockingDifficulty,
   type ArenaDifficulty,
@@ -338,8 +338,8 @@ function initialChoice(profile: Profile, previous: ArenaChoice | undefined): Are
   const keySet =
     openKeySets(profile).find((option) => option.id === previous?.keySet.id) ??
     defaultKeySet(profile);
-  const wanted = previous?.difficulty ?? difficultyById(DEFAULT_DIFFICULTY_ID);
-  const difficulty = wanted && isDifficultyOpen(wanted, profile) ? wanted : DIFFICULTIES[0];
+  const wanted = previous?.difficulty ?? presetOf(DEFAULT_DIFFICULTY_ID);
+  const difficulty = isDifficultyOpen(wanted, profile) ? wanted : DIFFICULTIES[0];
   return { keySet, difficulty };
 }
 

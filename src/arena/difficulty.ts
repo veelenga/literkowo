@@ -76,12 +76,8 @@ export const DIFFICULTIES: readonly ArenaDifficulty[] = [
   },
 ];
 
-export function difficultyById(id: string): ArenaDifficulty | undefined {
-  return DIFFICULTIES.find((difficulty) => difficulty.id === id);
-}
-
 export function presetOf(id: DifficultyId): ArenaDifficulty {
-  const preset = difficultyById(id);
+  const preset = DIFFICULTIES.find((difficulty) => difficulty.id === id);
   if (!preset) throw new Error(`Unknown arena difficulty: ${id}`);
   return preset;
 }
