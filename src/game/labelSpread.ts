@@ -7,34 +7,30 @@ export interface LabelBox {
 
 const LABEL_GAP = 6;
 
-export function liftLabels(boxes: readonly LabelBox[], minBottom: number): number[] {
+export function liftLabels(boxes: readonly LabelBox[], top: number): number[] {
   const lifts = boxes.map(() => 0);
   const settled: LabelBox[] = [];
-  for (const index of lowestFirst(boxes)) {
+  const lowestFirst = [...boxes.keys()].sort((a, b) => boxes[b].bottom - boxes[a].bottom);
+  for (const index of lowestFirst) {
     const box = boxes[index];
     if (box.width === 0) continue;
-    const bottom = freeBottom(box, settled, minBottom);
+    const bottom = Math.max(top, clearBottom(box, settled));
     lifts[index] = box.bottom - bottom;
     settled.push({ ...box, bottom });
   }
   return lifts;
 }
 
-function lowestFirst(boxes: readonly LabelBox[]): number[] {
-  return boxes
-    .map((_, index) => index)
-    .sort((first, second) => boxes[second].bottom - boxes[first].bottom || first - second);
+function clearBottom(box: LabelBox, settled: readonly LabelBox[]): number {
+  const blocker = settled.find((other) => overlaps(box, other));
+  if (!blocker) return box.bottom;
+  return clearBottom({ ...box, bottom: blocker.bottom - blocker.height - LABEL_GAP }, settled);
 }
 
-function freeBottom(box: LabelBox, settled: readonly LabelBox[], minBottom: number): number {
-  const neighbours = settled
-    .filter((other) => Math.abs(other.x - box.x) < (other.width + box.width) / 2 + LABEL_GAP)
-    .sort((first, second) => second.bottom - first.bottom);
-  let { bottom } = box;
-  for (const other of neighbours) {
-    const top = other.bottom - other.height - LABEL_GAP;
-    const isClear = bottom <= top || bottom - box.height >= other.bottom + LABEL_GAP;
-    if (!isClear) bottom = top;
-  }
-  return Math.min(box.bottom, Math.max(minBottom, bottom));
+function overlaps(a: LabelBox, b: LabelBox): boolean {
+  return (
+    Math.abs(a.x - b.x) < (a.width + b.width) / 2 + LABEL_GAP &&
+    a.bottom > b.bottom - b.height - LABEL_GAP &&
+    b.bottom > a.bottom - a.height - LABEL_GAP
+  );
 }

@@ -10,7 +10,6 @@ const LABEL_CLEARANCE = 48;
 const FALLBACK_SAFE_TOP = 120;
 const CHROME_INSET_VARIABLE = '--chrome-inset';
 const HUD_HEIGHT_VARIABLE = '--hud-height';
-const LIFT_RATE = 12;
 
 export interface FloatingText {
   text: string;
@@ -39,7 +38,6 @@ function measureSafeTop(element: Element): number {
 export class LabelLayer {
   private readonly element = document.createElement('div');
   private readonly anchor = new THREE.Vector3();
-  private readonly lifts = new WeakMap<HTMLElement, number>();
   private readonly safeTop: number;
 
   constructor(container: HTMLElement) {
@@ -69,7 +67,6 @@ export class LabelLayer {
     camera: THREE.Camera,
     viewport: Viewport,
     insets: StageInsets,
-    delta: number,
   ): void {
     const { width, height } = viewport;
     const top = Math.max(this.safeTop, insets.top + LABEL_CLEARANCE);
@@ -86,18 +83,12 @@ export class LabelLayer {
     const lifts = liftLabels(boxes, top);
     targets.forEach(({ label }, index) => {
       const { x, bottom: y } = boxes[index];
-      const lift = this.easeLift(label, lifts[index], delta);
-      label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y - lift}px)`;
+      label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
+      label.style.translate = `0 ${-lifts[index]}px`;
     });
   }
 
   remove(): void {
     this.element.remove();
-  }
-
-  private easeLift(label: HTMLElement, wanted: number, delta: number): number {
-    const lift = THREE.MathUtils.damp(this.lifts.get(label) ?? wanted, wanted, LIFT_RATE, delta);
-    this.lifts.set(label, lift);
-    return lift;
   }
 }

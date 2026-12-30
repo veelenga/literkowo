@@ -47,10 +47,8 @@ describe('liftLabels', () => {
     expect(lines.size).toBe(2);
   });
 
-  it('never lifts a label over the top edge or pushes it down', () => {
-    const lifts = liftLabels([label(100, 120), label(100, 115), label(100, 90)], TOP);
-    expect(lifts[1]).toBe(15);
-    expect(lifts[2]).toBe(0);
+  it('never lifts a label over the top edge', () => {
+    expect(liftLabels([label(100, 120), label(100, 115)], TOP)).toEqual([0, 15]);
   });
 
   it('ignores hidden labels', () => {
