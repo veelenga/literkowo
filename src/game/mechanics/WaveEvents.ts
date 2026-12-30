@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { allowedKeysFor } from '../../course/course';
+import { lettersIn } from '../../course/letters';
 import { i18n } from '../../i18n/i18n';
 import type { RandomSource } from '../../random';
 import { MAX_ENEMIES } from '../board';
 import { Boss } from '../Boss';
-import type { Enemy } from '../Enemy';
+import { themedLook, type Enemy } from '../Enemy';
 import type { Phase, PhaseKind } from '../RunPlan';
 import type { Mechanic, MechanicContext } from './Mechanic';
 import { ChestEnemy } from './waveEvents/ChestEnemy';
@@ -20,11 +21,10 @@ import { EVENT_SOUNDS, type EventCue } from './waveEvents/sounds';
 
 export const EVENT_WINDOW = { start: 1 / 3, end: 2 / 3 };
 export const CHEST_COINS = 15;
-export const DEFAULT_EVENTS = 1;
+const DEFAULT_EVENTS = 1;
 
 const EVENT_PHASE: PhaseKind = 'words';
 const RANDOM_STREAM = 'waveEvents';
-const LETTER = /\p{L}/u;
 const ACCENTS: Readonly<Record<WaveEventKind, string>> = {
   rush: '#7dd3ff',
   meteors: '#ff7a1a',
@@ -159,13 +159,11 @@ export class WaveEvents implements Mechanic {
     };
     return {
       words: context.words,
-      letters: [...allowedKeysFor(context.level, context.language)]
-        .filter((char) => LETTER.test(char))
-        .join(''),
+      letters: lettersIn(allowedKeysFor(context.level, context.language)),
       get phase() {
         return context.phase;
       },
-      look: { shape: context.theme.enemyShape, colors: context.theme.enemyColors },
+      look: themedLook(context.theme),
       enemies: context.enemies,
       host,
       get random() {

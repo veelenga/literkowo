@@ -5,6 +5,7 @@ import { isTexture } from './threeGuards';
 type Renderable = THREE.Mesh | THREE.Points | THREE.Line;
 
 export function disposeObject(root: THREE.Object3D): void {
+  root.removeFromParent();
   const resources = new OwnedResources();
   root.traverse((object) => resources.collect(object));
   resources.dispose();

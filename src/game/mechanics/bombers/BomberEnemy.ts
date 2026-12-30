@@ -1,6 +1,5 @@
 import '../../../ui/actionEvents.css';
 import * as THREE from 'three';
-import { REACH_DISTANCE, SPAWN_RADIUS } from '../../board';
 import { Enemy, themedBody, type EnemyBody } from '../../Enemy';
 import type { EnemyShape } from '../../themes';
 import { Fuse } from './Fuse';
@@ -15,7 +14,6 @@ const SHELL_OPACITY = 0.9;
 const EXTRA_SPARKS = 2;
 const LABEL_LIFT = 0.85;
 const LABEL_CLASS = 'is-bomber';
-const THREAT_SPAN = SPAWN_RADIUS - REACH_DISTANCE;
 
 function bomberBody(shape: EnemyShape): EnemyBody {
   const body = themedBody(shape);
@@ -45,16 +43,12 @@ export class BomberEnemy extends Enemy {
     this.rig.add(this.fuse.group);
   }
 
-  get urgency(): number {
-    return 1 - THREE.MathUtils.clamp((this.distanceToCenter - REACH_DISTANCE) / THREAT_SPAN, 0, 1);
-  }
-
   override get labelHeight(): number {
     return super.labelHeight + LABEL_LIFT;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {
     super.update(delta, elapsed, viewer);
-    this.fuse.update(delta, this.urgency);
+    this.fuse.update(delta, this.threat);
   }
 }

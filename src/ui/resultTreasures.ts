@@ -2,10 +2,10 @@ import type { Trophy } from '../course/shop';
 import { format } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
 import { el } from './dom';
+import { icon } from './icons';
 import './resultTreasures.css';
 import type { ShopTab } from './ShopScreen';
 import { trophyCopy } from './shopCopy';
-import { shopIcon } from './shopParts';
 
 const TROPHY_TAB: ShopTab = 'trophy';
 const GO_MARK = '›';
@@ -37,7 +37,7 @@ export function treasuresNote(
       shopChip(
         {
           className: 'treasure-chip',
-          symbol: shopIcon('trophy', 'treasure-icon'),
+          symbol: icon('trophy', 'treasure-icon'),
           text: format(copy.newItem, { name: trophyCopy(trophy).name }),
           style: `--trophy: ${trophy.color}`,
         },
@@ -48,7 +48,7 @@ export function treasuresNote(
       ? shopChip(
           {
             className: 'treasure-chip is-shop',
-            symbol: shopIcon('bag', 'treasure-icon'),
+            symbol: icon('bag', 'treasure-icon'),
             text: copy.newInShop,
           },
           () => onShop(),

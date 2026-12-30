@@ -40,7 +40,7 @@ export interface BedSpec extends LayerBase {
   swellRate: number;
 }
 
-export type MotifNotes = 'arpeggio' | 'melody' | 'ostinato';
+type MotifNotes = 'arpeggio' | 'melody' | 'ostinato';
 
 export interface MotifSpec extends SteppedLayerBase {
   kind: 'motif';
@@ -84,7 +84,7 @@ export interface SporadicSpec extends SteppedLayerBase {
 
 export type LayerSpec = PadSpec | BedSpec | MotifSpec | BassSpec | DrumSpec | SporadicSpec;
 
-export interface SpaceSpec {
+interface SpaceSpec {
   reverbSeconds: number;
   damping: number;
   echoBeats: number;
@@ -105,7 +105,7 @@ export interface ThemeSpec {
   layers: readonly LayerSpec[];
 }
 
-export interface ArrangedLayer {
+interface ArrangedLayer {
   spec: LayerSpec;
   seed: number;
 }

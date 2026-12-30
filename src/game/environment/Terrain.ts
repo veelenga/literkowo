@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CAMERA_Z } from '../board';
+import { CELL } from './layout';
 import type { MaterialKit } from './materials';
 import { hash2 } from './noise';
 import type { Region } from './scatter';
@@ -10,7 +11,6 @@ export interface TileSurface {
 }
 
 export interface TerrainSpec {
-  cell: number;
   step: number;
   height(x: number, z: number): number;
   surface(x: number, z: number, height: number): TileSurface;
@@ -87,7 +87,6 @@ class MeshBuffers {
 
 export class Terrain {
   readonly mesh: THREE.Mesh;
-  readonly cell: number;
   private readonly iMin: number;
   private readonly jMin: number;
   private readonly cols: number;
@@ -99,11 +98,10 @@ export class Terrain {
     private readonly spec: TerrainSpec,
     materials: MaterialKit,
   ) {
-    this.cell = spec.cell;
-    this.iMin = Math.floor(TERRAIN_EXTENT.minX / spec.cell);
-    this.jMin = Math.floor(TERRAIN_EXTENT.minZ / spec.cell);
-    this.cols = Math.ceil(TERRAIN_EXTENT.maxX / spec.cell) - this.iMin;
-    this.rows = Math.ceil(TERRAIN_EXTENT.maxZ / spec.cell) - this.jMin;
+    this.iMin = Math.floor(TERRAIN_EXTENT.minX / CELL);
+    this.jMin = Math.floor(TERRAIN_EXTENT.minZ / CELL);
+    this.cols = Math.ceil(TERRAIN_EXTENT.maxX / CELL) - this.iMin;
+    this.rows = Math.ceil(TERRAIN_EXTENT.maxZ / CELL) - this.jMin;
     this.heights = new Float32Array(this.cols * this.rows);
     this.sample();
     this.mesh = new THREE.Mesh(
@@ -115,21 +113,21 @@ export class Terrain {
   }
 
   heightAt(x: number, z: number): number {
-    const i = Math.floor(x / this.cell) - this.iMin;
-    const j = Math.floor(z / this.cell) - this.jMin;
+    const i = Math.floor(x / CELL) - this.iMin;
+    const j = Math.floor(z / CELL) - this.jMin;
     return this.at(i, j);
   }
 
   snap(value: number): number {
-    return (Math.floor(value / this.cell) + 0.5) * this.cell;
+    return (Math.floor(value / CELL) + 0.5) * CELL;
   }
 
   private sample(): void {
     const { step } = this.spec;
     for (let j = 0; j < this.rows; j += 1) {
       for (let i = 0; i < this.cols; i += 1) {
-        const x = (this.iMin + i + 0.5) * this.cell;
-        const z = (this.jMin + j + 0.5) * this.cell;
+        const x = (this.iMin + i + 0.5) * CELL;
+        const z = (this.jMin + j + 0.5) * CELL;
         const height = Math.round(this.spec.height(x, z) / step) * step;
         this.heights[j * this.cols + i] = height;
         this.surfaces.push(this.varied(this.spec.surface(x, z, height), i, j));
@@ -150,10 +148,10 @@ export class Terrain {
       for (let i = 0; i < this.cols; i += 1) {
         const index = j * this.cols + i;
         const height = this.heights[index];
-        const x0 = (this.iMin + i) * this.cell;
-        const z0 = (this.jMin + j) * this.cell;
-        const x1 = x0 + this.cell;
-        const z1 = z0 + this.cell;
+        const x0 = (this.iMin + i) * CELL;
+        const z0 = (this.jMin + j) * CELL;
+        const x1 = x0 + CELL;
+        const z1 = z0 + CELL;
         buffers.quad(
           [
             new THREE.Vector3(x0, height, z0),
@@ -227,10 +225,10 @@ export class Terrain {
   }
 
   private edge(i: number, j: number, neighbour: Neighbour): [THREE.Vector2, THREE.Vector2] {
-    const x0 = (this.iMin + i) * this.cell;
-    const z0 = (this.jMin + j) * this.cell;
-    const x1 = x0 + this.cell;
-    const z1 = z0 + this.cell;
+    const x0 = (this.iMin + i) * CELL;
+    const z0 = (this.jMin + j) * CELL;
+    const x1 = x0 + CELL;
+    const z1 = z0 + CELL;
     if (neighbour.di === 1) return [new THREE.Vector2(x1, z0), new THREE.Vector2(x1, z1)];
     if (neighbour.di === -1) return [new THREE.Vector2(x0, z0), new THREE.Vector2(x0, z1)];
     if (neighbour.dj === 1) return [new THREE.Vector2(x0, z1), new THREE.Vector2(x1, z1)];

@@ -1,7 +1,7 @@
 import { i18n } from '../i18n/i18n';
 import { el } from './dom';
+import { icon } from './icons';
 import './shopLink.css';
-import { shopIcon } from './shopParts';
 
 export function shopLink(onOpen: () => void, className = ''): HTMLButtonElement {
   const label = i18n.t.features.shop.open;
@@ -14,7 +14,7 @@ export function shopLink(onOpen: () => void, className = ''): HTMLButtonElement 
       'aria-label': label,
       onClick: onOpen,
     },
-    shopIcon('bag', 'shop-link-icon'),
+    icon('bag', 'shop-link-icon'),
     el('span', { class: 'shop-link-label', text: label }),
   );
 }

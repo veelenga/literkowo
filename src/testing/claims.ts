@@ -2,7 +2,7 @@ import { PageClasses } from '../game/claims/PageClasses';
 import { TimeScale } from '../game/claims/TimeScale';
 import type { MechanicContext } from '../game/mechanics/Mechanic';
 
-export type ClaimContext = Pick<MechanicContext, 'claimTimeScale' | 'claimPageClass'>;
+type ClaimContext = Pick<MechanicContext, 'claimTimeScale' | 'claimPageClass'>;
 
 export interface FakeClaims {
   readonly timeScale: TimeScale;

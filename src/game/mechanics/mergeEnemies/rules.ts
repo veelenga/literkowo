@@ -1,4 +1,4 @@
-import { Enemy } from '../../Enemy';
+import { Enemy, isPlainEnemy } from '../../Enemy';
 
 export const MERGED_TAG = 'merged';
 
@@ -11,10 +11,6 @@ export type EnemyPair = readonly [Enemy, Enemy];
 
 export function isFusible(enemy: Enemy): boolean {
   return isPlainEnemy(enemy) && !enemy.isFrozen && !isTargeted(enemy);
-}
-
-function isPlainEnemy(enemy: Enemy): boolean {
-  return Object.getPrototypeOf(enemy) === Enemy.prototype;
 }
 
 export function isClearOfHero(enemy: Enemy): boolean {

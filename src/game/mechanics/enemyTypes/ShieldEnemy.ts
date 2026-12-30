@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { el } from '../../../ui/dom';
-import { typedParts, type EnemyBody, type EnemyLook, type LabelMode } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
+import { MASK_CHAR, typedParts, type EnemyLook, type LabelMode } from '../../Enemy';
+import { blockAssembly, type Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from './bodies';
+import { blockBody, cachedGeometry, type BlockBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const KEY_LENGTH = 2;
@@ -14,9 +14,6 @@ export const BROKEN_CLASS = 'is-broken';
 const LOOK: EnemyLook = { shape: 'orb', colors: [0xffb347, 0xff8a5c, 0xffd36e] };
 const SHIELD_COLOR = new THREE.Color(0xb8cce0);
 const SHIELD = { distance: 0.5, metalness: 0.6, roughness: 0.35, emissive: 0x2a4a6a, glow: 0.5 };
-const HOVER = 0.6;
-const LABEL_GAP = 1.4;
-const MASK_CHAR = '•';
 const KEY_CLASS = 'shield-key';
 const MASK_CLASS = 'shield-mask';
 const BOB: BobMotion = { speed: 3, height: 0.05, ripple: 0.3 };
@@ -42,18 +39,17 @@ const VISOR: FaceSpec = {
   blinks: false,
 };
 
-function knightBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('shield-knight', () => blockAssembly(KNIGHT)),
-    core: cachedGeometry('shield-core', () => chunkyBlock(0.24, 0.24, 0.24)),
-    shellShade: 0.9,
-    shellOpacity: 0.95,
-    motion: { hoverHeight: HOVER, bob: BOB, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: VISOR,
-  };
-}
+const BODY: BlockBody = {
+  name: 'shield',
+  blocks: KNIGHT,
+  core: [0.24, 0.24, 0.24],
+  shellShade: 0.9,
+  shellOpacity: 0.95,
+  hoverHeight: 0.6,
+  labelHeight: 2.0,
+  bob: BOB,
+  face: VISOR,
+};
 
 function createShield(): THREE.Mesh {
   const material = new THREE.MeshStandardMaterial({
@@ -79,7 +75,7 @@ export class ShieldEnemy extends SpecialEnemy {
   private mode: LabelMode = 'full';
 
   constructor(spec: SpecialSpec) {
-    super(spec, LOOK, knightBody());
+    super(spec, LOOK, blockBody(BODY));
     this.key = spec.word.slice(0, KEY_LENGTH);
     this.hiddenWord = spec.word.slice(KEY_LENGTH);
     this.rig.add(this.shield);
@@ -89,10 +85,6 @@ export class ShieldEnemy extends SpecialEnemy {
 
   get isShielded(): boolean {
     return this.shielded;
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

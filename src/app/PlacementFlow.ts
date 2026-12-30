@@ -13,31 +13,21 @@ import {
   startRegion,
   type PlacementAttempt,
 } from '../arena/placementProgress';
+import { todayOf } from '../arena/week';
 import type { Region } from '../course/catalog';
-import { practiceDay } from '../course/keyStats';
 import { markStorySeen } from '../course/progress';
 import type { GameResult } from '../game/Game';
 import type { Profile } from '../profiles/Profile';
-import type { Overlay } from '../ui/overlay';
 import { fingersCard } from '../ui/placement/FingersCard';
 import { placementIntro } from '../ui/placement/PlacementIntro';
 import { placementResult } from '../ui/placement/PlacementResult';
-import type { ShopExit, ShopTab } from '../ui/ShopScreen';
 import { earnedOf } from './earned';
-import type { GameRun } from './GameRun';
+import { visitShopFromMap, type FlowHost, type Leave } from './flowHost';
 import { runCoinsOf, runTotalsOf } from './runTotals';
 
-export interface PlacementHost {
-  showMap(profile: Profile): void;
+export interface PlacementHost extends FlowHost {
   showArena(profile: Profile): void;
-  showShop(profile: Profile, exit: ShopExit, tab?: ShopTab): void;
-  startRun(profile: Profile, run: GameRun): void;
-  openOverlay(overlay: Overlay): void;
-  dismissThen(next: () => void): () => void;
-  save(profile: Profile): Profile;
 }
-
-type Leave = (profile: Profile) => void;
 
 export class PlacementFlow {
   constructor(private readonly host: PlacementHost) {}
@@ -77,14 +67,10 @@ export class PlacementFlow {
         {
           onMap: leave((current) => this.host.showMap(current)),
           onArena: start ? leave((current) => this.host.showArena(current)) : undefined,
-          onShop: (tab) => this.host.dismissThen(() => this.openShop(updated, tab))(),
+          onShop: (tab) => this.host.dismissThen(() => visitShopFromMap(this.host, updated, tab))(),
         },
       ),
     );
-  }
-
-  private openShop(profile: Profile, tab?: ShopTab): void {
-    this.host.showShop(profile, { onBack: (current) => this.host.showMap(current) }, tab);
   }
 
   private afterResult(profile: Profile, then: Leave): void {
@@ -104,6 +90,6 @@ function attemptOf(outcome: PlacementOutcome, result: GameResult): PlacementAtte
     ...runTotalsOf(result),
     ...runCoinsOf(result),
     outcome,
-    date: practiceDay(new Date()),
+    date: todayOf(),
   };
 }

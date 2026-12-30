@@ -1,6 +1,13 @@
 import * as THREE from 'three';
 import type { EnemyLook } from '../../Enemy';
-import { BAT_HEIGHT, BAT_SHOULDER, batBody, batWingGeometry, bombGeometry } from './bodies';
+import {
+  BAT_HEIGHT,
+  BAT_SHOULDER,
+  BAT_BODY,
+  blockBody,
+  batWingGeometry,
+  bombGeometry,
+} from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 const BOMB_FALL_SECONDS = 1.1;
@@ -11,7 +18,6 @@ const EXIT_X = 9.5;
 const LOOK: EnemyLook = { shape: 'orb', colors: [0x8b5cff, 0xb05cff, 0x6a4dff] };
 const PATH = { entryZ: -3, apexZ: -11, exitZ: -2 };
 const HERO_TARGET = new THREE.Vector3(0, 0.6, 0);
-const LABEL_GAP = 0.75;
 const WING = { color: 0x2b1650, emissive: 0x5a2fb0, glow: 0.35, roughness: 0.6 };
 const FLAP = { speed: 14, angle: 0.75, hoverSpeed: 20 };
 const BOMB = { size: 0.34, color: 0x1d1a24, arc: 1.6, spin: 7, dropDepth: 0.25 };
@@ -35,7 +41,7 @@ export class BatEnemy extends SpecialEnemy {
   private flapTime = 0;
 
   constructor(spec: SpecialSpec, side: number) {
-    super({ ...spec, speed: 0 }, LOOK, batBody());
+    super({ ...spec, speed: 0 }, LOOK, blockBody(BAT_BODY));
     this.flightSpeed = spec.speed;
     this.path = flightPath(side);
     this.pathLength = this.path.getLength();
@@ -51,10 +57,6 @@ export class BatEnemy extends SpecialEnemy {
 
   override arriveAt(): void {
     this.path.getPointAt(0, this.object.position);
-  }
-
-  override get labelHeight(): number {
-    return BAT_HEIGHT + LABEL_GAP;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

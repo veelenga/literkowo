@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
+import { isWithin } from '../../course/letters';
 import { fakeClaims } from '../../testing/claims';
 import { trackDisposal } from '../../testing/disposal';
 import { fakeBoard } from '../../testing/enemyBoard';
@@ -13,7 +14,7 @@ import type { Phase } from '../RunPlan';
 import { SessionStats } from '../SessionStats';
 import { BLOWBACK_DISTANCE, BOMBER_INTERVAL, BOMBER_SPEED_SHARE, Bombers } from './Bombers';
 import { BOMBER_SCALE, BOMBER_TAG, BomberEnemy } from './bombers/BomberEnemy';
-import { BOMBER_WORD_LENGTH, bomberWord, fitsBomber } from './bombers/bomberWord';
+import { BOMBER_WORD_LENGTH, bomberWord } from './bombers/bomberWord';
 import { BLAST_SHAKE, CHAIN_DELAY, SLOW_MOTION } from './bombers/Detonations';
 import { FuseTicker, TICK_START_DISTANCE, tickIntervalAt } from './bombers/FuseTicker';
 import { SLOW_MOTION as STUN_SCALE } from './bossPhases/WeakPoint';
@@ -74,7 +75,7 @@ describe('Bombers', () => {
     play(bombers, 2 * FRAME);
     const [bomber] = bombers.bombers;
     expect(bomber.tags.has(BOMBER_TAG)).toBe(true);
-    expect(fitsBomber(bomber.word)).toBe(true);
+    expect(isWithin(bomber.word, BOMBER_WORD_LENGTH)).toBe(true);
     expect(enemies).toContain(bomber);
     expect(BOMBER_SCALE).toBeGreaterThan(1);
     expect(BOMBER_SPEED_SHARE).toBeLessThan(1);

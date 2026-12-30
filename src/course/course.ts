@@ -9,30 +9,16 @@ export interface CourseProgress {
   readonly arena: Pick<ArenaRecord, 'placement'>;
 }
 
-export type LockReason = 'window' | 'review' | 'boss';
+type GateKind = Extract<LevelKind, 'review' | 'boss'>;
+type LockReason = 'window' | GateKind;
 
 export const OPEN_AHEAD = 3;
 
-const GATE_KINDS: ReadonlySet<LevelKind> = new Set(['review', 'boss']);
 const FIRST_POSITION = 0;
 const NOT_FOUND = -1;
 const WINDOW_LOCK = 'window';
 
-export interface Course {
-  readonly regions: readonly Region[];
-  readonly levels: readonly Level[];
-  next(level: Level): Level | undefined;
-  previous(level: Level): Level | undefined;
-  isFirst(level: Level): boolean;
-  isUnlocked(level: Level, progress: CourseProgress): boolean;
-  isSkipped(level: Level, progress: CourseProgress): boolean;
-  current(progress: CourseProgress): Level | undefined;
-  placedRegion(progress: CourseProgress): Region | undefined;
-  lockReason(level: Level, progress: CourseProgress): LockReason | undefined;
-  allowedKeys(level: Level): string;
-}
-
-class LanguageCourse implements Course {
+export class Course {
   readonly regions: readonly Region[];
   readonly levels: readonly Level[];
 
@@ -91,8 +77,7 @@ class LanguageCourse implements Course {
 
   lockReason(level: Level, progress: CourseProgress): LockReason | undefined {
     if (this.isUnlocked(level, progress)) return undefined;
-    const isGate = level.kind === 'review' || level.kind === 'boss';
-    if (isGate && !this.isGateOpen(level, progress.levelResults)) return level.kind;
+    if (isGate(level) && !this.isGateOpen(level, progress.levelResults)) return level.kind;
     return WINDOW_LOCK;
   }
 
@@ -132,7 +117,7 @@ class LanguageCourse implements Course {
     const limit = Math.min(furthest + OPEN_AHEAD, this.levels.length - 1);
     for (let position = furthest + 1; position <= limit; position += 1) {
       const level = this.levels[position];
-      if (!GATE_KINDS.has(level.kind)) continue;
+      if (!isGate(level)) continue;
       return this.isGateOpen(level, results) ? position : position - 1;
     }
     return limit;
@@ -152,13 +137,17 @@ class LanguageCourse implements Course {
   }
 }
 
+function isGate(level: Level): level is Level & { kind: GateKind } {
+  return level.kind === 'review' || level.kind === 'boss';
+}
+
 function isWon(level: Level, results: LevelResults): boolean {
   return (results[level.id]?.stars ?? 0) > 0;
 }
 
 const COURSES: Record<WordLanguage, Course> = {
-  pl: new LanguageCourse('pl'),
-  en: new LanguageCourse('en'),
+  pl: new Course('pl'),
+  en: new Course('en'),
 };
 
 export function courseFor(language: WordLanguage): Course {

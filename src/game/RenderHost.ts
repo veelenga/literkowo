@@ -3,6 +3,7 @@ import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+import { MS_PER_SECOND } from '../units';
 import { DynamicResolution } from './DynamicResolution';
 import type { QualityPreset } from './quality';
 
@@ -10,7 +11,6 @@ const BLOOM = { strength: 0.5, radius: 0.7, threshold: 1.25 };
 const EXPOSURE = 1;
 const INITIAL_SIZE = 1;
 const MIN_BLOOM_SIZE = 1;
-const MS_PER_SECOND = 1000;
 const VISIBLE: DocumentVisibilityState = 'visible';
 
 export interface Viewport {
@@ -24,7 +24,7 @@ interface Pipeline {
   readonly scenePass: RenderPass;
 }
 
-export type CameraFraming = (viewport: Viewport) => void;
+type CameraFraming = (viewport: Viewport) => void;
 
 interface Stage {
   container: HTMLElement;

@@ -26,6 +26,10 @@ export function prefersReducedMotion(): boolean {
   return isReducedMotionForced() || window.matchMedia(SYSTEM_REDUCED_MOTION_QUERY).matches;
 }
 
+export function scrollBehavior(): ScrollBehavior {
+  return prefersReducedMotion() ? 'auto' : 'smooth';
+}
+
 function isReducedMotionForced(): boolean {
   return readReducedMotion() === 'always';
 }

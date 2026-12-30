@@ -68,7 +68,7 @@ function resultActions(canRetry: boolean, actions: DailyResultActions): ResultAc
   return { buttons: [arena, again], primary: again };
 }
 
-export function nextDailyHint(daily: DailyFormat, medal: Medal): string {
+function nextDailyHint(daily: DailyFormat, medal: Medal): string {
   const copy = i18n.t.features;
   const goal = nextDailyGoal(daily, medal);
   if (!goal) return copy.arena.topMedal;

@@ -1,6 +1,8 @@
 import { CAMERA_Z, CLEARING_RADIUS } from '../board';
 import type { Region } from './scatter';
 
+export const CELL = 1.2;
+
 export const ARENA = {
   clearing: CLEARING_RADIUS,
   walkable: 14.5,
@@ -34,7 +36,7 @@ export function viewWeight(x: number, z: number): number {
   return inView(x, z, VIEW_WEIGHT_MARGIN) ? 1 : OUTSIDE_VIEW_WEIGHT;
 }
 
-export function blocksCamera(x: number, z: number): boolean {
+function blocksCamera(x: number, z: number): boolean {
   return z > CAMERA_LANE_Z && Math.abs(x) < CAMERA_LANE_HALF_WIDTH;
 }
 

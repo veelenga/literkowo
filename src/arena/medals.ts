@@ -9,7 +9,7 @@ export const BRONZE: Medal = 1;
 export const SILVER: Medal = 2;
 export const GOLD: Medal = 3;
 
-export const MEDAL_WAVES = [3, 6, 10] as const;
+const MEDAL_WAVES = [3, 6, 10] as const;
 
 export interface MedalGoal {
   readonly medal: Medal;

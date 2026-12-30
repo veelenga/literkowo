@@ -1,6 +1,6 @@
 import { hasCoarsePointer } from '../game/deviceProbe';
 import { currentQuality } from '../game/quality';
-import { prefersReducedMotion } from './dom';
+import { prefersReducedMotion } from './motionPreference';
 
 const STATIC_QUALITY = 'low';
 

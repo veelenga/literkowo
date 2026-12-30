@@ -1,3 +1,4 @@
+import { PERCENT } from '../units';
 import { el } from './dom';
 import './confetti.css';
 
@@ -8,7 +9,6 @@ const CONFETTI_MIN_DURATION_MS = 1600;
 const CONFETTI_DURATION_SPREAD_MS = 1000;
 const CONFETTI_MAX_DRIFT_PX = 120;
 const CONFETTI_MAX_SPIN_DEG = 720;
-const PERCENT = 100;
 
 export function confetti(pieces = CONFETTI_PIECES): HTMLElement {
   return el(

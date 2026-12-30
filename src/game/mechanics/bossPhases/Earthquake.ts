@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../../angles';
 import type { RandomSource } from '../../../random';
 import { Boss } from '../../Boss';
 import type { Enemy } from '../../Enemy';
@@ -10,7 +11,6 @@ const SCRAMBLE_ARC = { from: Math.PI - 0.35, span: Math.PI + 0.7 };
 const DUST_COLOR = new THREE.Color(0xc9a77c);
 const DUST_HEIGHT = 0.3;
 const DUST_RING = { count: 6, radius: 4 };
-const FULL_TURN = Math.PI * 2;
 const RANDOM_STREAM = 'earthquake';
 
 export type EarthquakeContext = Pick<

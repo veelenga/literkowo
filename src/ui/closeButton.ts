@@ -1,7 +1,7 @@
 import { el } from './dom';
 import './closeButton.css';
 
-const CLOSE_MARK = '✕';
+export const CLOSE_MARK = '✕';
 
 export function closeButton(label: string, onClose: () => void): HTMLButtonElement {
   return el(

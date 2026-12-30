@@ -6,7 +6,7 @@ import type { VoiceBudget, VoiceRole } from '../VoiceBudget';
 export const STEPS_PER_BAR = 16;
 export const STEPS_PER_BEAT = 4;
 export const BARS_PER_PHRASE = 8;
-export const PHRASES_PER_CYCLE = 4;
+const PHRASES_PER_CYCLE = 4;
 export const BARS_PER_CYCLE = BARS_PER_PHRASE * PHRASES_PER_CYCLE;
 
 export interface StepInfo {

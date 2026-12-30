@@ -12,7 +12,7 @@ export const BLAST_RADIUS = 4.5;
 export const CHAIN_DELAY = 0.25;
 export const SLOW_MOTION = { scale: 0.3, seconds: 0.6 };
 export const BLAST_SHAKE = { strength: 0.6, seconds: 0.8 };
-export const BANNER_MIN_DOWNED = 3;
+const BANNER_MIN_DOWNED = 3;
 
 const BANNER_ACCENT = '#ff8a3d';
 const FLAME_COLOR = 0xffd166;
@@ -46,10 +46,6 @@ export class Detonations {
     private readonly context: DetonationContext,
     private readonly shockwave: (center: THREE.Vector3) => void,
   ) {}
-
-  get pendingCount(): number {
-    return this.fuses.length;
-  }
 
   detonate(bomber: BomberEnemy): void {
     this.blast(bomber);

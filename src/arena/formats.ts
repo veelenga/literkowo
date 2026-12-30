@@ -12,11 +12,11 @@ export const DAILY_FORMAT_IDS = [
   'bigWave',
 ] as const;
 
-export type DailyFormatId = (typeof DAILY_FORMAT_IDS)[number];
+type DailyFormatId = (typeof DAILY_FORMAT_IDS)[number];
 
-export type DailyRunKind = 'waves' | 'timeAttack' | 'bosses';
+type DailyRunKind = 'waves' | 'timeAttack' | 'bosses';
 
-export type DailyGrade = 'time' | 'pace';
+type DailyGrade = 'time' | 'pace';
 
 export interface DailyFormat {
   readonly id: DailyFormatId;
@@ -43,8 +43,8 @@ export interface DailyGoal {
 
 export const DAILY_SECONDS = 180;
 export const TIME_ATTACK_SECONDS = 120;
-export const MINUTE_GRADES = [60, 120, 180] as const;
-export const PACE_GRADES = [10, 15, 20] as const;
+const MINUTE_GRADES = [60, 120, 180] as const;
+const PACE_GRADES = [10, 15, 20] as const;
 
 const TOP_GRADE = MEDALS.length - 1;
 const NO_MODIFIERS: readonly Modifier[] = [];

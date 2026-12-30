@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { easeOutCubic } from '../../effects/easing';
-import { withLuminance } from '../../effects/luminance';
+import { withLuminance, WHITE } from '../../effects/luminance';
 import type { GlowBatch, GlowShape } from './GlowBatch';
 
 export interface GlowStyle {
@@ -22,7 +22,6 @@ interface Burst {
   age: number;
 }
 
-const WHITE = new THREE.Color(0xffffff);
 const STILL = new THREE.Vector3();
 const MIN_SPEED_SHARE = 0.4;
 const launch = new THREE.Vector3();

@@ -27,7 +27,7 @@ export type Attempt = LevelResult & RunTotals & { readonly coins: number };
 
 const PERFECT_ACCURACY = 1;
 
-export function isBetterResult(candidate: LevelResult, previous: LevelResult | undefined): boolean {
+function isBetterResult(candidate: LevelResult, previous: LevelResult | undefined): boolean {
   if (!previous) return true;
   if (candidate.stars !== previous.stars) return candidate.stars > previous.stars;
   return candidate.score > previous.score;

@@ -58,6 +58,16 @@ export function groundPlaneGeometry(): THREE.BufferGeometry {
   return geometries.get('ground-plane', () => new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
 }
 
+export function glowSprite(options: THREE.SpriteMaterialParameters = {}): THREE.Sprite {
+  const material = new THREE.SpriteMaterial({
+    map: softGlowTexture(),
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    ...options,
+  });
+  return new THREE.Sprite(material);
+}
+
 function radialTexture(stops: readonly AlphaStop[], size = GLOW_TEXTURE_SIZE): THREE.Texture {
   const canvas = document.createElement('canvas');
   canvas.width = size;

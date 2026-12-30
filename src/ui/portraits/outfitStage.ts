@@ -21,7 +21,7 @@ export interface OutfitLayout {
 
 export const STILL_POSE_TIME = 0.4;
 
-export const SHOWCASE_LAYOUT: OutfitLayout = {
+const SHOWCASE_LAYOUT: OutfitLayout = {
   framing: { framedHeight: CHARACTER_HEIGHT * 1.55, focusHeight: CHARACTER_HEIGHT * 0.62 },
   heroSpot: new THREE.Vector3(-0.17, 0, 0.1),
   petSpot: new THREE.Vector3(0.45, 1, -0.46),
@@ -49,7 +49,6 @@ export class OutfitStage extends CharacterStage {
   }
 
   removePet(pet: PetModel): void {
-    pet.object.removeFromParent();
     disposeObject(pet.object);
   }
 

@@ -2,7 +2,12 @@ import * as THREE from 'three';
 import { CHARACTER_HEIGHT } from '../../game/characterModel';
 import type { PortraitRenderer } from '../CharacterPortraits';
 import { canvasToDataUrl } from './canvasImage';
-import { createCharacterRenderer, IdleCharacter, PORTRAIT_FRAMING } from './characterStage';
+import {
+  IdleCharacter,
+  PORTRAIT_FRAMING,
+  createStillRenderer,
+  releaseRenderer,
+} from './characterStage';
 import {
   OutfitStage,
   STILL_POSE_TIME,
@@ -14,7 +19,6 @@ import {
 const STILL_SIZE = 256;
 const HAT_HEADROOM_SHARE = 0.3;
 const HAT_HEADROOM = Math.round(STILL_SIZE * HAT_HEADROOM_SHARE);
-const STILL_PIXEL_RATIO = 1;
 const STUDIO_CLOSED_ERROR = 'The outfit studio is closed';
 
 const HIP_HEIGHT = CHARACTER_HEIGHT * 0.4;
@@ -27,13 +31,11 @@ const MARKER_LAYOUT: OutfitLayout = {
 };
 
 export class OutfitStudio implements PortraitRenderer<Outfit> {
-  private readonly renderer = createCharacterRenderer({ preserveDrawingBuffer: true });
+  private readonly renderer = createStillRenderer(STILL_SIZE, STILL_SIZE + HAT_HEADROOM);
   private readonly stage = new OutfitStage(MARKER_LAYOUT);
   private closed = false;
 
   constructor() {
-    this.renderer.setPixelRatio(STILL_PIXEL_RATIO);
-    this.renderer.setSize(STILL_SIZE, STILL_SIZE + HAT_HEADROOM, false);
     this.stage.camera.setViewOffset(
       STILL_SIZE,
       STILL_SIZE,
@@ -56,8 +58,7 @@ export class OutfitStudio implements PortraitRenderer<Outfit> {
   dispose(): void {
     this.closed = true;
     this.stage.dispose();
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    releaseRenderer(this.renderer);
   }
 
   private capture(character: IdleCharacter, { hat, pet }: Outfit): void {

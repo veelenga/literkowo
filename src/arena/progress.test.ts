@@ -4,22 +4,19 @@ import { EMPTY_KEY_STAT, recordHit } from '../course/keyStats';
 import { recordResult } from '../course/progress';
 import { createProfile, type Profile } from '../profiles/Profile';
 import { requireLevel } from '../testing/levels';
-import { difficultyById, type ArenaDifficulty } from './difficulty';
+import { required } from '../testing/required';
+import { presetOf, type ArenaDifficulty } from './difficulty';
 import { NEW_BEST_WAVE_COINS } from './economy';
 import { keySetById, type KeySet } from './keySets';
 import { BRONZE, NO_MEDAL, SILVER } from './medals';
 import { recordEndlessRun, withArenaRun, type EndlessAttempt } from './progress';
-import { arenaKey } from './record';
+import { arenaKey, endlessBest } from './record';
 
 const DAY = '2026-10-15';
-
-function required<T>(value: T | undefined): T {
-  if (value === undefined) throw new Error('Missing test data');
-  return value;
-}
+const KEY = arenaKey('las', 'normal');
 
 const LAS: KeySet = required(keySetById('las', 'pl'));
-const NORMAL: ArenaDifficulty = required(difficultyById('normal'));
+const NORMAL: ArenaDifficulty = presetOf('normal');
 
 function attempt(overrides: Partial<EndlessAttempt> = {}): EndlessAttempt {
   return {
@@ -48,7 +45,7 @@ describe('recordEndlessRun', () => {
       powerWords: 3,
       specialEnemies: 5,
       bossesBeaten: 1,
-      coinsEarned: outcome.payout.total,
+      coinsEarned: outcome.coins,
       bestWpm: 0,
       skinsPlayed: ['b'],
     });
@@ -56,8 +53,8 @@ describe('recordEndlessRun', () => {
 
   it('pays the coin hat on the whole payout of the run', () => {
     const outcome = recordEndlessRun(createProfile('A', 'a'), attempt({ coinBoost: 1.2 }));
-    expect(outcome.payout.total).toBe(Math.floor((30 + 60 + NEW_BEST_WAVE_COINS) * 1.2));
-    expect(outcome.profile.coins).toBe(outcome.payout.total);
+    expect(outcome.coins).toBe(Math.floor((30 + 60 + NEW_BEST_WAVE_COINS) * 1.2));
+    expect(outcome.profile.coins).toBe(outcome.coins);
   });
 
   it('adds XP, score, letters and every coin of the run to the profile', () => {
@@ -65,20 +62,19 @@ describe('recordEndlessRun', () => {
     const outcome = recordEndlessRun(profile, attempt());
     expect(outcome.medal).toBe(SILVER);
     expect(outcome.newBestWave).toBe(true);
-    expect(outcome.payout).toEqual({
-      run: 30,
-      medals: 60,
-      newBest: NEW_BEST_WAVE_COINS,
-      total: 105,
-    });
+    expect(outcome.coins).toBe(30 + 60 + NEW_BEST_WAVE_COINS);
     expect(outcome.profile).toMatchObject({
       xp: 90,
       coins: 110,
       totalScore: 2500,
       lettersFreed: 300,
     });
-    expect(outcome.best).toMatchObject({ wave: 6, medal: SILVER, runs: 1 });
-    expect(outcome.profile.arena.medalsPaid[arenaKey('las', 'normal')]).toBe(SILVER);
+    expect(endlessBest(outcome.profile.arena, KEY)).toMatchObject({
+      wave: 6,
+      medal: SILVER,
+      runs: 1,
+    });
+    expect(outcome.profile.arena.medalsPaid[KEY]).toBe(SILVER);
   });
 
   it('pays medals and the best wave only once', () => {
@@ -86,15 +82,19 @@ describe('recordEndlessRun', () => {
     const again = recordEndlessRun(first, attempt({ wavesCleared: 4 }));
     expect(again.medal).toBe(BRONZE);
     expect(again.newBestWave).toBe(false);
-    expect(again.payout.total).toBe(30);
-    expect(again.best).toMatchObject({ wave: 6, medal: SILVER, runs: 2 });
+    expect(again.coins).toBe(30);
+    expect(endlessBest(again.profile.arena, KEY)).toMatchObject({
+      wave: 6,
+      medal: SILVER,
+      runs: 2,
+    });
   });
 
   it('gives no medal and no best for a run that clears no wave', () => {
     const outcome = recordEndlessRun(createProfile('A', 'a'), attempt({ wavesCleared: 0 }));
     expect(outcome.medal).toBe(NO_MEDAL);
     expect(outcome.newBestWave).toBe(false);
-    expect(outcome.payout.total).toBe(30);
+    expect(outcome.coins).toBe(30);
   });
 });
 

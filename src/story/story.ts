@@ -2,7 +2,7 @@ import type { UiLanguage } from '../i18n/languages';
 
 export type Speaker = 'owl' | 'fox' | 'shadow';
 
-export interface StoryLine {
+interface StoryLine {
   speaker: Speaker;
   text: Record<UiLanguage, string>;
 }

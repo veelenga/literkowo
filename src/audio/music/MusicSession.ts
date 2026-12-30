@@ -1,10 +1,11 @@
+import { mulberry32 } from '../../mulberry32';
+import { SECONDS_PER_MINUTE } from '../../units';
 import { createGain } from '../synthesis';
 import { Channel } from './Channel';
 import { FdnReverb, PingPongDelay } from './effects';
 import { Harmony } from './harmony';
 import { createLayer } from './layers/createLayer';
 import { STEPS_PER_BAR, STEPS_PER_BEAT, type Layer, type StepInfo } from './layers/Layer';
-import { createSeededRandom } from './random';
 import type { Arrangement } from './specs';
 import type { VoiceBudget } from './VoiceBudget';
 
@@ -13,7 +14,6 @@ const LOOKAHEAD_SECONDS = 0.25;
 const START_DELAY_SECONDS = 0.05;
 const DISPOSE_MARGIN_SECONDS = 0.25;
 const ECHO_TO_REVERB = 0.25;
-const SECONDS_PER_MINUTE = 60;
 const SILENT_OFFSET = 0;
 const RUNNING: AudioContextState = 'running';
 const SWING_STEP_PARITY = 2;
@@ -103,7 +103,7 @@ export class MusicSession {
         destination: channel.input,
         harmony,
         budget,
-        random: createSeededRandom(seed),
+        random: mulberry32(seed),
         beatSeconds: this.beatSeconds,
       });
     });

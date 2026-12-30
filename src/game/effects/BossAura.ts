@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { FULL_TURN } from '../../angles';
 import { softGlowTexture } from './glowAssets';
 
 const MOTE_COUNT = 40;
@@ -14,7 +15,6 @@ const MOTE_SIZE = 1.2;
 const MAX_ALPHA = 0.6;
 const SHADOW_COLOR = new THREE.Color(0x0d0614);
 const COLOR_TINT = 0.2;
-const FULL_TURN = Math.PI * 2;
 
 interface Mote {
   angle: number;

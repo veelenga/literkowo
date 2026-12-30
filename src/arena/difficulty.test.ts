@@ -3,7 +3,7 @@ import { createProfile, type Profile } from '../profiles/Profile';
 import {
   DIFFICULTIES,
   difficultyAtLevel,
-  difficultyById,
+  presetOf,
   isDifficultyOpen,
   unlockingDifficulty,
   type DifficultyId,
@@ -62,8 +62,7 @@ describe('DIFFICULTIES', () => {
   });
 
   it('finds a preset by id and by level', () => {
-    expect(difficultyById('fast')?.level).toBe(3);
-    expect(difficultyById('hard')).toBeUndefined();
+    expect(presetOf('fast').level).toBe(3);
     expect(difficultyAtLevel(4)?.id).toBe('frenzy');
     expect(difficultyAtLevel(5)).toBeUndefined();
   });

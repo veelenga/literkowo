@@ -2,7 +2,8 @@ import type * as THREE from 'three';
 import type { HatSpec, PetSpec } from '../../course/shop';
 import type { PetModel } from '../../game/cosmetics/pets';
 import { disposeObject } from '../../game/disposal';
-import { createCharacterRenderer, IdleCharacter } from './characterStage';
+import { MS_PER_SECOND } from '../../units';
+import { createCharacterRenderer, IdleCharacter, releaseRenderer } from './characterStage';
 import { OutfitStage, STILL_POSE_TIME, wearHat, type Outfit } from './outfitStage';
 
 export interface OutfitViewOptions {
@@ -18,7 +19,6 @@ const MODEL_LOAD_ERROR = 'Could not load the outfit preview, keeping the portrai
 const CANVAS_CLASS = 'avatar-live';
 const MAX_PIXEL_RATIO = 2;
 const MAX_STEP_SECONDS = 0.1;
-const MS_PER_SECOND = 1000;
 
 export class OutfitView {
   private readonly renderer = createCharacterRenderer();
@@ -73,8 +73,7 @@ export class OutfitView {
     this.character?.model.dispose();
     this.removePet();
     this.stage.dispose();
-    this.renderer.dispose();
-    this.renderer.forceContextLoss();
+    releaseRenderer(this.renderer);
   }
 
   private attachTo(host: HTMLElement): void {
@@ -115,7 +114,6 @@ export class OutfitView {
 
   private removeHat(): void {
     if (!this.hat) return;
-    this.hat.model.removeFromParent();
     disposeObject(this.hat.model);
     this.hat = undefined;
   }

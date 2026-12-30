@@ -1,4 +1,6 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
+
+export const WHITE = new THREE.Color(0xffffff);
 
 const RED_WEIGHT = 0.2126;
 const GREEN_WEIGHT = 0.7152;

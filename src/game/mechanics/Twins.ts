@@ -1,8 +1,9 @@
 import type * as THREE from 'three';
+import { FULL_TURN } from '../../angles';
 import { format } from '../../i18n/format';
 import { i18n } from '../../i18n/i18n';
 import type { RandomSource } from '../../random';
-import { Enemy } from '../Enemy';
+import { Enemy, isPlainEnemy, themedLook } from '../Enemy';
 import type { PhaseKind } from '../RunPlan';
 import { hasForestMechanics } from './actionEvents/regions';
 import type { Mechanic, MechanicContext } from './Mechanic';
@@ -18,13 +19,12 @@ import { SparkArc } from './twins/SparkArc';
 import { TwinEnemy, type TwinGroup } from './twins/TwinEnemy';
 
 export const TWIN_CHANCE = 1 / 8;
-export const TWIN_COUNT = { min: 2, max: 4 };
-export const CHAIN_MIN_TWINS = 2;
+const TWIN_COUNT = { min: 2, max: 4 };
+const CHAIN_MIN_TWINS = 2;
 
 const TWIN_PHASE: PhaseKind = 'words';
 const RANDOM_STREAM = 'twins';
 const SHAPES: readonly FormationShape[] = ['line', 'vee'];
-const FULL_TURN = Math.PI * 2;
 const CHAIN_NOTES = [72, 76, 79, 84, 88, 91, 96] as const;
 const CHAIN_BASE_NOTES = 2;
 const CHAIN_SPACING = 0.07;
@@ -87,7 +87,7 @@ export class Twins implements Mechanic {
     const { context } = this;
     const anchor = enemy.object.position.clone();
     const group: TwinGroup = { bobPhase: this.random.next() * FULL_TURN };
-    for (const slot of formationSlots(this.twinCount(), this.shape())) {
+    for (const slot of formationSlots(this.random.intWithin(TWIN_COUNT), this.shape())) {
       const twin = this.createTwin(enemy.word, anchor, slot, group);
       twin.object.position.copy(slotPosition(anchor, slot));
       context.addEnemy(twin);
@@ -102,14 +102,14 @@ export class Twins implements Mechanic {
     group: TwinGroup,
   ): TwinEnemy {
     const { theme, phase } = this.context;
-    const look = { shape: theme.enemyShape, colors: theme.enemyColors };
     const placement = { lateral: slot.lateral, aim: slotAim(anchor, slot), group };
-    return new TwinEnemy(word, this.context.createLabel(), phase.speed, look, placement);
-  }
-
-  private twinCount(): number {
-    const { min, max } = TWIN_COUNT;
-    return min + this.random.int(max - min + 1);
+    return new TwinEnemy(
+      word,
+      this.context.createLabel(),
+      phase.speed,
+      themedLook(theme),
+      placement,
+    );
   }
 
   private shape(): FormationShape {
@@ -135,10 +135,6 @@ export class Twins implements Mechanic {
     this.arc.show(byLateral(chain).map((twin) => twin.burstPosition));
     this.context.announce(format(i18n.t.features.twins.chain, { count }), 'callout', CHAIN_ACCENT);
   }
-}
-
-function isPlainEnemy(enemy: Enemy): boolean {
-  return Object.getPrototypeOf(enemy) === Enemy.prototype;
 }
 
 function byLateral(chain: readonly TwinEnemy[]): TwinEnemy[] {

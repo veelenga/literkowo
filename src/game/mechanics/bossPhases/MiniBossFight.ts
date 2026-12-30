@@ -3,7 +3,7 @@ import type { Boss } from '../../Boss';
 import type { MechanicContext } from '../Mechanic';
 import type { Fight } from './Fight';
 
-export const MINI_BOSS_ACCENT = '#ffcf3f';
+const MINI_BOSS_ACCENT = '#ffcf3f';
 const LAST_HIT = 1;
 const FANFARE = { midis: [72, 76, 79, 84], spacing: 0.08, decay: 0.5 } as const;
 

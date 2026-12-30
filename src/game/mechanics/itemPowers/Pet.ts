@@ -70,10 +70,8 @@ export class Pet implements Mechanic {
   }
 
   dispose(): void {
-    for (const object of [this.follower.object, this.bolt.object]) {
-      object.removeFromParent();
-      disposeObject(object);
-    }
+    disposeObject(this.follower.object);
+    disposeObject(this.bolt.object);
   }
 
   private advance(strike: Strike, delta: number): void {

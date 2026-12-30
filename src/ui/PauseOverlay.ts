@@ -1,11 +1,12 @@
 import type { KeyStats } from '../course/keyStats';
 import { formatParts } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
-import { el, icon } from './dom';
+import { el } from './dom';
+import { icon } from './icons';
 import { keyHeatmap } from './KeyHeatmap';
 import { createOverlay, onShortcutKeys, type Overlay } from './overlay';
 import { settingsTextButton } from './settingsParts';
-import { ESCAPE_LABEL, primaryHint } from './shortcutHint';
+import { ESCAPE_LABEL, primaryButton } from './shortcutHint';
 
 export interface PauseActions {
   readonly onResume: () => void;
@@ -17,12 +18,7 @@ export function pauseOverlay(actions: PauseActions, keyStats: KeyStats): Overlay
   const { onResume, onSettings, onEnd } = actions;
   const t = i18n.t;
   const escapeKey = el('kbd', { class: 'kbd', text: ESCAPE_LABEL });
-  const resume = el(
-    'button',
-    { class: 'button button-primary button-large', type: 'button', onClick: onResume },
-    `▶ ${t.features.touch.resume}`,
-    primaryHint(),
-  );
+  const resume = primaryButton(`▶ ${t.features.touch.resume}`, onResume);
   return createOverlay(
     el(
       'div',

@@ -1,5 +1,5 @@
 import { Boss } from '../../Boss';
-import type { Enemy } from '../../Enemy';
+import { nearestFirst, type Enemy } from '../../Enemy';
 import type { Phase } from '../../RunPlan';
 import { SpecialEnemy } from '../enemyTypes/SpecialEnemy';
 import { isPowerEnemy } from '../powerWords/PowerEnemy';
@@ -15,16 +15,14 @@ export function isOpen(enemy: Enemy): boolean {
 }
 
 export function nearestOf(enemies: readonly Enemy[]): Enemy | undefined {
-  return [...enemies]
-    .sort((first, second) => first.distanceToCenter - second.distanceToCenter)
-    .at(0);
+  return nearestFirst(enemies).at(0);
 }
 
 export function nearestOpenEnemy(enemies: readonly Enemy[]): Enemy | undefined {
   return nearestOf(enemies.filter(isOpen));
 }
 
-export function isThreat(enemy: Enemy): boolean {
+function isThreat(enemy: Enemy): boolean {
   if (isPowerEnemy(enemy)) return false;
   return !(enemy instanceof SpecialEnemy && enemy.isHarmless);
 }

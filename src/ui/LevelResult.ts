@@ -2,14 +2,19 @@ import { MAX_STARS, accuracyPercent, starThresholdPercents } from '../course/sco
 import type { GameResult } from '../game/Game';
 import { format } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
-import { el, icon } from './dom';
 import { ResultKeys } from './mastery';
 import type { Overlay } from './overlay';
 import { resultOverlay, statTile, type ResultActions, type ResultRewards } from './ResultOverlay';
 import type { OpenShop } from './resultTreasures';
+import { starMarks } from './starMarks';
 
 const STAR_INTRO_MS = 240;
 const STAR_STAGGER_MS = 220;
+const STARS_ROW = {
+  className: 'stars-row',
+  delayMs: STAR_INTRO_MS,
+  staggerMs: STAR_STAGGER_MS,
+};
 const COUNTER_START_MS = STAR_INTRO_MS + MAX_STARS * STAR_STAGGER_MS;
 const PLAIN_BUTTON_CLASS = 'button';
 
@@ -30,7 +35,7 @@ export function levelResult(
   return resultOverlay({
     mood: result.won ? 'won' : 'lost',
     title: result.won ? t.levelComplete : t.levelFailed,
-    badge: starsRow(stars),
+    badge: starMarks(stars, STARS_ROW),
     hint: result.won ? starsHint() : t.retryHint,
     tiles: [
       statTile(t.score, result.score),
@@ -49,18 +54,6 @@ export function levelResult(
 function starsHint(): string {
   const [one, two, three] = starThresholdPercents();
   return format(i18n.t.starsHint, { one, two, three });
-}
-
-function starsRow(stars: number): HTMLElement {
-  return el(
-    'div',
-    { class: 'stars-row', 'aria-label': `${stars} / ${MAX_STARS}` },
-    ...Array.from({ length: MAX_STARS }, (_, index) => {
-      const star = icon('star', index < stars ? 'star is-earned' : 'star');
-      star.style.setProperty('--delay', `${STAR_INTRO_MS + index * STAR_STAGGER_MS}ms`);
-      return star;
-    }),
-  );
 }
 
 function resultActions(stars: number, actions: Actions): ResultActions {

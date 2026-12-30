@@ -1,19 +1,13 @@
+import { FULL_TURN } from '../../angles';
+import { mulberry32 } from '../../mulberry32';
+
 const UINT32_RANGE = 4294967296;
-const MULBERRY_INCREMENT = 0x6d2b79f5;
 
 export class Rng {
-  private state: number;
+  readonly next: () => number;
 
   constructor(seed: number) {
-    this.state = seed >>> 0;
-  }
-
-  next(): number {
-    this.state = (this.state + MULBERRY_INCREMENT) >>> 0;
-    let value = this.state;
-    value = Math.imul(value ^ (value >>> 15), value | 1);
-    value ^= value + Math.imul(value ^ (value >>> 7), value | 61);
-    return ((value ^ (value >>> 14)) >>> 0) / UINT32_RANGE;
+    this.next = mulberry32(seed);
   }
 
   range(min: number, max: number): number {
@@ -33,7 +27,7 @@ export class Rng {
   }
 
   angle(): number {
-    return this.next() * Math.PI * 2;
+    return this.next() * FULL_TURN;
   }
 
   seed(): number {

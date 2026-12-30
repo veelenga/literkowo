@@ -14,7 +14,8 @@ import { keySetById, type KeySet } from '../../arena/keySets';
 import { format } from '../../i18n/format';
 import { i18n } from '../../i18n/i18n';
 import type { Profile } from '../../profiles/Profile';
-import { el, svg } from '../dom';
+import { SECONDS_PER_MINUTE } from '../../units';
+import { el } from '../dom';
 import { xpBar } from '../progression';
 import { primaryButton } from '../shortcutHint';
 import { medalName } from './arenaParts';
@@ -29,9 +30,6 @@ export interface DailyCardView {
 }
 
 const FAMILY_SIZE = 2;
-const DAILY_ICON_PATH =
-  'M7 2.5h2v2h6v-2h2v2h2.5A1.5 1.5 0 0 1 21 6v13.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 19.5V6a1.5 1.5 0 0 1 1.5-1.5H7zM5 9v10h14V9zm7 1.4 1.3 2.6 2.8.4-2 2 .5 2.8-2.6-1.4-2.6 1.4.5-2.8-2-2 2.8-.4z';
-const SECONDS_PER_MINUTE = 60;
 const FIRST_MINUTE = 1;
 const BOARD_SEPARATOR = ', ';
 
@@ -65,21 +63,13 @@ export function dailyCard(view: DailyCardView, onPlay: (keySet: KeySet) => void)
   );
 }
 
-export function formatName({ id }: Pick<DailyFormat, 'id'>): string {
+function formatName({ id }: Pick<DailyFormat, 'id'>): string {
   return i18n.t.features.daily.formats[id].name;
 }
 
 export function minutesText(seconds: number): string {
   const minutes = i18n.t.features.daily.minutes;
   return minutes[Math.round(seconds / SECONDS_PER_MINUTE) - FIRST_MINUTE] ?? minutes[0];
-}
-
-export function dailyIcon(className: string): SVGSVGElement {
-  return svg(
-    'svg',
-    { viewBox: '0 0 24 24', class: className, 'aria-hidden': 'true' },
-    svg('path', { d: DAILY_ICON_PATH, 'fill-rule': 'evenodd' }),
-  );
 }
 
 function infoLine(

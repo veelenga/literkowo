@@ -23,7 +23,7 @@ const FREE_PRICE = '0';
 const PRICE_CURRENCY = 'PLN';
 const KEYWORD_SEPARATOR = ', ';
 
-export interface ImageObject {
+interface ImageObject {
   readonly '@type': 'ImageObject';
   readonly url: string;
   readonly width: number;

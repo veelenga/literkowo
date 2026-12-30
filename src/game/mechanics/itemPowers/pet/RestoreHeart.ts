@@ -1,26 +1,23 @@
 import * as THREE from 'three';
 import type { PetPower } from '../../../../course/powers';
-import type { Phase } from '../../../RunPlan';
-import type { Mechanic, MechanicContext } from '../../Mechanic';
+import type { MechanicContext } from '../../Mechanic';
 import { powerCallout } from '../callouts';
-import { Charges } from '../Charges';
 import type { Pet } from '../Pet';
 import type { TroubleWatch } from '../TroubleWatch';
+import { ChargedPower } from './ChargedPower';
 
 const HEART_COLOR = new THREE.Color(0xff6b8a);
 const HEART_LIFT = 1.2;
 const HEART_CHIMES = { midis: [72, 79, 84, 91], spacing: 0.08, decay: 0.5 } as const;
 
-export class RestoreHeart implements Partial<Mechanic> {
-  private readonly charges: Charges;
-
+export class RestoreHeart extends ChargedPower {
   constructor(
     power: PetPower,
     private readonly pet: Pet,
     private readonly context: MechanicContext,
     private readonly trouble: TroubleWatch,
   ) {
-    this.charges = new Charges(power.strength);
+    super(power.strength);
   }
 
   update(): void {
@@ -29,10 +26,6 @@ export class RestoreHeart implements Partial<Mechanic> {
     if (!this.context.restoreLife()) return;
     this.charges.use();
     this.celebrate();
-  }
-
-  onPhaseChange(phase: Phase): void {
-    this.charges.refillFor(phase);
   }
 
   private celebrate(): void {

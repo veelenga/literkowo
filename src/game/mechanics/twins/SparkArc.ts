@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { disposeObject } from '../../disposal';
+import { glowLine, type GlowLine } from '../../effects/glowLine';
 import { withLuminance } from '../../effects/luminance';
 
-export const MAX_LINKS = 3;
+const MAX_LINKS = 3;
 
 const SEGMENTS_PER_LINK = 8;
 const CAPACITY = MAX_LINKS * SEGMENTS_PER_LINK + 1;
@@ -14,34 +15,18 @@ const STRANDS = [
   { color: 0x5ef2e0, luminance: 2.2, jitterShare: 1 },
 ] as const;
 
-type ArcLine = THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
-
-function createStrand(color: number, luminance: number): ArcLine {
-  const geometry = new THREE.BufferGeometry();
-  const positions = new THREE.BufferAttribute(new Float32Array(CAPACITY * 3), 3);
-  positions.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('position', positions);
-  const material = new THREE.LineBasicMaterial({
-    color: withLuminance(new THREE.Color(color), luminance),
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const line = new THREE.Line(geometry, material);
-  line.frustumCulled = false;
-  line.visible = false;
-  return line;
-}
-
 export class SparkArc {
   readonly group = new THREE.Group();
-  private readonly strands = STRANDS.map(({ color, luminance }) => createStrand(color, luminance));
+  private readonly strands = STRANDS.map(({ color, luminance }) =>
+    glowLine(CAPACITY, withLuminance(new THREE.Color(color), luminance)),
+  );
   private readonly anchors: THREE.Vector3[] = [];
   private readonly point = new THREE.Vector3();
   private age = LIFETIME;
 
   constructor() {
     this.group.add(...this.strands);
+    this.strands.forEach((strand) => (strand.visible = false));
   }
 
   get isVisible(): boolean {
@@ -64,7 +49,6 @@ export class SparkArc {
   }
 
   dispose(): void {
-    this.group.removeFromParent();
     disposeObject(this.group);
   }
 
@@ -77,7 +61,7 @@ export class SparkArc {
     });
   }
 
-  private trace(strand: ArcLine, jitterShare: number): void {
+  private trace(strand: GlowLine, jitterShare: number): void {
     const positions = strand.geometry.getAttribute('position');
     const links = this.anchors.length - 1;
     for (let link = 0; link < links; link += 1) {

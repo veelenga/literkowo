@@ -11,7 +11,7 @@ import {
 } from './shop';
 import { levelProgress, rankStartLevel, type RankId } from './xp';
 
-export const LOCKED_STATES = ['tooExpensive', 'rankLocked', 'arenaLocked'] as const;
+const LOCKED_STATES = ['tooExpensive', 'rankLocked', 'arenaLocked'] as const;
 
 export type LockedState = (typeof LOCKED_STATES)[number];
 export type ItemState = 'equipped' | 'owned' | 'buyable' | 'claimable' | LockedState;
@@ -34,15 +34,15 @@ const INVENTORY_LISTS: Readonly<Record<ItemKind, InventoryList>> = {
 
 const AVAILABLE_STATES: readonly ItemState[] = ['buyable', 'claimable'];
 
-export function ownedIds(inventory: Inventory, kind: ItemKind): readonly string[] {
+function ownedIds(inventory: Inventory, kind: ItemKind): readonly string[] {
   return inventory[INVENTORY_LISTS[kind]];
 }
 
-export function owns(inventory: Inventory, item: ShopItem): boolean {
+function owns(inventory: Inventory, item: ShopItem): boolean {
   return ownedIds(inventory, item.kind).includes(item.id);
 }
 
-export function isEquipped(profile: Profile, item: ShopItem): boolean {
+function isEquipped(profile: Profile, item: ShopItem): boolean {
   if (item.kind === 'skin') return profile.avatar === item.id;
   return profile.equipped[item.kind] === item.id;
 }
@@ -53,7 +53,7 @@ export function itemState(profile: Profile, item: ShopItem): ItemState {
   return lockedState(profile, item.unlock);
 }
 
-export function hasRank(xp: number, rank: RankId): boolean {
+function hasRank(xp: number, rank: RankId): boolean {
   return levelProgress(xp).level >= rankStartLevel(rank);
 }
 

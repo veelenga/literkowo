@@ -1,4 +1,4 @@
-export const FINGERS = [
+const FINGERS = [
   'leftPinky',
   'leftRing',
   'leftMiddle',
@@ -24,7 +24,7 @@ const FINGER_KEYS: Record<Finger, string> = {
   thumb: ' ',
 };
 
-export const POLISH_BASE_KEY: Record<string, string> = {
+const POLISH_BASE_KEY: Record<string, string> = {
   ą: 'a',
   ć: 'c',
   ę: 'e',

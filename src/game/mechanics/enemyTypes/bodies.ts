@@ -1,18 +1,29 @@
 import * as THREE from 'three';
 import { createAssetCache } from '../../assetCache';
 import type { EnemyBody } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
-import type { BobMotion } from '../../effects/enemyStyles';
+import { blockAssembly, chunkyBlock, type Block, type Triple } from '../../effects/chunkyGeometry';
+import { STILL, type BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
 
-const JUMPER_HOVER = 0.38;
+export interface BlockBody {
+  readonly name: string;
+  readonly blocks: readonly Block[];
+  readonly core: Triple;
+  readonly shellShade: number;
+  readonly shellOpacity: number;
+  readonly hoverHeight: number;
+  readonly labelHeight?: number;
+  readonly bob: BobMotion;
+  readonly facesViewer?: boolean;
+  readonly sparkCount?: number;
+  readonly face?: FaceSpec;
+}
+
 export const BALLOON_HOVER = 0.9;
 export const BAT_HEIGHT = 2.5;
-const SWARM_HOVER = 1.05;
 export const BALLOON_KNOT_DROP = 0.56;
 export const BAT_SHOULDER = 0.17;
 
-const STILL: BobMotion = { speed: 0, height: 0, ripple: 0 };
 const BALLOON_BOB: BobMotion = { speed: 1.6, height: 0.12, ripple: 0.25 };
 const BAT_BOB: BobMotion = { speed: 5, height: 0.14, ripple: 0.2 };
 const SWARM_BOB: BobMotion = { speed: 3.2, height: 0.12, ripple: 0.5 };
@@ -65,6 +76,49 @@ const BAT_FACE: FaceSpec = {
   blinks: true,
 };
 
+export const JUMPER_BODY: BlockBody = {
+  name: 'jumper',
+  blocks: SLIME,
+  core: [0.3, 0.22, 0.3],
+  shellShade: 0.95,
+  shellOpacity: 0.74,
+  hoverHeight: 0.38,
+  labelHeight: 1.55,
+  bob: STILL,
+  face: SLIME_FACE,
+};
+export const BALLOON_BODY: BlockBody = {
+  name: 'balloon',
+  blocks: BALLOON,
+  core: [0.2, 0.2, 0.2],
+  shellShade: 1,
+  shellOpacity: 0.94,
+  hoverHeight: BALLOON_HOVER,
+  bob: BALLOON_BOB,
+};
+export const BAT_BODY: BlockBody = {
+  name: 'bat',
+  blocks: BAT_TORSO,
+  core: [0.16, 0.16, 0.16],
+  shellShade: 0.32,
+  shellOpacity: 0.96,
+  hoverHeight: BAT_HEIGHT,
+  labelHeight: 3.25,
+  bob: BAT_BOB,
+  face: BAT_FACE,
+};
+export const SWARM_BODY: BlockBody = {
+  name: 'swarm',
+  blocks: [{ size: [0.26, 0.26, 0.26] }],
+  core: [0.12, 0.12, 0.12],
+  shellShade: 1,
+  shellOpacity: 0.4,
+  hoverHeight: 1.05,
+  labelHeight: 2.2,
+  bob: SWARM_BOB,
+  facesViewer: false,
+};
+
 const geometries = createAssetCache<THREE.BufferGeometry>();
 
 export function cachedGeometry(
@@ -74,52 +128,22 @@ export function cachedGeometry(
   return geometries.get(key, build);
 }
 
-export function jumperBody(): EnemyBody {
+export function blockBody({
+  name,
+  blocks,
+  core,
+  hoverHeight,
+  bob,
+  facesViewer = true,
+  sparkCount = 0,
+  ...look
+}: BlockBody): EnemyBody {
   return {
-    shell: cachedGeometry('jumper-shell', () => blockAssembly(SLIME)),
-    core: cachedGeometry('jumper-core', () => chunkyBlock(0.3, 0.22, 0.3)),
-    shellShade: 0.95,
-    shellOpacity: 0.74,
-    motion: { hoverHeight: JUMPER_HOVER, bob: STILL, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: SLIME_FACE,
-  };
-}
-
-export function balloonBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('balloon-shell', () => blockAssembly(BALLOON)),
-    core: cachedGeometry('balloon-core', () => chunkyBlock(0.2, 0.2, 0.2)),
-    shellShade: 1,
-    shellOpacity: 0.94,
-    motion: { hoverHeight: BALLOON_HOVER, bob: BALLOON_BOB, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-  };
-}
-
-export function batBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('bat-shell', () => blockAssembly(BAT_TORSO)),
-    core: cachedGeometry('bat-core', () => chunkyBlock(0.16, 0.16, 0.16)),
-    shellShade: 0.32,
-    shellOpacity: 0.96,
-    motion: { hoverHeight: BAT_HEIGHT, bob: BAT_BOB, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: BAT_FACE,
-  };
-}
-
-export function swarmBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('swarm-shell', () => chunkyBlock(0.26, 0.26, 0.26)),
-    core: cachedGeometry('swarm-core', () => chunkyBlock(0.12, 0.12, 0.12)),
-    shellShade: 1,
-    shellOpacity: 0.4,
-    motion: { hoverHeight: SWARM_HOVER, bob: SWARM_BOB, facesViewer: false },
-    sparkCount: 0,
+    ...look,
+    shell: cachedGeometry(`${name}-shell`, () => blockAssembly(blocks)),
+    core: cachedGeometry(`${name}-core`, () => chunkyBlock(...core)),
+    motion: { hoverHeight, bob, facesViewer },
+    sparkCount,
     hasTrail: false,
   };
 }

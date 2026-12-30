@@ -24,18 +24,16 @@ interface Footprint extends Spot {
 }
 
 const ATTEMPTS_PER_SPOT = 24;
-const DEFAULT_CELL = 2;
+const CELL_SIZE = 2;
 
 export class Occupancy {
   private readonly cells = new Map<string, Footprint[]>();
   private largest = 0;
 
-  constructor(private readonly cellSize = DEFAULT_CELL) {}
-
   fits(x: number, z: number, radius: number): boolean {
-    const reach = Math.ceil((radius + this.largest) / this.cellSize);
-    const ci = Math.floor(x / this.cellSize);
-    const cj = Math.floor(z / this.cellSize);
+    const reach = Math.ceil((radius + this.largest) / CELL_SIZE);
+    const ci = Math.floor(x / CELL_SIZE);
+    const cj = Math.floor(z / CELL_SIZE);
     for (let i = ci - reach; i <= ci + reach; i += 1) {
       for (let j = cj - reach; j <= cj + reach; j += 1) {
         const blocked = this.cells
@@ -48,7 +46,7 @@ export class Occupancy {
   }
 
   reserve(x: number, z: number, radius: number): void {
-    const key = `${Math.floor(x / this.cellSize)}:${Math.floor(z / this.cellSize)}`;
+    const key = `${Math.floor(x / CELL_SIZE)}:${Math.floor(z / CELL_SIZE)}`;
     const bucket = this.cells.get(key) ?? [];
     bucket.push({ x, z, radius });
     this.cells.set(key, bucket);

@@ -124,7 +124,6 @@ export class HeroStrikes implements Mechanic {
   }
 
   dispose(): void {
-    this.root.removeFromParent();
     disposeObject(this.root);
   }
 

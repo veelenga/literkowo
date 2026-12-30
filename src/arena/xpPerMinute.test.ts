@@ -3,7 +3,9 @@ import { levelPlan } from '../game/LevelPlan';
 import type { RunPhase, RunPlan } from '../game/RunPlan';
 import { RunRewards } from '../game/RunRewards';
 import { SessionStats } from '../game/SessionStats';
+import { mulberry32 } from '../mulberry32';
 import { WORD_LANGUAGES, type WordLanguage } from '../profiles/Profile';
+import { SECONDS_PER_MINUTE } from '../units';
 import { DIFFICULTIES, type ArenaDifficulty } from './difficulty';
 import { XP_RATE_CAP } from './economy';
 import { endlessPlan } from './endlessPlan';
@@ -17,7 +19,6 @@ const WARMUP_LETTERS = 1;
 const ACCURACIES = [0.93, 0.95, 0.97];
 const SAMPLES = 40;
 const MAX_WAVES = 60;
-const SECONDS_PER_MINUTE = 60;
 const SEED = 20261015;
 
 type Random = () => number;
@@ -25,16 +26,6 @@ type Random = () => number;
 interface RunTally {
   xp: number;
   seconds: number;
-}
-
-function seeded(seed: number): Random {
-  let state = seed;
-  return () => {
-    state = (state + 0x6d2b79f5) | 0;
-    let value = Math.imul(state ^ (state >>> 15), 1 | state);
-    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 function between(min: number, max: number, random: Random): number {
@@ -89,7 +80,7 @@ function practiceLevelOf(keySet: KeySet) {
 
 function courseRate(keySet: KeySet, language: WordLanguage, accuracy: number): number {
   const plan = levelPlan(practiceLevelOf(keySet), language);
-  const random = seeded(SEED);
+  const random = mulberry32(SEED);
   let xp = 0;
   let seconds = 0;
   for (let sample = 0; sample < SAMPLES; sample += 1) {
@@ -105,7 +96,7 @@ function courseRate(keySet: KeySet, language: WordLanguage, accuracy: number): n
 
 function arenaRates(keySet: KeySet, difficulty: ArenaDifficulty, accuracy: number): number[] {
   const plan = endlessPlan({ keySet, difficulty });
-  const random = seeded(SEED);
+  const random = mulberry32(SEED);
   const totals: RunTally[] = Array.from({ length: MAX_WAVES }, () => ({ xp: 0, seconds: 0 }));
   for (let sample = 0; sample < SAMPLES; sample += 1) {
     const typist = new Typist(plan, accuracy, random);

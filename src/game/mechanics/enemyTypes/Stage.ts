@@ -1,8 +1,8 @@
 import * as THREE from 'three';
 import { disposeObject } from '../../disposal';
 import type { Enemy } from '../../Enemy';
-import { softGlowTexture } from '../../effects/glowAssets';
-import { PulsePool, type PulseSettings, type PulseVisual } from '../../effects/PulsePool';
+import { glowSprite } from '../../effects/glowAssets';
+import { PulsePool, type PulseSettings } from '../../effects/PulsePool';
 import type { AnnounceStyle, MechanicContext } from '../Mechanic';
 import { SOUNDS, type SoundCue } from './sounds';
 import type { SpecialHost } from './SpecialEnemy';
@@ -49,21 +49,12 @@ const SPARK: PulseSettings = {
   tint: { luminance: 2.2, whiteBlend: 0.35 },
 };
 
-function puffVisual(blending: THREE.Blending): () => PulseVisual {
-  return () => {
-    const material = new THREE.SpriteMaterial({
-      map: softGlowTexture(),
-      blending,
-      depthWrite: false,
-    });
-    return { object: new THREE.Sprite(material), material };
-  };
-}
-
 export class Stage implements SpecialHost {
   private readonly root = new THREE.Group();
-  private readonly dustPuffs = new PulsePool(DUST, puffVisual(THREE.NormalBlending));
-  private readonly sparks = new PulsePool(SPARK, puffVisual(THREE.AdditiveBlending));
+  private readonly dustPuffs = new PulsePool(DUST, () =>
+    glowSprite({ blending: THREE.NormalBlending }),
+  );
+  private readonly sparks = new PulsePool(SPARK, () => glowSprite());
   private readonly tumbles = new Tumbles();
   private readonly scatter = new THREE.Vector3();
 
@@ -147,7 +138,6 @@ export class Stage implements SpecialHost {
 
   dispose(): void {
     this.tumbles.dispose();
-    this.root.removeFromParent();
     disposeObject(this.root);
   }
 

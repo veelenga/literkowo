@@ -1,12 +1,11 @@
 import * as THREE from 'three';
-import { softGlowTexture } from '../../../effects/glowAssets';
+import { glowSprite } from '../../../effects/glowAssets';
+import { glowLine, type GlowLine } from '../../../effects/glowLine';
 import { traceJaggedPath } from '../../../effects/jaggedPath';
-import { withLuminance } from '../../../effects/luminance';
-
-type BoltLine = THREE.Line<THREE.BufferGeometry, THREE.LineBasicMaterial>;
+import { withLuminance, WHITE } from '../../../effects/luminance';
 
 interface Bolt {
-  readonly strands: BoltLine[];
+  readonly strands: GlowLine[];
   readonly flash: THREE.Sprite;
   age: number;
 }
@@ -14,6 +13,7 @@ interface Bolt {
 const POOL_SIZE = 6;
 const STRANDS = 3;
 const SEGMENTS = 14;
+const POINTS = SEGMENTS + 1;
 const SKY_HEIGHT = 16;
 const SKY_DRIFT = 2.5;
 const JITTER = 0.7;
@@ -28,13 +28,12 @@ const FLASH_START_SCALE = 0.4;
 const FLASH_WHITENESS = 0.5;
 const CORE_WHITENESS = 0.7;
 const FLASH_LUMINANCE = 3;
-const WHITE = new THREE.Color(0xffffff);
 
 export class Lightning {
   readonly group = new THREE.Group();
   private readonly bolts: Bolt[];
   private readonly path: THREE.Vector3[] = Array.from(
-    { length: SEGMENTS + 1 },
+    { length: POINTS },
     () => new THREE.Vector3(),
   );
   private cursor = 0;
@@ -77,7 +76,7 @@ export class Lightning {
     traceJaggedPath(this.path, top, target, JITTER);
   }
 
-  private drawStrand(strand: BoltLine, spread: number): void {
+  private drawStrand(strand: GlowLine, spread: number): void {
     const positions = strand.geometry.getAttribute('position');
     this.path.forEach((point, index) => {
       const ends = index === 0 || index === SEGMENTS ? 0 : spread;
@@ -89,7 +88,6 @@ export class Lightning {
       );
     });
     positions.needsUpdate = true;
-    strand.geometry.computeBoundingSphere();
   }
 
   private fade(bolt: Bolt): void {
@@ -112,9 +110,12 @@ export class Lightning {
 
   private createBolt(color: THREE.Color): Bolt {
     const strands = Array.from({ length: STRANDS }, (_, index) =>
-      createStrand(index === 0 ? coreColor(color) : strandColor(color)),
+      glowLine(POINTS, index === 0 ? coreColor(color) : strandColor(color)),
     );
-    const flash = createFlash(color);
+    const flash = glowSprite({
+      color: withLuminance(color.clone().lerp(WHITE, FLASH_WHITENESS), FLASH_LUMINANCE),
+      depthTest: false,
+    });
     this.group.add(...strands, flash);
     const bolt = { strands, flash, age: 0 };
     this.show(bolt, false);
@@ -128,32 +129,4 @@ function coreColor(color: THREE.Color): THREE.Color {
 
 function strandColor(color: THREE.Color): THREE.Color {
   return withLuminance(color.clone(), STRAND_LUMINANCE);
-}
-
-function createStrand(color: THREE.Color): BoltLine {
-  const geometry = new THREE.BufferGeometry();
-  const positions = new THREE.BufferAttribute(new Float32Array((SEGMENTS + 1) * 3), 3);
-  positions.setUsage(THREE.DynamicDrawUsage);
-  geometry.setAttribute('position', positions);
-  const material = new THREE.LineBasicMaterial({
-    color,
-    transparent: true,
-    depthWrite: false,
-    blending: THREE.AdditiveBlending,
-  });
-  const line = new THREE.Line(geometry, material);
-  line.frustumCulled = false;
-  return line;
-}
-
-function createFlash(color: THREE.Color): THREE.Sprite {
-  const material = new THREE.SpriteMaterial({
-    map: softGlowTexture(),
-    color: withLuminance(color.clone().lerp(WHITE, FLASH_WHITENESS), FLASH_LUMINANCE),
-    blending: THREE.AdditiveBlending,
-    transparent: true,
-    depthWrite: false,
-    depthTest: false,
-  });
-  return new THREE.Sprite(material);
 }

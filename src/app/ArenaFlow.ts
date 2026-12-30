@@ -6,17 +6,15 @@ import { formatOn, type DailyFormat } from '../arena/formats';
 import type { KeySet } from '../arena/keySets';
 import { recordEndlessRun, type EndlessAttempt, type EndlessOutcome } from '../arena/progress';
 import { systemClock, todayOf, type Clock } from '../arena/week';
-import { practiceDay } from '../course/keyStats';
 import type { GameResult } from '../game/Game';
 import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
 import { arenaResult, type ArenaRunSummary } from '../ui/arena/ArenaResult';
 import { ArenaScreen, type ArenaMode } from '../ui/arena/ArenaScreen';
 import { dailyResult } from '../ui/arena/DailyResult';
-import type { Overlay } from '../ui/overlay';
-import type { ShopExit, ShopTab } from '../ui/ShopScreen';
+import type { ShopTab } from '../ui/ShopScreen';
 import { earnedOf } from './earned';
-import type { GameRun } from './GameRun';
+import type { FlowHost } from './flowHost';
 import { runCoinsOf, runTotalsOf } from './runTotals';
 
 export interface Screen {
@@ -24,14 +22,8 @@ export interface Screen {
   dispose(): void;
 }
 
-export interface ArenaHost {
+export interface ArenaHost extends FlowHost {
   showMenu(create: () => Screen): void;
-  showMap(profile: Profile): void;
-  showShop(profile: Profile, exit: ShopExit, tab?: ShopTab): void;
-  startRun(profile: Profile, run: GameRun): void;
-  openOverlay(overlay: Overlay): void;
-  dismissThen(next: () => void): () => void;
-  save(profile: Profile): Profile;
   profiles(): readonly Profile[];
   startTest(profile: Profile): void;
 }
@@ -157,7 +149,7 @@ function summaryOf(
     wavesCleared: result.phasesCleared,
     medal: outcome.medal,
     newRecord: outcome.newBestWave,
-    earned: earnedOf(before, after, result.xp, outcome.payout.total),
+    earned: earnedOf(before, after, result.xp, outcome.coins),
   };
 }
 
@@ -168,7 +160,7 @@ function endlessAttemptOf(choice: ArenaChoice, result: GameResult): EndlessAttem
     ...choice,
     wavesCleared: result.phasesCleared,
     accuracy: result.accuracy,
-    date: practiceDay(new Date()),
+    date: todayOf(),
   };
 }
 

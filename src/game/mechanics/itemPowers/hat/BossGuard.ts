@@ -40,7 +40,6 @@ export class BossGuard implements Partial<Mechanic> {
   }
 
   dispose(): void {
-    this.bubble.group.removeFromParent();
     disposeObject(this.bubble.group);
   }
 

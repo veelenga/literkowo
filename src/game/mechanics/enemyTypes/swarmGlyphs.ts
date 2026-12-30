@@ -1,5 +1,7 @@
+import { FULL_TURN } from '../../../angles';
+import { systemRandom } from '../../../random';
 import { el } from '../../../ui/dom';
-import type { LabelMode } from '../../Enemy';
+import { MASK_CHAR, type LabelMode } from '../../Enemy';
 
 export interface GlyphSpot {
   readonly x: number;
@@ -12,21 +14,21 @@ export const NEXT_CLASS = 'is-next';
 
 const SPREAD = { x: 2.3, y: 1.15 };
 const ANGLE_JITTER = 0.35;
-const FULL_TURN = Math.PI * 2;
-const MASK_CHAR = '•';
 const UNIT = 'em';
 const GLYPH_X = '--glyph-x';
 const GLYPH_Y = '--glyph-y';
 
-export function scatterGlyphs(count: number, random: () => number = Math.random): GlyphSpot[] {
+export function scatterGlyphs(count: number): GlyphSpot[] {
   const angles = Array.from(
     { length: count },
-    (_, index) => (index / count) * FULL_TURN + (random() - 0.5) * ANGLE_JITTER,
+    (_, index) => (index / count) * FULL_TURN + (Math.random() - 0.5) * ANGLE_JITTER,
   );
-  return shuffle(angles, random).map((angle) => ({
-    x: Math.cos(angle) * SPREAD.x,
-    y: Math.sin(angle) * SPREAD.y,
-  }));
+  return systemRandom()
+    .shuffle(angles)
+    .map((angle) => ({
+      x: Math.cos(angle) * SPREAD.x,
+      y: Math.sin(angle) * SPREAD.y,
+    }));
 }
 
 export function glyphElements(
@@ -49,13 +51,4 @@ function glyphClasses(index: number, popped: number): string {
   if (index < popped) return `${GLYPH_CLASS} ${DONE_CLASS}`;
   if (index === popped) return `${GLYPH_CLASS} ${NEXT_CLASS}`;
   return GLYPH_CLASS;
-}
-
-function shuffle<T>(items: readonly T[], random: () => number): T[] {
-  const shuffled = [...items];
-  for (let index = shuffled.length - 1; index > 0; index -= 1) {
-    const swap = Math.floor(random() * (index + 1));
-    [shuffled[index], shuffled[swap]] = [shuffled[swap], shuffled[index]];
-  }
-  return shuffled;
 }

@@ -37,6 +37,7 @@ import {
 } from './devShortcut';
 import { ArenaFlow, type Screen } from './ArenaFlow';
 import { CourseFlow } from './CourseFlow';
+import { visitShopFromMap, type FlowHost } from './flowHost';
 import type { GameRun } from './GameRun';
 import { loadGameModule, prefetchGameModule, type GameModule } from './gameModule';
 import { PageAttention } from './PageAttention';
@@ -63,34 +64,27 @@ export class App {
   private readonly screen = el('div', { class: 'app-screen' });
   private readonly overlays: OverlaySlot;
   private readonly attention = new PageAttention((away) => this.onAttentionChange(away));
-  private readonly arena = new ArenaFlow({
-    showMenu: (create) => this.showMenu(create),
+  private readonly host: FlowHost = {
     showMap: (profile) => this.showMap(profile),
     showShop: (profile, exit, tab) => this.showShop(profile, exit, tab),
     startRun: (profile, run) => this.startRun(profile, run),
     openOverlay: (overlay) => this.overlays.open(overlay),
     dismissThen: (next) => this.dismissThen(next),
     save: (profile) => this.save(profile),
+  };
+  private readonly arena = new ArenaFlow({
+    ...this.host,
+    showMenu: (create) => this.showMenu(create),
     profiles: () => this.store.all(),
     startTest: (profile) => this.placement.start(profile),
   });
   private readonly course = new CourseFlow({
-    showMap: (profile) => this.showMap(profile),
-    showShop: (profile, exit, tab) => this.showShop(profile, exit, tab),
-    startRun: (profile, run) => this.startRun(profile, run),
+    ...this.host,
     clearScreen: () => this.leaveScreen(),
-    openOverlay: (overlay) => this.overlays.open(overlay),
-    dismissThen: (next) => this.dismissThen(next),
-    save: (profile) => this.save(profile),
   });
   private readonly placement = new PlacementFlow({
-    showMap: (profile) => this.showMap(profile),
+    ...this.host,
     showArena: (profile) => this.showArena(profile),
-    showShop: (profile, exit, tab) => this.showShop(profile, exit, tab),
-    startRun: (profile, run) => this.startRun(profile, run),
-    openOverlay: (overlay) => this.overlays.open(overlay),
-    dismissThen: (next) => this.dismissThen(next),
-    save: (profile) => this.save(profile),
   });
   private game: Game | undefined;
   private run: GameRun | undefined;
@@ -131,20 +125,20 @@ export class App {
   }
 
   private showProfiles(): void {
-    this.leaveScreen();
-    const screen = new ProfileScreen(this.store, {
-      onPlay: (profile) => {
-        sfx.unlock();
-        this.showMap(profile);
-      },
-      onSettings: () => this.showSettings(() => this.showProfiles()),
-      onPlacement: (profile) => {
-        sfx.unlock();
-        this.placement.offer(profile, () => undefined);
-      },
-    });
-    this.showScreen(screen.element);
-    this.disposeScreen = () => screen.dispose();
+    this.openScreen(
+      () =>
+        new ProfileScreen(this.store, {
+          onPlay: (profile) => {
+            sfx.unlock();
+            this.showMap(profile);
+          },
+          onSettings: () => this.showSettings(() => this.showProfiles()),
+          onPlacement: (profile) => {
+            sfx.unlock();
+            this.placement.offer(profile, () => undefined);
+          },
+        }),
+    );
   }
 
   private showMap(shown: Profile): void {
@@ -154,7 +148,7 @@ export class App {
         new WorldMap(profile, {
           onPlay: (level) => this.course.open(profile, level),
           onSwitchPlayer: () => this.showProfiles(),
-          onShop: () => this.showShop(profile, this.backToMap()),
+          onShop: () => visitShopFromMap(this.host, profile),
           onArena: () => this.showArena(profile),
           onSettings: () => this.showSettings(() => this.showMap(profile), profile),
         }),
@@ -166,9 +160,13 @@ export class App {
   }
 
   private showMenu(create: () => Screen): void {
-    this.leaveScreen();
+    this.openScreen(create);
     music.stop();
     prefetchGameModule();
+  }
+
+  private openScreen(create: () => Screen): void {
+    this.leaveScreen();
     const screen = create();
     this.showScreen(screen.element);
     this.disposeScreen = () => screen.dispose();
@@ -187,18 +185,8 @@ export class App {
   }
 
   private showShop(profile: Profile, exit: ShopExit, tab?: ShopTab): void {
-    this.leaveScreen();
-    const shop = new ShopScreen(
-      this.latest(profile),
-      { ...exit, onChange: (current) => this.save(current) },
-      tab,
-    );
-    this.showScreen(shop.element);
-    this.disposeScreen = () => shop.dispose();
-  }
-
-  private backToMap(): ShopExit {
-    return { onBack: (current) => this.showMap(current) };
+    const actions = { ...exit, onChange: (current: Profile) => this.save(current) };
+    this.openScreen(() => new ShopScreen(this.latest(profile), actions, tab));
   }
 
   private startRun(profile: Profile, run: GameRun): void {
@@ -343,9 +331,9 @@ export class App {
     return profile;
   }
 
-  private showScreen(...nodes: Node[]): void {
+  private showScreen(element: HTMLElement): void {
     this.overlays.close();
-    this.screen.replaceChildren(...nodes);
+    this.screen.replaceChildren(element);
   }
 
   private dismissThen(next: () => void): () => void {

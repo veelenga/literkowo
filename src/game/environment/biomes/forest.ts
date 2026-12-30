@@ -21,7 +21,6 @@ import {
   type LightPool,
 } from './common';
 
-const CELL = 1.2;
 const STEP = 0.5;
 const LANTERN_GLOW = 0xffa64d;
 const MOONLIGHT = 0x8fb8ff;
@@ -133,7 +132,6 @@ export function forest(rng: Rng): Landscape {
   };
   return {
     terrain: {
-      cell: CELL,
       step: STEP,
       lip: 0.14,
       strata: 0.1,

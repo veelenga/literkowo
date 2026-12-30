@@ -10,7 +10,7 @@ import {
 } from '../profiles/raw';
 import { isMedal, NO_MEDAL, type Medal } from './medals';
 
-export interface Placement {
+interface Placement {
   regionId: string;
   date: string;
 }
