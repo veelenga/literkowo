@@ -337,7 +337,7 @@ export class Game {
     this.timer.update();
     const delta = Math.min(this.timer.getDelta(), MAX_FRAME_DELTA);
     this.tick(delta);
-    this.labels.position(this.enemies, this.rig.camera, renderHost.viewport, this.insets);
+    this.labels.position(this.enemies, this.rig.camera, renderHost.viewport, this.insets, delta);
     renderHost.render();
     if (this.isPlaying) renderHost.recordFrame(delta);
   };

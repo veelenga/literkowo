@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { StageInsets } from './board';
+import { liftLabels, type LabelBox } from './labelSpread';
 import type { Viewport } from './RenderHost';
 
 const LAYER_CLASS = 'label-layer';
@@ -9,6 +10,7 @@ const LABEL_CLEARANCE = 48;
 const FALLBACK_SAFE_TOP = 120;
 const CHROME_INSET_VARIABLE = '--chrome-inset';
 const HUD_HEIGHT_VARIABLE = '--hud-height';
+const LIFT_RATE = 12;
 
 export interface FloatingText {
   text: string;
@@ -37,6 +39,7 @@ function measureSafeTop(element: Element): number {
 export class LabelLayer {
   private readonly element = document.createElement('div');
   private readonly anchor = new THREE.Vector3();
+  private readonly lifts = new WeakMap<HTMLElement, number>();
   private readonly safeTop: number;
 
   constructor(container: HTMLElement) {
@@ -66,23 +69,35 @@ export class LabelLayer {
     camera: THREE.Camera,
     viewport: Viewport,
     insets: StageInsets,
+    delta: number,
   ): void {
     const { width, height } = viewport;
     const top = Math.max(this.safeTop, insets.top + LABEL_CLEARANCE);
     const bottom = Math.max(top, height - insets.bottom);
-    for (const target of targets) {
+    const boxes = targets.map((target): LabelBox => {
       this.anchor.copy(target.object.position).setY(target.labelHeight).project(camera);
-      const x = THREE.MathUtils.clamp(
-        ((this.anchor.x + 1) / 2) * width,
-        SAFE_SIDE,
-        width - SAFE_SIDE,
-      );
-      const y = THREE.MathUtils.clamp(((1 - this.anchor.y) / 2) * height, top, bottom);
-      target.label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`;
-    }
+      return {
+        x: THREE.MathUtils.clamp(((this.anchor.x + 1) / 2) * width, SAFE_SIDE, width - SAFE_SIDE),
+        bottom: THREE.MathUtils.clamp(((1 - this.anchor.y) / 2) * height, top, bottom),
+        width: target.label.offsetWidth,
+        height: target.label.offsetHeight,
+      };
+    });
+    const lifts = liftLabels(boxes, top);
+    targets.forEach(({ label }, index) => {
+      const { x, bottom: y } = boxes[index];
+      const lift = this.easeLift(label, lifts[index], delta);
+      label.style.transform = `translate(-50%, -100%) translate(${x}px, ${y - lift}px)`;
+    });
   }
 
   remove(): void {
     this.element.remove();
+  }
+
+  private easeLift(label: HTMLElement, wanted: number, delta: number): number {
+    const lift = THREE.MathUtils.damp(this.lifts.get(label) ?? wanted, wanted, LIFT_RATE, delta);
+    this.lifts.set(label, lift);
+    return lift;
   }
 }
