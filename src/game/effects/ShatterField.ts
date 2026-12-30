@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../../angles';
+import { HIDDEN, cubePool } from './cubePool';
 import { withLuminance, WHITE } from './luminance';
 
 const GRAVITY = -16;
@@ -23,7 +24,6 @@ const EMISSIVE_STRENGTH = 0.9;
 const ROUGHNESS = 0.25;
 const METALNESS = 0.15;
 const EMISSIVE_CHUNK = '#include <emissivemap_fragment>';
-const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
 interface Fragment {
   position: THREE.Vector3;
@@ -75,28 +75,17 @@ function createFragmentMaterial(): THREE.MeshStandardMaterial {
 export class ShatterField {
   readonly mesh: THREE.InstancedMesh<THREE.BoxGeometry, THREE.MeshStandardMaterial>;
   private readonly fragments: Fragment[];
-  private readonly colors: THREE.InstancedBufferAttribute;
   private cursor = 0;
   private aliveCount = 0;
 
   constructor(capacity: number) {
-    this.mesh = new THREE.InstancedMesh(
-      new THREE.BoxGeometry(1, 1, 1),
-      createFragmentMaterial(),
-      capacity,
-    );
-    this.colors = new THREE.InstancedBufferAttribute(new Float32Array(capacity * 3), 3);
-    this.mesh.instanceColor = this.colors;
-    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.mesh.frustumCulled = false;
-    this.mesh.visible = false;
+    this.mesh = cubePool(createFragmentMaterial(), capacity);
     this.fragments = Array.from({ length: capacity }, createFragment);
-    for (let index = 0; index < capacity; index += 1) this.mesh.setMatrixAt(index, HIDDEN);
   }
 
   emit(origin: THREE.Vector3, color: THREE.Color, count: number): void {
     for (let spawned = 0; spawned < count; spawned += 1) this.spawn(this.nextSlot(), origin, color);
-    this.colors.needsUpdate = true;
+    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true;
     this.mesh.visible = true;
   }
 

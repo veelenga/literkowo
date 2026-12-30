@@ -4,7 +4,8 @@ import { blockAssembly, type Block } from '../../effects/chunkyGeometry';
 import { groundPlaneGeometry, softGlowTexture } from '../../effects/glowAssets';
 import { cachedGeometry } from '../enemyTypes/bodies';
 import { FadingMaterials } from '../enemyTypes/fading';
-import { Motes, type MoteStyle } from '../powerWords/effects/Motes';
+import { Embers, type EmberSpeed } from '../powerWords/effects/Embers';
+import type { MoteStyle } from '../powerWords/effects/Motes';
 
 const RIM = {
   count: 12,
@@ -31,7 +32,7 @@ const EMBER_STYLE: MoteStyle = {
 const EMBER_CAPACITY = 24;
 const EMBER_RATE = 9;
 const EMBER_SOURCE = { spread: 0.5, height: 0.8 };
-const EMBER_SPEED = { spread: 0.7, rise: { min: 0.6, max: 1.4 } };
+const EMBER_SPEED: EmberSpeed = { spread: 0.7, rise: { min: 0.6, max: 1.4 } };
 
 function rimBlocks(): Block[] {
   return Array.from({ length: RIM.count }, (_, index): Block => {
@@ -73,13 +74,19 @@ function createScorch(): THREE.Mesh {
   return mesh;
 }
 
+function scatterOverPit(origin: THREE.Vector3): void {
+  const { spread, height } = EMBER_SOURCE;
+  origin.set(
+    THREE.MathUtils.randFloatSpread(spread),
+    height,
+    THREE.MathUtils.randFloatSpread(spread),
+  );
+}
+
 export class Crater {
   readonly group = new THREE.Group();
-  private readonly embers = new Motes(EMBER_CAPACITY, EMBER_STYLE);
+  private readonly embers = new Embers(EMBER_CAPACITY, EMBER_STYLE, EMBER_SPEED);
   private readonly fading: FadingMaterials;
-  private readonly source = new THREE.Vector3();
-  private readonly velocity = new THREE.Vector3();
-  private emberDebt = 0;
 
   constructor() {
     this.group.add(createScorch(), createRim());
@@ -94,25 +101,7 @@ export class Crater {
 
   update(delta: number, heat: number, presence: number): void {
     this.fading.apply(presence);
-    this.throwEmbers(delta * heat * presence);
+    this.embers.throw(delta * heat * presence * EMBER_RATE, scatterOverPit);
     this.embers.update(delta);
-  }
-
-  private throwEmbers(share: number): void {
-    this.emberDebt += share * EMBER_RATE;
-    while (this.emberDebt >= 1) {
-      this.emberDebt -= 1;
-      this.source.set(
-        THREE.MathUtils.randFloatSpread(EMBER_SOURCE.spread),
-        EMBER_SOURCE.height,
-        THREE.MathUtils.randFloatSpread(EMBER_SOURCE.spread),
-      );
-      this.velocity.set(
-        THREE.MathUtils.randFloatSpread(EMBER_SPEED.spread),
-        THREE.MathUtils.randFloat(EMBER_SPEED.rise.min, EMBER_SPEED.rise.max),
-        THREE.MathUtils.randFloatSpread(EMBER_SPEED.spread),
-      );
-      this.embers.spawn(this.source, this.velocity);
-    }
   }
 }

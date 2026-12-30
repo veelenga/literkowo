@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../../../angles';
 import { disposeObject } from '../../disposal';
+import { HIDDEN, cubePool } from '../../effects/cubePool';
 import { withLuminance } from '../../effects/luminance';
 
 const CAPACITY = 72;
@@ -12,7 +13,6 @@ const JITTER = 0.25;
 const LUMINANCE = 1.4;
 const SURGE_TINT = new THREE.Color(0xff3b30);
 const TINT_SHARE = 0.55;
-const HIDDEN = new THREE.Matrix4().makeScale(0, 0, 0);
 
 interface Cube {
   readonly position: THREE.Vector3;
@@ -50,13 +50,8 @@ export class SurgeTrail {
       depthWrite: false,
       transparent: true,
     });
-    this.mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, CAPACITY);
-    this.mesh.instanceColor = new THREE.InstancedBufferAttribute(new Float32Array(CAPACITY * 3), 3);
-    this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-    this.mesh.frustumCulled = false;
-    this.mesh.visible = false;
+    this.mesh = cubePool(material, CAPACITY);
     this.cubes = Array.from({ length: CAPACITY }, createCube);
-    for (let index = 0; index < CAPACITY; index += 1) this.mesh.setMatrixAt(index, HIDDEN);
   }
 
   get liveCount(): number {
