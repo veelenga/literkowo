@@ -87,7 +87,7 @@ export class Twins implements Mechanic {
     const { context } = this;
     const anchor = enemy.object.position.clone();
     const group: TwinGroup = { bobPhase: this.random.next() * FULL_TURN };
-    for (const slot of formationSlots(this.twinCount(), this.shape())) {
+    for (const slot of formationSlots(this.random.intWithin(TWIN_COUNT), this.shape())) {
       const twin = this.createTwin(enemy.word, anchor, slot, group);
       twin.object.position.copy(slotPosition(anchor, slot));
       context.addEnemy(twin);
@@ -105,11 +105,6 @@ export class Twins implements Mechanic {
     const look = { shape: theme.enemyShape, colors: theme.enemyColors };
     const placement = { lateral: slot.lateral, aim: slotAim(anchor, slot), group };
     return new TwinEnemy(word, this.context.createLabel(), phase.speed, look, placement);
-  }
-
-  private twinCount(): number {
-    const { min, max } = TWIN_COUNT;
-    return min + this.random.int(max - min + 1);
   }
 
   private shape(): FormationShape {

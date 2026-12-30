@@ -3,9 +3,16 @@ import { mersenne } from 'pure-rand/generator/mersenne';
 
 export type SeedPart = string | number;
 
+export interface NumberRange {
+  readonly min: number;
+  readonly max: number;
+}
+
 export interface RandomSource {
   next(): number;
+  within(range: NumberRange): number;
   int(maxExclusive: number): number;
+  intWithin(range: NumberRange): number;
   pick<T>(items: readonly T[]): T;
   shuffle<T>(items: readonly T[]): T[];
   stream(...labels: readonly SeedPart[]): RandomSource;
@@ -27,8 +34,16 @@ class DrawnRandom implements RandomSource {
     return this.draw();
   }
 
+  within({ min, max }: NumberRange): number {
+    return min + this.next() * (max - min);
+  }
+
   int(maxExclusive: number): number {
     return Math.floor(this.next() * maxExclusive);
+  }
+
+  intWithin({ min, max }: NumberRange): number {
+    return min + this.int(max - min + 1);
   }
 
   pick<T>(items: readonly T[]): T {

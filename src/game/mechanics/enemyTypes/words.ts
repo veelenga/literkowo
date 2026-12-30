@@ -1,33 +1,28 @@
+import { isWithin } from '../../../course/letters';
 import type { WordSource } from '../../../course/WordSource';
-import type { RandomSource } from '../../../random';
-import { randomInt } from './kinds';
-
-export interface LetterRange {
-  readonly min: number;
-  readonly max: number;
-}
+import type { RandomSource, NumberRange } from '../../../random';
 
 const WORD_ATTEMPTS = 8;
 
-export function wordWithin(words: WordSource, range: LetterRange): string {
+export function wordWithin(words: WordSource, range: NumberRange): string {
   for (let attempt = 0; attempt < WORD_ATTEMPTS; attempt += 1) {
     const word = words.next();
-    if (fits(word, range)) return word;
+    if (isWithin(word, range)) return word;
   }
   const short = words.shortWord();
-  return fits(short, range) ? short : letters(words, range.min);
+  return isWithin(short, range) ? short : letters(words, range.min);
 }
 
 export function keyOf(words: WordSource, length: number): string {
   return Array.from({ length }, () => words.singleLetter()).join('');
 }
 
-export function repeatedKey(words: WordSource, range: LetterRange, random: RandomSource): string {
-  return words.singleLetter().repeat(randomInt(range.min, range.max, random));
+export function repeatedKey(words: WordSource, range: NumberRange, random: RandomSource): string {
+  return words.singleLetter().repeat(random.intWithin(range));
 }
 
-export function lettersWithin(words: WordSource, range: LetterRange, random: RandomSource): string {
-  return letters(words, randomInt(range.min, range.max, random));
+export function lettersWithin(words: WordSource, range: NumberRange, random: RandomSource): string {
+  return letters(words, random.intWithin(range));
 }
 
 function letters(words: WordSource, count: number): string {
@@ -51,8 +46,4 @@ export function wordPair(words: WordSource): readonly [string, string] {
     second = words.shortWord();
   }
   return [first, second];
-}
-
-function fits(word: string, range: LetterRange): boolean {
-  return word.length >= range.min && word.length <= range.max;
 }

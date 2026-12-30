@@ -127,10 +127,6 @@ export function kindLimit(kind: EnemyKind): number {
   return KIND_LIMITS[kind] ?? Number.POSITIVE_INFINITY;
 }
 
-export function randomInt(min: number, max: number, random: RandomSource): number {
-  return min + random.int(max - min + 1);
-}
-
 function reachableUnlock(unlock: Unlock, language: WordLanguage): Unlock {
   if (isTaught(unlock.key, language) || !unlock.fallback) return unlock;
   return reachableUnlock(unlock.fallback, language);

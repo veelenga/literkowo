@@ -45,7 +45,7 @@ export class Bombers implements Mechanic {
     this.allowedKeys = allowedKeysFor(context.level, context.language);
     this.knockback = new Knockback((enemy) => context.enemies.includes(enemy));
     this.detonations = new Detonations(context, (center) => this.shockwave(center));
-    this.countdown = this.nextInterval();
+    this.countdown = this.random.within(BOMBER_INTERVAL);
     context.scene.add(this.waves.group);
   }
 
@@ -89,7 +89,7 @@ export class Bombers implements Mechanic {
     const bomber = new BomberEnemy(word, context.createLabel(), speed, context.theme.enemyShape);
     context.addEnemy(bomber, SPAWN_RADIUS);
     playLit(context.sfx);
-    this.countdown = this.nextInterval();
+    this.countdown = this.random.within(BOMBER_INTERVAL);
   }
 
   private tickFuses(delta: number): void {
@@ -113,10 +113,5 @@ export class Bombers implements Mechanic {
 
   private shockwave(center: THREE.Vector3): void {
     this.waves.play(center, WAVE_COLOR);
-  }
-
-  private nextInterval(): number {
-    const { min, max } = BOMBER_INTERVAL;
-    return min + this.random.next() * (max - min);
   }
 }

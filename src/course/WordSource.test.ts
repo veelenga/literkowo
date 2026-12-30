@@ -237,7 +237,7 @@ describe('WordSource', () => {
   });
 
   it('short words have three or four letters', () => {
-    const [min, max] = SHORT_LENGTH;
+    const { min, max } = SHORT_LENGTH;
     for (const id of ['polana-19', 'jaskinia-24']) {
       const source = levelWords(requireLevel(id), 'pl');
       for (let i = 0; i < SAMPLES; i += 1) {

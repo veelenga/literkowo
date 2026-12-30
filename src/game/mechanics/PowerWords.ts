@@ -35,7 +35,7 @@ export class PowerWords implements Mechanic {
     this.random = context.random.stream(RANDOM_STREAM);
     this.spells = createSpells(context);
     this.allowedKeys = allowedKeysFor(context.level, context.language);
-    this.countdown = this.nextInterval();
+    this.countdown = this.random.within(SUMMON_INTERVAL);
   }
 
   get powerEnemy(): Enemy | undefined {
@@ -82,7 +82,7 @@ export class PowerWords implements Mechanic {
     playSummon(context.sfx);
     this.summoned = { enemy, choice };
     this.lastPower = power;
-    this.countdown = this.nextInterval();
+    this.countdown = this.random.within(SUMMON_INTERVAL);
   }
 
   private cast(choice: PowerWord): void {
@@ -95,10 +95,5 @@ export class PowerWords implements Mechanic {
     if (this.summoned && !this.context.enemies.includes(this.summoned.enemy)) {
       this.summoned = undefined;
     }
-  }
-
-  private nextInterval(): number {
-    const { min, max } = SUMMON_INTERVAL;
-    return min + this.random.next() * (max - min);
   }
 }
