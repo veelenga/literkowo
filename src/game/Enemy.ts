@@ -20,7 +20,7 @@ import { setEmissiveLuminance } from './effects/luminance';
 import type { EnemyShape } from './themes';
 
 const HOVER_HEIGHT = 1.1;
-const LABEL_GAP = 1.0;
+const LABEL_HEIGHT = 2.1;
 const THREAT_SPAN = SPAWN_RADIUS - REACH_DISTANCE;
 const GLOW_DIAMETER = 1.8;
 const CORE_IDLE_GLOW = 1.6;
@@ -71,6 +71,7 @@ export interface EnemyBody {
   shellShade: number;
   shellOpacity: number;
   motion: EnemyMotion;
+  labelHeight?: number;
   sparkCount: number;
   hasTrail: boolean;
   face?: FaceSpec;
@@ -114,6 +115,7 @@ export class Enemy {
   private readonly glow: GroundGlow;
   private readonly trail: WispTrail | undefined;
   private readonly bodyScale: number;
+  private readonly bodyLabelHeight: number;
   private readonly shellGlowScale: number;
   private readonly phase = Math.random() * FULL_TURN;
   private readonly pulse = new Envelope();
@@ -143,6 +145,7 @@ export class Enemy {
     this.color = new THREE.Color(pickRandom(look.colors));
     this.bodyScale = look.scale ?? 1;
     this.motion = body.motion;
+    this.bodyLabelHeight = body.labelHeight ?? LABEL_HEIGHT;
     this.shellGlowScale = body.shellShade;
     this.body = this.createBody(body);
     this.core = this.createCore(body.core);
@@ -181,7 +184,7 @@ export class Enemy {
   }
 
   get labelHeight(): number {
-    return HOVER_HEIGHT + LABEL_GAP;
+    return this.bodyLabelHeight;
   }
 
   get burstPosition(): THREE.Vector3 {

@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { FULL_TURN, QUARTER_TURN } from '../../../angles';
-import type { Enemy, EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block, type Triple } from '../../effects/chunkyGeometry';
+import type { Enemy, EnemyLook } from '../../Enemy';
+import type { Block, Triple } from '../../effects/chunkyGeometry';
 import { STILL } from '../../effects/enemyStyles';
 import { Envelope } from '../../effects/Envelope';
-import { cachedGeometry } from './bodies';
+import { blockBody, type BlockBody } from './bodies';
 import { HatchlingEnemy } from './HatchlingEnemy';
 import { NestEggs } from './NestEggs';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
@@ -28,9 +28,6 @@ const LOOK: EnemyLook = { shape: 'orb', colors: [0x8a5a2e, 0x7d4f2a, 0x966238], 
 const HATCH_STEP = 0.8;
 const WARM_SECONDS = 1;
 const WOBBLE = { seconds: 0.5, angle: 0.25, speed: 30 };
-const HOVER = 0.33;
-const LABEL_GAP = 1.45;
-const CORE_SIZE = 0.16;
 
 const FLOOR: Block = { size: [0.86, 0.14, 0.86], position: [0, -0.18, 0] };
 const TWIG_ROWS: readonly TwigRow[] = [
@@ -52,17 +49,17 @@ function twigRing(row: TwigRow): Block[] {
 
 const NEST: readonly Block[] = [FLOOR, ...TWIG_ROWS.flatMap(twigRing)];
 
-function nestBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('nest-shell', () => blockAssembly(NEST)),
-    core: cachedGeometry('nest-core', () => chunkyBlock(CORE_SIZE, CORE_SIZE, CORE_SIZE)),
-    shellShade: 0.8,
-    shellOpacity: 0.98,
-    motion: { hoverHeight: HOVER, bob: STILL, facesViewer: false },
-    sparkCount: 0,
-    hasTrail: false,
-  };
-}
+const BODY: BlockBody = {
+  name: 'nest',
+  blocks: NEST,
+  core: [0.16, 0.16, 0.16],
+  shellShade: 0.8,
+  shellOpacity: 0.98,
+  hoverHeight: 0.33,
+  labelHeight: 1.78,
+  bob: STILL,
+  facesViewer: false,
+};
 
 export class NestEnemy extends SpecialEnemy {
   private readonly chickSpeed: number;
@@ -75,17 +72,13 @@ export class NestEnemy extends SpecialEnemy {
     spec: SpecialSpec,
     private readonly hatchWord: HatchWord,
   ) {
-    super({ ...spec, speed: 0 }, LOOK, nestBody());
+    super({ ...spec, speed: 0 }, LOOK, blockBody(BODY));
     this.chickSpeed = spec.speed;
     this.rig.add(this.eggs.mesh);
   }
 
   get chicksAlive(): number {
     return this.liveBrood().length;
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 
   override arriveAt(spawn: THREE.Vector3): void {

@@ -1,16 +1,14 @@
 import '../../../ui/enemyTypes.css';
-import { Enemy, type EnemyBody, type EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
+import { Enemy, type EnemyLook } from '../../Enemy';
+import type { Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from './bodies';
+import { blockBody, type BlockBody } from './bodies';
 
 export const HATCHLING_TAG = 'hatchling';
 
 const LABEL_CLASS = 'is-hatchling';
 const LOOK: EnemyLook = { shape: 'orb', colors: [0xffe14d, 0xffd02a, 0xfff07a], scale: 0.6 };
-const HOVER = 0.35;
-const LABEL_GAP = 0.85;
 const HOP: BobMotion = { speed: 6, height: 0.1, ripple: 0.2 };
 
 const CHICK: readonly Block[] = [
@@ -29,27 +27,22 @@ const FACE: FaceSpec = {
   blinks: true,
 };
 
-function chickBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('hatchling-shell', () => blockAssembly(CHICK)),
-    core: cachedGeometry('hatchling-core', () => chunkyBlock(0.16, 0.16, 0.16)),
-    shellShade: 1,
-    shellOpacity: 0.95,
-    motion: { hoverHeight: HOVER, bob: HOP, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: FACE,
-  };
-}
+const BODY: BlockBody = {
+  name: 'hatchling',
+  blocks: CHICK,
+  core: [0.16, 0.16, 0.16],
+  shellShade: 1,
+  shellOpacity: 0.95,
+  hoverHeight: 0.35,
+  labelHeight: 1.2,
+  bob: HOP,
+  face: FACE,
+};
 
 export class HatchlingEnemy extends Enemy {
   constructor(word: string, label: HTMLElement, speed: number) {
-    super(word, label, speed, LOOK, chickBody());
+    super(word, label, speed, LOOK, blockBody(BODY));
     this.tags.add(HATCHLING_TAG);
     this.label.classList.add(LABEL_CLASS);
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 }

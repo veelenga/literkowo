@@ -1,10 +1,10 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../../../angles';
-import type { EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
+import type { EnemyLook } from '../../Enemy';
+import type { Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from './bodies';
+import { blockBody, type BlockBody } from './bodies';
 import { FadingMaterials } from './fading';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
@@ -15,8 +15,6 @@ const SOLID_EDGES = { gone: -0.6, solid: 0 };
 const BODY_FLOOR = 0.06;
 const OPACITY_DIGITS = 2;
 const DRIFT = { speed: 1.4, reach: 0.9 };
-const HOVER = 1.1;
-const LABEL_GAP = 1.05;
 const BOB: BobMotion = { speed: 1.8, height: 0.18, ripple: 0.3 };
 
 const SHEET: readonly Block[] = [
@@ -38,18 +36,17 @@ const FACE: FaceSpec = {
   mouth: { size: [0.1, 0.12, 0.04], height: 0.0 },
 };
 
-function ghostBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('ghost-shell', () => blockAssembly(SHEET)),
-    core: cachedGeometry('ghost-core', () => chunkyBlock(0.22, 0.22, 0.22)),
-    shellShade: 1,
-    shellOpacity: 0.7,
-    motion: { hoverHeight: HOVER, bob: BOB, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: FACE,
-  };
-}
+const BODY: BlockBody = {
+  name: 'ghost',
+  blocks: SHEET,
+  core: [0.22, 0.22, 0.22],
+  shellShade: 1,
+  shellOpacity: 0.7,
+  hoverHeight: 1.1,
+  labelHeight: 2.15,
+  bob: BOB,
+  face: FACE,
+};
 
 export function solidityAt(time: number): number {
   const wave = Math.cos((time / FADE_CYCLE_SECONDS) * FULL_TURN);
@@ -66,7 +63,7 @@ export class GhostEnemy extends SpecialEnemy {
     spec: SpecialSpec,
     private readonly side: number,
   ) {
-    super(spec, LOOK, ghostBody());
+    super(spec, LOOK, blockBody(BODY));
     this.fading = new FadingMaterials(this.rig);
   }
 
@@ -76,10 +73,6 @@ export class GhostEnemy extends SpecialEnemy {
 
   holdSolid(): void {
     this.solid = true;
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

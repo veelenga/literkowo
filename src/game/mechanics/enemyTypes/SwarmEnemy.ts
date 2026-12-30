@@ -1,12 +1,11 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../../../angles';
 import type { EnemyLook, LabelMode } from '../../Enemy';
-import { bugGeometry, swarmBody } from './bodies';
+import { bugGeometry, SWARM_BODY, blockBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 import { glyphElements, scatterGlyphs, type GlyphSpot } from './swarmGlyphs';
 
 const LOOK: EnemyLook = { shape: 'wisp', colors: [0xffd400, 0xff9f1a, 0xc6ff3d] };
-const LABEL_HEIGHT = 2.2;
 const ORBIT = { minRadius: 0.42, maxRadius: 0.8, minSpeed: 2.4, maxSpeed: 4.6, lift: 0.3 };
 const BUZZ = { speed: 31, amount: 0.05, spin: 9 };
 const JITTER = { speed: 17, amount: 0.07, depthRatio: 1.3 };
@@ -30,7 +29,7 @@ export class SwarmEnemy extends SpecialEnemy {
   private popped = 0;
 
   constructor(spec: SpecialSpec) {
-    super(spec, LOOK, swarmBody());
+    super(spec, LOOK, blockBody(SWARM_BODY));
     this.bugs = createBugs(this.word.length, this.color);
     this.rig.add(...this.bugs.map((bug) => bug.mesh));
     this.spots = scatterGlyphs(this.word.length);
@@ -39,10 +38,6 @@ export class SwarmEnemy extends SpecialEnemy {
 
   get bugsLeft(): number {
     return this.bugs.filter((bug) => bug.mesh.visible).length;
-  }
-
-  override get labelHeight(): number {
-    return LABEL_HEIGHT;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {

@@ -1,9 +1,9 @@
 import * as THREE from 'three';
-import type { EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
+import type { EnemyLook } from '../../Enemy';
+import type { Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from './bodies';
+import { blockBody, type BlockBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const SPLIT_HALF_TAG = 'split-half';
@@ -20,8 +20,6 @@ const COLORS = [0x5b8bd6, 0x3fb5a3, 0x8a6fe0];
 const HALF_SPREAD = 0.9;
 const HALF_CLASS = 'is-half';
 const SIDES = [-1, 1] as const;
-const HOVER = 0.5;
-const LABEL_GAP = { whole: 1.6, half: 1.25 };
 const BOB: BobMotion = { speed: 2.2, height: 0.06, ripple: 0.2 };
 
 const WHOLE_SHELL: readonly Block[] = [
@@ -46,28 +44,23 @@ const FACE: FaceSpec = {
   blinks: true,
 };
 
-function bodyOf(shell: readonly Block[], seam: THREE.BufferGeometry, key: string): EnemyBody {
-  return {
-    shell: cachedGeometry(`${key}-shell`, () => blockAssembly(shell)),
-    core: seam,
-    shellShade: 0.85,
-    shellOpacity: 0.9,
-    motion: { hoverHeight: HOVER, bob: BOB, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: FACE,
-  };
-}
-
-function wholeBody(): EnemyBody {
-  const seam = cachedGeometry('splitter-seam', () => chunkyBlock(0.1, 0.9, 0.6));
-  return bodyOf(WHOLE_SHELL, seam, 'splitter');
-}
-
-function halfBody(): EnemyBody {
-  const seam = cachedGeometry('splitter-half-seam', () => chunkyBlock(0.16, 0.5, 0.3));
-  return bodyOf(HALF_SHELL, seam, 'splitter-half');
-}
+const SHARED_BODY = { shellShade: 0.85, shellOpacity: 0.9, hoverHeight: 0.5, bob: BOB, face: FACE };
+const BODIES: Readonly<Record<SplitterPiece['part'], BlockBody>> = {
+  whole: {
+    ...SHARED_BODY,
+    name: 'splitter',
+    blocks: WHOLE_SHELL,
+    core: [0.1, 0.9, 0.6],
+    labelHeight: 2.1,
+  },
+  half: {
+    ...SHARED_BODY,
+    name: 'splitter-half',
+    blocks: HALF_SHELL,
+    core: [0.16, 0.5, 0.3],
+    labelHeight: 1.75,
+  },
+};
 
 function lookOf(piece: SplitterPiece): EnemyLook {
   if (piece.part === 'whole') return { shape: 'orb', colors: COLORS, scale: WHOLE_SCALE };
@@ -81,7 +74,7 @@ export class SplitterEnemy extends SpecialEnemy {
     private readonly spec: SpecialSpec,
     private readonly piece: SplitterPiece,
   ) {
-    super(spec, lookOf(piece), piece.part === 'whole' ? wholeBody() : halfBody());
+    super(spec, lookOf(piece), blockBody(BODIES[piece.part]));
     if (piece.part === 'whole') return;
     this.tags.add(SPLIT_HALF_TAG);
     this.label.classList.add(HALF_CLASS);
@@ -89,10 +82,6 @@ export class SplitterEnemy extends SpecialEnemy {
 
   get isHalf(): boolean {
     return this.piece.part === 'half';
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP[this.piece.part];
   }
 
   celebrate(): void {

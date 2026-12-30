@@ -1,11 +1,11 @@
 import * as THREE from 'three';
 import { i18n } from '../../../i18n/i18n';
 import { REACH_DISTANCE, SPAWN_RADIUS } from '../../board';
-import type { EnemyBody, EnemyLook } from '../../Enemy';
-import { blockAssembly, chunkyBlock, type Block } from '../../effects/chunkyGeometry';
+import type { EnemyLook } from '../../Enemy';
+import { chunkyBlock, type Block } from '../../effects/chunkyGeometry';
 import type { BobMotion } from '../../effects/enemyStyles';
 import type { FaceSpec } from '../../effects/GlowingFace';
-import { cachedGeometry } from './bodies';
+import { blockBody, cachedGeometry, type BlockBody } from './bodies';
 import { SpecialEnemy, type SpecialSpec } from './SpecialEnemy';
 
 export const LOOT_POINTS = 100;
@@ -21,8 +21,6 @@ export type ThiefRun =
 
 const ACCENT = '#ffcf3f';
 const LOOK: EnemyLook = { shape: 'orb', colors: [0x5a4a8a, 0x3a6a7a, 0x6a3a6a] };
-const HOVER = 0.55;
-const LABEL_GAP = 1.25;
 const SPRINT: BobMotion = { speed: 12, height: 0.1, ripple: 0.3 };
 const SACK = { color: 0x8a6a3a, glow: 0x664400, position: [0.22, 0.6, 0] as const };
 
@@ -43,18 +41,17 @@ const FACE: FaceSpec = {
   blinks: true,
 };
 
-function runnerBody(): EnemyBody {
-  return {
-    shell: cachedGeometry('thief-shell', () => blockAssembly(RUNNER)),
-    core: cachedGeometry('thief-core', () => chunkyBlock(0.2, 0.2, 0.2)),
-    shellShade: 0.8,
-    shellOpacity: 0.96,
-    motion: { hoverHeight: HOVER, bob: SPRINT, facesViewer: true },
-    sparkCount: 0,
-    hasTrail: false,
-    face: FACE,
-  };
-}
+const BODY: BlockBody = {
+  name: 'thief',
+  blocks: RUNNER,
+  core: [0.2, 0.2, 0.2],
+  shellShade: 0.8,
+  shellOpacity: 0.96,
+  hoverHeight: 0.55,
+  labelHeight: 1.8,
+  bob: SPRINT,
+  face: FACE,
+};
 
 function createSack(): THREE.Mesh {
   const material = new THREE.MeshStandardMaterial({
@@ -77,7 +74,7 @@ export class ThiefEnemy extends SpecialEnemy {
     private readonly spec: SpecialSpec,
     private readonly run: ThiefRun,
   ) {
-    super(run.mode === 'running' ? spec : { ...spec, speed: 0 }, LOOK, runnerBody());
+    super(run.mode === 'running' ? spec : { ...spec, speed: 0 }, LOOK, blockBody(BODY));
     this.sack.visible = run.mode === 'fleeing';
     this.rig.add(this.sack);
     if (run.mode === 'fleeing') this.label.classList.add(FLEEING_CLASS);
@@ -89,10 +86,6 @@ export class ThiefEnemy extends SpecialEnemy {
 
   override get isHarmless(): boolean {
     return true;
-  }
-
-  override get labelHeight(): number {
-    return HOVER + LABEL_GAP;
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {
