@@ -157,7 +157,7 @@ function summaryOf(
     wavesCleared: result.phasesCleared,
     medal: outcome.medal,
     newRecord: outcome.newBestWave,
-    earned: earnedOf(before, after, result.xp, outcome.payout.total),
+    earned: earnedOf(before, after, result.xp, outcome.coins),
   };
 }
 

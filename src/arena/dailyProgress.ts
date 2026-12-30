@@ -15,7 +15,7 @@ import { dailyPayout, type DailyPayout } from './economy';
 import { dailyMedal } from './formats';
 import { NO_MEDAL, type Medal } from './medals';
 import { withArenaRun } from './progress';
-import type { DailyBest, DailyRecord } from './record';
+import type { DailyRecord } from './record';
 
 export interface DailyAttempt extends RunTotals, RunCoins {
   readonly choice: DailyChoice;
@@ -28,9 +28,7 @@ export interface DailyAttempt extends RunTotals, RunCoins {
 export interface DailyOutcome {
   readonly profile: Profile;
   readonly medal: Medal;
-  readonly best: DailyBest | undefined;
   readonly improved: boolean;
-  readonly stamped: boolean;
   readonly triesLeft: number;
   readonly payout: DailyPayout;
 }
@@ -41,7 +39,6 @@ export interface FamilyPayment {
 }
 
 export interface BoardEntry {
-  readonly profileId: string;
   readonly name: string;
   readonly medal: Medal;
 }
@@ -86,9 +83,7 @@ export function recordDailyRun(
   return {
     profile: updated,
     medal,
-    best: dailyDay(daily, choice.day).best,
     improved: step.improved,
-    stamped: step.stamped,
     triesLeft: triesLeft(daily, choice.day),
     payout,
   };
@@ -116,7 +111,7 @@ export function deviceBoard(profiles: readonly Profile[], today: string): BoardE
   return profiles.flatMap((profile) => {
     const day = dailyDay(profile.arena.daily, today);
     if (day.tries === 0) return [];
-    return [{ profileId: profile.id, name: profile.name, medal: day.best?.medal ?? NO_MEDAL }];
+    return [{ name: profile.name, medal: day.best?.medal ?? NO_MEDAL }];
   });
 }
 

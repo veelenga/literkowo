@@ -43,7 +43,7 @@ describe('arenaPayout', () => {
         newBestWave: true,
         coinBoost: NO_HAT,
       }),
-    ).toEqual({ run: 12, medals: 40, newBest: NEW_BEST_WAVE_COINS, total: 67 });
+    ).toBe(12 + 40 + NEW_BEST_WAVE_COINS);
   });
 
   it('pays only the run coins for a run that brings nothing new', () => {
@@ -54,12 +54,7 @@ describe('arenaPayout', () => {
       newBestWave: false,
       coinBoost: NO_HAT,
     });
-    expect(payout).toEqual({
-      run: 9,
-      medals: 0,
-      newBest: 0,
-      total: 9,
-    });
+    expect(payout).toBe(9);
   });
 
   it('scales the whole payout with the coin hat, medals and best wave included', () => {
@@ -70,7 +65,7 @@ describe('arenaPayout', () => {
       newBestWave: true,
       coinBoost: 1.25,
     });
-    expect(payout).toEqual({ run: 12, medals: 40, newBest: NEW_BEST_WAVE_COINS, total: 83 });
+    expect(payout).toBe(83);
   });
 });
 

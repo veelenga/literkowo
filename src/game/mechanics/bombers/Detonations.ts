@@ -47,10 +47,6 @@ export class Detonations {
     private readonly shockwave: (center: THREE.Vector3) => void,
   ) {}
 
-  get pendingCount(): number {
-    return this.fuses.length;
-  }
-
   detonate(bomber: BomberEnemy): void {
     this.blast(bomber);
     this.settle();

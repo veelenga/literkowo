@@ -73,7 +73,7 @@ describe('recordDailyRun', () => {
       wordsTyped: 50,
       coinsEarned: outcome.payout.total,
     });
-    expect(outcome).toMatchObject({ stamped: true, improved: true, triesLeft: DAILY_TRIES - 1 });
+    expect(outcome).toMatchObject({ improved: true, triesLeft: DAILY_TRIES - 1 });
     expect(outcome.profile.arena.daily).toMatchObject({ date: MONDAY, keySet: 'las', tries: 1 });
   });
 
@@ -88,7 +88,7 @@ describe('recordDailyRun', () => {
     const profile = createProfile('Ola', 'girl');
     const outcome = recordDailyRun(profile, attempt({ completed: false, seconds: 130 }), [profile]);
     expect(outcome.medal).toBe(SILVER);
-    expect(outcome.best).toMatchObject({ medal: SILVER, seconds: 130 });
+    expect(outcome.profile.arena.daily?.best).toMatchObject({ medal: SILVER, seconds: 130 });
   });
 
   it('opens the week chest with the third stamp', () => {
@@ -145,8 +145,8 @@ describe('deviceBoard', () => {
       [],
     ).profile;
     expect(deviceBoard([ola, stas, yesterday, createProfile('Jaś', 'boy')], MONDAY)).toEqual([
-      { profileId: ola.id, name: 'Ola', medal: GOLD },
-      { profileId: stas.id, name: 'Staś', medal: NO_MEDAL },
+      { name: 'Ola', medal: GOLD },
+      { name: 'Staś', medal: NO_MEDAL },
     ]);
   });
 });

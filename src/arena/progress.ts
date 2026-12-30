@@ -2,17 +2,15 @@ import type { RunCoins } from '../course/coins';
 import { creditRun, type RunTotals } from '../course/progress';
 import type { Profile } from '../profiles/Profile';
 import type { ArenaDifficulty } from './difficulty';
-import { arenaPayout, type ArenaPayout } from './economy';
+import { arenaPayout } from './economy';
 import type { KeySet } from './keySets';
 import { medalFor, type Medal } from './medals';
 import {
   arenaKey,
-  endlessBest,
   isNewBestWave,
   paidMedal,
   withEndlessRun,
   type ArenaRecord,
-  type EndlessBest,
   type EndlessRun,
 } from './record';
 
@@ -34,15 +32,14 @@ export interface ArenaRunTotals extends RunTotals {
 export interface EndlessOutcome {
   readonly profile: Profile;
   readonly medal: Medal;
-  readonly best: EndlessBest | undefined;
   readonly newBestWave: boolean;
-  readonly payout: ArenaPayout;
+  readonly coins: number;
 }
 
 export function recordEndlessRun(profile: Profile, attempt: EndlessAttempt): EndlessOutcome {
   const run = endlessRunOf(attempt);
   const newBestWave = isNewBestWave(profile.arena, run);
-  const payout = arenaPayout({
+  const coins = arenaPayout({
     runCoins: attempt.runCoins,
     coinBoost: attempt.coinBoost,
     paidMedal: paidMedal(profile.arena, run.key),
@@ -51,11 +48,10 @@ export function recordEndlessRun(profile: Profile, attempt: EndlessAttempt): End
   });
   const updated = withArenaRun(profile, {
     ...attempt,
-    coins: payout.total,
+    coins,
     arena: withEndlessRun(profile.arena, run),
   });
-  const best = endlessBest(updated.arena, run.key);
-  return { profile: updated, medal: run.medal, best, newBestWave, payout };
+  return { profile: updated, medal: run.medal, newBestWave, coins };
 }
 
 export function withArenaRun(profile: Profile, run: ArenaRunTotals): Profile {

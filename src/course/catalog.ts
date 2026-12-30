@@ -8,7 +8,6 @@ export type LevelKind = 'learn' | 'practice' | 'review' | 'boss';
 export interface Level {
   readonly id: string;
   readonly regionId: string;
-  readonly index: number;
   readonly order: number;
   readonly kind: LevelKind;
   readonly newKeys: string;
@@ -117,7 +116,6 @@ function buildRegions(specs: RegionSpec[]): Region[] {
       ...step,
       id: `${spec.id}-${index + 1}`,
       regionId: spec.id,
-      index: index + 1,
       order: order++,
       isBoss: step.kind === 'boss',
     })),
