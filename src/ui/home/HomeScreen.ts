@@ -22,6 +22,7 @@ import { regionOfPlayer } from './homeWorld';
 import { ModePanel } from './ModePanel';
 import { modeTiles, type GameMode } from './modes';
 import { playerPicker } from './playerPicker';
+import { sourceLink } from './sourceLink';
 import { wordmark } from './wordmark';
 import './homeScreen.css';
 
@@ -148,14 +149,15 @@ export class HomeScreen {
       el(
         'button',
         {
-          class: 'settings-gear',
+          class: 'corner-button settings-gear',
           type: 'button',
           title: label,
           'aria-label': label,
           onClick: () => this.open('settings'),
         },
-        icon('gear', 'settings-gear-icon'),
+        icon('gear', 'corner-icon'),
       ),
+      sourceLink(),
     );
   }
 

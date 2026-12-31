@@ -18,6 +18,7 @@ import { progression } from './progression';
 import { quality } from './quality';
 import { settings } from './settings';
 import { shop } from './shop';
+import { sourceCode } from './sourceCode';
 import { touch } from './touch';
 import { waveEvents } from './waveEvents';
 import { worldMap } from './worldMap';
@@ -46,6 +47,7 @@ export function featureTexts(language: UiLanguage) {
     placement: placement[language],
     phrases: phrases[language],
     settings: settings[language],
+    sourceCode: sourceCode[language],
     notice: notice[language],
     progressBackup: progressBackup[language],
   };

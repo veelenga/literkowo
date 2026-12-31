@@ -18,7 +18,7 @@ In Polish: "Literkowo: gra do nauki pisania na klawiaturze dla dzieci". In Ukrai
 
 **Languages.** Interface in Polish (default) and Ukrainian. Typing words in Polish or English, chosen per profile.
 
-**Tech and licence.** TypeScript, Vite, three.js and Web Audio, with music and sound generated live. An installable web app through vite-plugin-pwa, tested with Vitest and Playwright. The source code is public on GitHub. The repository has no licence file, so reusing the code needs the author's permission. Characters are "Blocky Characters" by Kenney (CC0), fonts are Nunito and JetBrains Mono (OFL). Made by Vitalii Elenhaupt.
+**Tech and licence.** TypeScript, Vite, three.js and Web Audio, with music and sound generated live. An installable web app through vite-plugin-pwa, tested with Vitest and Playwright. The source code is public on GitHub, and the home screen links to it. The repository has no licence file, so reusing the code needs the author's permission. Characters are "Blocky Characters" by Kenney (CC0), fonts are Nunito and JetBrains Mono (OFL). Made by Vitalii Elenhaupt.
 
 ## Play
 
