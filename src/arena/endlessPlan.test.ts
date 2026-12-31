@@ -87,7 +87,7 @@ describe('endlessPlan', () => {
 
   it('types every key of the key set and keeps them all in focus', () => {
     const rules = waveOf(1, requireKeySet('las')).words;
-    expect(rules.allowedKeys).toBe('fjdksla;gheiru');
+    expect(rules.allowedKeys).toBe('fjdkslagheiru');
     expect(rules.focusKeys).toBe(rules.allowedKeys);
   });
 

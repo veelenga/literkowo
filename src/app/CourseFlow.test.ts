@@ -48,7 +48,7 @@ const WON: GameResult = {
 
 const LOST: GameResult = { ...WON, won: false, accuracy: 1 };
 
-const BOSS = requireLevel('polana-19');
+const BOSS = requireLevel('polana-17');
 
 function setup() {
   const runs: GameRun[] = [];

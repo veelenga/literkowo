@@ -18,7 +18,7 @@ const FIRST_LEVEL_SECONDS = 22;
 const SECONDS_PRECISION = 0;
 const SMALL_STEP = 1.02;
 const PRECISION = 6;
-const POLANA_BOSS_SPEED = 0.340408;
+const POLANA_BOSS_SPEED = 0.338681;
 
 function regionGrowth(region: Region): number {
   const teaching = region.levels.filter((level) => !level.isBoss);
@@ -65,8 +65,8 @@ describe('difficultyFor', () => {
   });
 
   it('keeps the pace through a boss level', () => {
-    const review = levelTempo(requireLevel('polana-18')).end;
-    const boss = levelTempo(requireLevel('polana-19'));
+    const review = levelTempo(requireLevel('polana-16')).end;
+    const boss = levelTempo(requireLevel('polana-17'));
     const nextLearn = levelTempo(requireLevel('las-1')).start;
     expect(boss.start).toEqual(review);
     expect(boss.end).toEqual(review);
@@ -106,21 +106,14 @@ describe('difficultyFor', () => {
     expect(difficultyFor(requireLevel('wyspa-23')).miniBoss?.count).toBe(MINI_BOSS_HITS.last);
   });
 
-  it('sends the mini boss a little slower than the last words of the review', () => {
-    const level = requireLevel('polana-3');
-    const { miniBoss } = difficultyFor(level);
-    expect(miniBoss?.speed).toBeCloseTo(
-      levelTempo(level).end.speed * MINI_BOSS_SPEED_SHARE,
-      PRECISION,
-    );
-    expect(miniBoss?.spawnInterval).toBe(0);
-  });
-
-  it('never sends a mini boss faster than the boss of its region', () => {
+  it('sends the mini boss slower than the review and never faster than the region boss', () => {
     for (const level of LEVELS.filter((candidate) => candidate.kind === 'review')) {
       const boss = regionOf(level).levels.find((candidate) => candidate.isBoss);
       const bossSpeed = boss ? difficultyFor(boss).main.speed : 0;
-      expect(difficultyFor(level).miniBoss?.speed).toBeLessThanOrEqual(bossSpeed);
+      const { miniBoss } = difficultyFor(level);
+      const reviewSpeed = levelTempo(level).end.speed * MINI_BOSS_SPEED_SHARE;
+      expect(miniBoss?.speed).toBeCloseTo(Math.min(reviewSpeed, bossSpeed), PRECISION);
+      expect(miniBoss?.spawnInterval).toBe(0);
     }
     expect(difficultyFor(requireLevel('polana-8')).miniBoss?.speed).toBeCloseTo(
       POLANA_BOSS_SPEED,
@@ -133,6 +126,6 @@ describe('difficultyFor', () => {
   });
 
   it('skips the warmup for bosses', () => {
-    expect(difficultyFor(requireLevel('polana-19')).warmup).toBeUndefined();
+    expect(difficultyFor(requireLevel('polana-17')).warmup).toBeUndefined();
   });
 });

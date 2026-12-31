@@ -105,14 +105,14 @@ describe('startRegion', () => {
 describe('fingers card', () => {
   it('shows every skipped key once', () => {
     const profile = placed(createProfile('A', 'b'), 1);
-    expect(skippedKeys(profile)).toBe('fjdksla;');
+    expect(skippedKeys(profile)).toBe('fjdksla');
     expect(showsFingersCard(profile)).toBe(true);
     expect(showsFingersCard({ ...profile, seenStories: [FINGERS_CARD_ID] })).toBe(false);
   });
 
   it('leaves out keys the child already learned with a star', () => {
     const profile = placed({ ...createProfile('A', 'b'), levelResults: { 'polana-4': WON } }, 2);
-    expect(skippedKeys(profile)).toBe('fjksla;gheiru');
+    expect(skippedKeys(profile)).toBe('fjkslagheiru');
   });
 
   it('stays away without a placement', () => {

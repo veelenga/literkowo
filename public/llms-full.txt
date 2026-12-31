@@ -41,15 +41,15 @@ Every level adds one new key, except the first, which teaches f and j together. 
 
 | Region        | Polish and Ukrainian name        | Theme     | New keys          | Levels |
 | ------------- | -------------------------------- | --------- | ----------------- | ------ |
-| Meadow        | Polana / Галявина                | meadow    | f j d k s l a ;   | 19     |
+| Meadow        | Polana / Галявина                | meadow    | f j d k s l a     | 17     |
 | Forest        | Las / Ліс                        | forest    | g h e i r u       | 16     |
 | Mountains     | Góry / Гори                      | mountains | t y w o q p       | 16     |
-| Cave          | Jaskinia / Печера                | cave      | v m c n x z b , . | 24     |
+| Cave          | Jaskinia / Печера                | cave      | v m c n x z b     | 19     |
 | Island        | Wyspa Ogonków / Острів Хвостиків | island    | ą ę ó ł ś ć ż ź ń | 24     |
 
-Profiles that type Polish words play all 99 levels. Profiles that type English words play 75, since the island teaches Polish letters. Every region has its own landscape, colours, enemy shape and music.
+Profiles that type Polish words play all 92 levels. Profiles that type English words play 68, since the island teaches Polish letters. Every region has its own landscape, colours, enemy shape and music.
 
-Words fit the keys taught so far. Early levels use short letter combinations that are easy to type, later levels use real words from lists of about 1250 Polish and 950 English words that are safe for kids. Real words come first wherever enough of them fit the keys, and a word does not come back within the next 8 words. Commas, full stops and semicolons are typed at the end of a real word. Letter combinations fill in where few real words fit, such as q, v and x in Polish. The pace grows smoothly along the course.
+Words fit the keys taught so far. Early levels use short letter combinations that are easy to type, later levels use real words from lists of about 1250 Polish and 950 English words that are safe for kids. Real words come first wherever enough of them fit the keys, and a word does not come back within the next 8 words. Letter combinations fill in where few real words fit, such as q, v and x in Polish. The pace grows smoothly along the course.
 
 ## Key mastery
 

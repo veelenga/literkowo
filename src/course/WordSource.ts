@@ -1,7 +1,7 @@
 import type { WordLanguage } from '../profiles/Profile';
 import { systemRandom, type RandomSource, type NumberRange } from '../random';
 import type { WordStageKind } from './difficulty';
-import { cappedRange, isSpelledWith, isWithin, lettersIn } from './letters';
+import { cappedRange, isSpelledWith, isWithin } from './letters';
 import { RecentWords } from './recentWords';
 import { typability } from './typability';
 import type { WordRules } from './wordRules';
@@ -73,14 +73,12 @@ export class WordSource {
     const queued = this.queuedBossWords.shift();
     if (queued) return queued;
     const long = this.wordsWith(this.allowed, BOSS_LENGTHS);
-    return this.shown(
-      this.openWord(long) ?? this.generate(BOSS_GENERATED_LENGTH, lettersIn(this.allowed)),
-    );
+    return this.shown(this.openWord(long) ?? this.combo(BOSS_GENERATED_LENGTH, this.fresh));
   }
 
   shortWord(): string {
     const short = this.wordsWith(this.allowed, SHORT_LENGTH);
-    return this.shown(this.openWord(short) ?? this.generate(SHORT_LENGTH, lettersIn(this.allowed)));
+    return this.shown(this.openWord(short) ?? this.combo(SHORT_LENGTH, this.fresh));
   }
 
   queueBossWord(word: string): void {
@@ -152,13 +150,11 @@ export class WordSource {
     const id = `${keys} ${lengths.min} ${lengths.max}`;
     const cached = this.pools.byKeys.get(id);
     if (cached) return cached;
-    const { realWords } = this.pools;
-    const words = isMark(keys)
-      ? realWords.map((word) => word + keys)
-      : realWords.filter((word) => usesAny(word, keys));
-    const fitting = words.filter((word) => isWithin(word, lengths));
-    this.pools.byKeys.set(id, fitting);
-    return fitting;
+    const words = this.pools.realWords.filter(
+      (word) => usesAny(word, keys) && isWithin(word, lengths),
+    );
+    this.pools.byKeys.set(id, words);
+    return words;
   }
 
   private generatedWithin(lengths: NumberRange): NumberRange {
@@ -181,24 +177,18 @@ export class WordSource {
     return Math.max(0, this.weights.weightOf(char));
   }
 
-  private generate(range: NumberRange, pool: string): string {
-    const fresh = [...this.fresh].filter((char) => pool.includes(char)).join('') || pool;
-    const length = this.random.intWithin(range);
-    return easiestOf(() => Array.from({ length }, () => this.biasedChar(pool, fresh)).join(''));
-  }
-
   private combo(range: NumberRange, keys: string): string {
     const length = this.random.intWithin(range);
     return easiestOf(() => {
       const anchor = this.random.int(length);
       return Array.from({ length }, (_, index) =>
-        index === anchor ? this.pickChar(keys) : this.biasedChar(this.allowed, this.fresh),
+        index === anchor ? this.pickChar(keys) : this.biasedChar(),
       ).join('');
     });
   }
 
-  private biasedChar(pool: string, fresh: string): string {
-    return this.random.next() < NEW_KEY_BIAS ? this.pickChar(fresh) : this.pickChar(pool);
+  private biasedChar(): string {
+    return this.pickChar(this.random.next() < NEW_KEY_BIAS ? this.fresh : this.allowed);
   }
 
   private weightedPick<T>(items: readonly T[], weightOf: (item: T) => number): T | undefined {
@@ -228,10 +218,6 @@ function poolsFor(language: WordLanguage, rules: WordRules): WordPools {
 
 function easeOf(word: string, fresh: string): number {
   return TYPABILITY_FLOOR + typability(word, fresh);
-}
-
-function isMark(keys: string): boolean {
-  return keys.length === 1 && lettersIn(keys) === '';
 }
 
 function usesAny(word: string, keys: string): boolean {

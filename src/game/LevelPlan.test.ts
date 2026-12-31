@@ -58,7 +58,7 @@ describe('levelPlan', () => {
       count: 12,
       speed: 0.42,
       spawnInterval: 4.4,
-      rampTo: { speed: 0.420856, spawnInterval: 4.397257 },
+      rampTo: { speed: 0.420961, spawnInterval: 4.396919 },
     });
     expect(plan.phaseAt(2)).toBeUndefined();
     expect(plan.phaseAt(1)?.words).toEqual({
@@ -75,15 +75,15 @@ describe('levelPlan', () => {
     expectSteady(plan.phaseAt(0), {
       kind: 'warmup',
       count: 5,
-      speed: 0.426847,
+      speed: 0.42769,
       spawnInterval: 1.5,
     });
     expectPace(plan.phaseAt(1), {
       kind: 'words',
       count: 12,
-      speed: 0.426847,
-      spawnInterval: 4.378055,
-      rampTo: { speed: 0.429569, spawnInterval: 4.369331 },
+      speed: 0.42769,
+      spawnInterval: 4.375354,
+      rampTo: { speed: 0.430747, spawnInterval: 4.365556 },
     });
     expect(plan.phaseAt(2)).toBeUndefined();
     expect(plan.phaseAt(1)?.words).toEqual({
@@ -100,17 +100,17 @@ describe('levelPlan', () => {
     expectSteady(plan.phaseAt(0), {
       kind: 'warmup',
       count: 5,
-      speed: 0.435851,
+      speed: 0.437802,
       spawnInterval: 1.5,
     });
     expectPace(plan.phaseAt(1), {
       kind: 'words',
       count: 13,
-      speed: 0.435851,
-      spawnInterval: 4.349196,
-      rampTo: { speed: 0.439366, spawnInterval: 4.33793 },
+      speed: 0.437802,
+      spawnInterval: 4.342943,
+      rampTo: { speed: 0.44175, spawnInterval: 4.33029 },
     });
-    expectSteady(plan.phaseAt(2), { kind: 'boss', count: 3, speed: 0.340408, spawnInterval: 0 });
+    expectSteady(plan.phaseAt(2), { kind: 'boss', count: 3, speed: 0.338681, spawnInterval: 0 });
     expect(plan.phaseAt(2)?.miniBoss).toBe(true);
     expect(plan.phaseAt(2)?.words).toBe(plan.phaseAt(1)?.words);
     expect(plan.phaseAt(3)).toBeUndefined();
@@ -124,13 +124,13 @@ describe('levelPlan', () => {
   });
 
   it('runs a boss level as a single boss phase', () => {
-    const plan = levelPlan(requireLevel('polana-19'), 'pl');
-    expectSteady(plan.phaseAt(0), { kind: 'boss', count: 6, speed: 0.340408, spawnInterval: 0 });
+    const plan = levelPlan(requireLevel('polana-17'), 'pl');
+    expectSteady(plan.phaseAt(0), { kind: 'boss', count: 6, speed: 0.338681, spawnInterval: 0 });
     expect(plan.phaseAt(1)).toBeUndefined();
     expect(plan.phaseAt(0)?.miniBoss).toBeUndefined();
     expect(plan.phaseAt(0)?.words).toEqual({
-      allowedKeys: 'fjdksla;',
-      focusKeys: 'fjdksla;',
+      allowedKeys: 'fjdksla',
+      focusKeys: 'fjdksla',
       lengths: { min: 2, max: 5 },
       generatedLengths: { min: 2, max: 3 },
       stages: [],
@@ -162,7 +162,7 @@ describe('levelPhases', () => {
     expect(kinds('polana-1')).toEqual(['warmup', 'learn']);
     expect(kinds('polana-2')).toEqual(['warmup', 'words']);
     expect(kinds('polana-3')).toEqual(['warmup', 'words', 'boss']);
-    expect(kinds('polana-19')).toEqual(['boss']);
+    expect(kinds('polana-17')).toEqual(['boss']);
   });
 
   it('matches the phases the plan gives by index', () => {

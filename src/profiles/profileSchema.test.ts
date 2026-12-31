@@ -251,6 +251,17 @@ describe('normalizeProfile', () => {
     );
   });
 
+  it('takes the symbol levels out of a version 8 profile', () => {
+    const won = { stars: 2, score: 10, accuracy: 0.95, wpm: 12 };
+    const profile = normalizeProfile({
+      schemaVersion: 8,
+      id: 'x',
+      name: 'A',
+      levelResults: { 'polana-15': won, 'polana-16': won, 'polana-19': won },
+    });
+    expect(Object.keys(profile?.levelResults ?? {})).toEqual(['polana-15', 'polana-17']);
+  });
+
   it('keeps the counters of a current profile and drops broken values', () => {
     const profile = normalizeProfile({
       schemaVersion: PROFILE_SCHEMA_VERSION,

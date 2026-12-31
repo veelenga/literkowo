@@ -33,10 +33,10 @@ const MINI_HITS = 3;
 const MINI_BANNER = 'Mały Strażnik!';
 const MINI_VICTORY = 'Mały Strażnik pokonany!';
 const BOSS_LEVELS: Record<ThemeId, string> = {
-  meadow: 'polana-19',
+  meadow: 'polana-17',
   forest: 'las-16',
   mountains: 'gory-16',
-  cave: 'jaskinia-24',
+  cave: 'jaskinia-19',
   island: 'wyspa-24',
 };
 

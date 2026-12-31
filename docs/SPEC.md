@@ -14,10 +14,10 @@ Owner: `src/course/catalog.ts`.
 
 | Region id  | Name (pl / uk)                   | Theme     | Keys in order                       | Levels | Word languages |
 | ---------- | -------------------------------- | --------- | ----------------------------------- | ------ | -------------- |
-| `polana`   | Polana / Галявина                | meadow    | `fj` `d` `k` `s` `l` `a` `;`        | 19     | pl, en         |
+| `polana`   | Polana / Галявина                | meadow    | `fj` `d` `k` `s` `l` `a`            | 17     | pl, en         |
 | `las`      | Las / Ліс                        | forest    | `g` `h` `e` `i` `r` `u`             | 16     | pl, en         |
 | `gory`     | Góry / Гори                      | mountains | `t` `y` `w` `o` `q` `p`             | 16     | pl, en         |
-| `jaskinia` | Jaskinia / Печера                | cave      | `v` `m` `c` `n` `x` `z` `b` `,` `.` | 24     | pl, en         |
+| `jaskinia` | Jaskinia / Печера                | cave      | `v` `m` `c` `n` `x` `z` `b`         | 19     | pl, en         |
 | `wyspa`    | Wyspa Ogonków / Острів Хвостиків | island    | `ą` `ę` `ó` `ł` `ś` `ć` `ż` `ź` `ń` | 24     | pl             |
 
 The course adds one new key per level. The only exception is the first level, which teaches `f` and `j` together, the two index fingers on the bumps.
@@ -31,7 +31,8 @@ The levels of a region are built from its keys, so the catalog lists keys and no
 More rules:
 
 - Level ids are `<region>-<number>`, counted from 1 in each region.
-- Polish word profiles get 37 learn, 37 practice, 20 review and 5 boss levels, 99 in total. English word profiles get 28 learn, 28 practice, 15 review and 4 boss levels, 75 in total.
+- Polish word profiles get 34 learn, 34 practice, 19 review and 5 boss levels, 92 in total. English word profiles get 25 learn, 25 practice, 14 review and 4 boss levels, 68 in total.
+- The course teaches letters only. Symbols such as `;` `,` and `.` are hard to reach on a tablet or phone, so no level asks for them.
 - A region lists the word languages it supports. Wyspa Ogonków teaches Polish letters, so English word profiles do not see it.
 - A level allows every key introduced up to and including that level (`src/course/course.ts`).
 - Which levels are open (`src/course/course.ts`). A level is won when it has at least one star.
@@ -55,8 +56,7 @@ Every review in the table ends with a mini boss.
 | `polana`   | `k`     | `polana-6`    | `polana-7`    | review `polana-8`                        |
 | `polana`   | `s`     | `polana-9`    | `polana-10`   |                                          |
 | `polana`   | `l`     | `polana-11`   | `polana-12`   | review `polana-13`                       |
-| `polana`   | `a`     | `polana-14`   | `polana-15`   |                                          |
-| `polana`   | `;`     | `polana-16`   | `polana-17`   | review `polana-18`, boss `polana-19`     |
+| `polana`   | `a`     | `polana-14`   | `polana-15`   | review `polana-16`, boss `polana-17`     |
 | `las`      | `g`     | `las-1`       | `las-2`       |                                          |
 | `las`      | `h`     | `las-3`       | `las-4`       | review `las-5`                           |
 | `las`      | `e`     | `las-6`       | `las-7`       |                                          |
@@ -75,9 +75,7 @@ Every review in the table ends with a mini boss.
 | `jaskinia` | `n`     | `jaskinia-8`  | `jaskinia-9`  | review `jaskinia-10`                     |
 | `jaskinia` | `x`     | `jaskinia-11` | `jaskinia-12` |                                          |
 | `jaskinia` | `z`     | `jaskinia-13` | `jaskinia-14` | review `jaskinia-15`                     |
-| `jaskinia` | `b`     | `jaskinia-16` | `jaskinia-17` |                                          |
-| `jaskinia` | `,`     | `jaskinia-18` | `jaskinia-19` | review `jaskinia-20`                     |
-| `jaskinia` | `.`     | `jaskinia-21` | `jaskinia-22` | review `jaskinia-23`, boss `jaskinia-24` |
+| `jaskinia` | `b`     | `jaskinia-16` | `jaskinia-17` | review `jaskinia-18`, boss `jaskinia-19` |
 | `wyspa`    | `ą`     | `wyspa-1`     | `wyspa-2`     |                                          |
 | `wyspa`    | `ę`     | `wyspa-3`     | `wyspa-4`     | review `wyspa-5`                         |
 | `wyspa`    | `ó`     | `wyspa-6`     | `wyspa-7`     |                                          |
@@ -118,7 +116,6 @@ Rules during a level:
   - `focusWords`: a real word with the key it aims at when at least 3 such words are open, otherwise a combo with that key.
   - `words`: a real word with the key it aims at when at least 3 such words are open. Otherwise about half of the words are open real words of any allowed keys, and the rest are combos with that key within the generated length limits.
   - Each word aims at one focus key, weak keys more often, so a review gives both of its keys their share. When every allowed key is a focus key, as in the arena, a word aims at no single key: it is a real word whenever at least 3 are open and a combo only otherwise.
-  - A word that aims at `;` `,` or `.` is a real word with the mark at the end, such as `kot,`.
   - Polish has no words with `q`, `v` and `x`, so about half of the words that aim at them are combos.
 - Real words first (`src/course/WordSource.ts`, `src/course/recentWords.ts`): real words come from `src/course/wordLists.ts`, about 1250 Polish and 950 English words of 2 to 8 letters, and fit the allowed keys and the length limits. Every letter after `a` has at least 6 words of up to 4 letters when it is taught, apart from `q` in English and `q`, `v` and `x` in Polish. A real word is open when it is not among the last 8 words of its source (`RECENT_WORDS`), generated strings included. A real word is picked only from at least 3 open words (`MIN_REAL_CHOICES`), so the weak key and easy to type weights still have a choice.
   - So a real word never comes back within 8 words. With 11 or more fitting words every word can be real. With fewer, at most the number of fitting words minus 3 of any 8 words in a row are real, and generated strings fill the rest.
@@ -171,7 +168,7 @@ A run plan can carry a `seed`, a whole number. `hashSeed` in `src/random.ts` mak
 
 Owner: `src/course/difficulty.ts`. Every pace and length limit comes from the kind of the level and its place in the course.
 
-Position is `order / (number of levels − 1)`, from 0 at `polana-1` to 1 at `wyspa-24`. Order counts every level of the catalog from 0, bosses included, so an English course ends at `jaskinia-24`, position 0.76. A value written as "a to b" grows in a straight line from a at position 0 to b at position 1.
+Position is `order / (number of levels − 1)`, from 0 at `polana-1` to 1 at `wyspa-24`. Order counts every level of the catalog from 0, bosses included, so an English course ends at `jaskinia-19`, position 0.74. A value written as "a to b" grows in a straight line from a at position 0 to b at position 1.
 
 | Value       | Learn                                                                  | Practice                                                              | Review                 |
 | ----------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------- |
@@ -185,15 +182,15 @@ Pace:
 - The course has one pace that grows without jumps. Every learn, practice and review level walks one step of it, and a boss walks none (`PACE_STEPS`). A level starts at the pace the level before it ended with.
 - The pace at step progress `p`, from 0 at the start of `polana-1` to 1 at the end of the last review, is a word speed of 0.42 to 1.2 (`WORD_SPEED`) and a spawn interval of 4.4 to 1.9 seconds (`SPAWN_INTERVAL`), both taken at `p^1.5` (`PACE_EASING`). So Polana grows slowly and the later regions carry the growth.
 - The main phase eases the speed and the spawn interval of each new enemy from the start pace of the level to its end pace, by the number of enemies sent (`rampTo` and `tempoAt` in `src/game/RunPlan.ts`). The warm-up runs at the start pace.
-- An enemy walks 9.4 units from the spawn arc to the hero. That takes about 22.4 seconds at the start of `polana-1`, 22.1 seconds at the end of `polana-3`, 19.4 seconds at the end of Polana, 16.1 at the end of Las, 13.3 at the end of Góry, 10.1 at the end of Jaskinia and 7.8 at the end of Wyspa Ogonków.
+- An enemy walks 9.4 units from the spawn arc to the hero. That takes about 22.4 seconds at the start of `polana-1`, 22.1 seconds at the end of `polana-3`, 19.5 seconds at the end of Polana, 16.0 at the end of Las, 13.1 at the end of Góry, 10.3 at the end of Jaskinia and 7.8 at the end of Wyspa Ogonków.
 
 More rules:
 
 - Word counts are rounded.
 - Enemies never come from straight behind the hero, where the hero would hide them (`spawnAngle` in `src/game/SpawnScript.ts`).
 - Generated words of a `words` stage have at most `round(3 to 5)` letters (`GENERATED_MAX_LENGTH`) and never more than the stage allows, so early levels get generated strings of at most 3 letters. Real words and combos use the full length of the stage.
-- Boss: `round(4 to 14)` words (`BOSS_HITS`), so 6, 7, 9, 12 and 14 for the five bosses, at speed 0.3 to 0.52 (`BOSS_SPEED`). Other enemies in a boss fight use 2 to 5 letters.
-- Mini boss of a review: `round(3 to 5)` words (`MINI_BOSS_HITS`), so 3 in Polana and `las-5`, 4 from `las-10` to `jaskinia-23` and 5 in Wyspa Ogonków, at 0.8 times the speed the review ends with (`MINI_BOSS_SPEED_SHARE`), but never faster than the boss of its region (`BOSS_SPEED` at the boss level). So the `polana-3` mini boss runs at 0.34, just below the Polana boss, and every later mini boss runs at the speed of its region boss. Its words are the review's own words.
+- Boss: `round(4 to 14)` words (`BOSS_HITS`), so 6, 8, 9, 11 and 14 for the five bosses, at speed 0.3 to 0.52 (`BOSS_SPEED`). Other enemies in a boss fight use 2 to 5 letters.
+- Mini boss of a review: `round(3 to 5)` words (`MINI_BOSS_HITS`), so 3 in Polana and `las-5`, 4 from `las-10` to `jaskinia-18` and 5 in Wyspa Ogonków, at 0.8 times the speed the review ends with (`MINI_BOSS_SPEED_SHARE`), but never faster than the boss of its region (`BOSS_SPEED` at the boss level). So today every mini boss runs at the speed of its region boss. Its words are the review's own words.
 - Apart from warm-ups and the rush and meteor events, single letters show only in learn levels.
 
 ## Action events
@@ -228,10 +225,10 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 - Several profiles per device, stored as a JSON array in localStorage under `literkowo.profiles`.
 - The game can be open in several tabs or windows at once, such as the installed app and a browser tab. Every save reads the stored list first and changes only its own profile, so a tab never wipes or reverts the other profiles. When two tabs save the same profile, the last save wins.
 - A tab listens for changes that other tabs save. The home screen refreshes its cards at once, and leaves an open panel alone until it closes. The map loads the newest saved copy of the profile when it opens. A running level is never interrupted.
-- Schema version is 8 (`PROFILE_SCHEMA_VERSION`). Older profiles are migrated on load: version 1 moves the best score into the total score, version 2 seeds XP with `round(totalScore / 10)`, version 3 starts with empty key statistics, version 4 gets the starter inventory and nothing equipped, version 5 moves level results onto the course with one key per level (`src/profiles/courseMigration.ts`), version 6 gets an empty arena record, version 7 gets counters seeded from what it already has (`src/profiles/countersMigration.ts`). Every migrated profile also gets every trophy it already earned. A shape change bumps the version and adds a migration.
+- Schema version is 9 (`PROFILE_SCHEMA_VERSION`). Older profiles are migrated on load: version 1 moves the best score into the total score, version 2 seeds XP with `round(totalScore / 10)`, version 3 starts with empty key statistics, version 4 gets the starter inventory and nothing equipped, version 5 moves level results onto the course with one key per level (`src/profiles/courseMigration.ts`), version 6 gets an empty arena record, version 7 gets counters seeded from what it already has (`src/profiles/countersMigration.ts`), version 8 loses the results of the removed `;` `,` and `.` levels and keeps the rest (`src/profiles/courseMigration.ts`). Every migrated profile also gets every trophy it already earned. A shape change bumps the version and adds a migration.
 - Each migration is one step in the `MIGRATIONS` table of `src/profiles/profileSchema.ts`. A step reads the raw stored data of its version and keeps the course and shop data it needs frozen inside the step, so a later change to levels or prices never changes how an old profile migrates.
 - Seeded counters: bosses beaten from boss levels with a star, coins earned from the coins plus the version 8 price of every owned item, perfect levels and the best speed from level results with stars, and the current skin as played. Words, power words and special enemies start at 0, since older profiles did not count them.
-- Version 5 and older had one level per two or three keys. Each old result moves to the new level that completes the same keys: the practice level of the last key of the old level, or the boss for an old boss. When the old result has at least one star, the new levels between the previous target and this one get the same result, so a finished region stays finished and the next open level is the first one the child has not played. A result without stars only moves to its target. XP, coins, scores, stories, key statistics, items and trophies stay as they are.
+- Version 5 and older had one level per two or three keys. Each old result moves to the new level that completes the same keys: the practice level of the last key of the old level, or the boss for an old boss. When the old result has at least one star, the new levels between the previous target and this one get the same result, so a finished region stays finished and the next open level is the first one the child has not played. A result without stars only moves to its target. XP, coins, scores, stories, key statistics, items and trophies stay as they are. The table uses the level ids of version 8.
 
 | Old level    | New target    | Also marked done               |
 | ------------ | ------------- | ------------------------------ |
@@ -257,6 +254,8 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 | `wyspa-2`    | `wyspa-14`    | `wyspa-8` to `wyspa-13`        |
 | `wyspa-3`    | `wyspa-22`    | `wyspa-15` to `wyspa-21`       |
 | `wyspa-4`    | `wyspa-24`    | `wyspa-23`                     |
+
+- Version 8 and older taught `;` in `polana-16` and `polana-17`, `,` in `jaskinia-18` and `jaskinia-19`, and `.` in `jaskinia-21` to `jaskinia-23`. Those results go away. The levels after them move up with their results: `polana-18` to `polana-16`, `polana-19` to `polana-17`, `jaskinia-20` to `jaskinia-18` and `jaskinia-24` to `jaskinia-19`.
 
 - Entries that cannot be read are dropped, and the raw value is copied to `literkowo.profiles.backup` first.
 - Fields: id, name (up to 16 characters, `src/ui/home/createPanel.ts`), avatar, word language, total score, letters freed, XP, coins, seen stories, the best result per level, the key statistics, the inventory, the equipped items, the arena record (see [Arena](#arena)) and the counters (see [Trophies](#trophies)).
@@ -1159,7 +1158,7 @@ Owner: `src/seo/contentSecurityPolicy.ts`.
 
 Owners: `src/app/devShortcut.ts`, `src/app/App.ts`.
 
-- In development only, `?level=<id>` starts a level directly, for example `http://localhost:5173/?level=jaskinia-24` for the cave boss. Every level id is in the table under [Regions and levels](#regions-and-levels).
+- In development only, `?level=<id>` starts a level directly, for example `http://localhost:5173/?level=jaskinia-19` for the cave boss. Every level id is in the table under [Regions and levels](#regions-and-levels).
 - It uses a temporary profile named Test. It takes the word language, the character, the inventory and the equipped pet and hat of the active profile, or the first character with Polish words and without items when there is none. Story and learn cards are skipped. Results are not saved.
 - In development only, `?arena=<key set>-<difficulty>` starts an endless arena run directly, for example `http://localhost:5173/?arena=las-2` for Las on Normalnie. The key set is a region id and the difficulty is the preset level from 1 to 4, see [Arena](#arena). It uses the same temporary profile, so the arena does not need to be open and results are not saved. A key set that the word language of the active profile does not have, such as Wyspa Ogonków with English words, opens the home screen.
 - In development only, `?daily=<key set>` starts today's [Daily challenge](#daily-challenge) directly, for example `http://localhost:5173/?daily=las`, and `&weekday=<0..6>` forces the format of a weekday, 0 for Monday, for example `?daily=las&weekday=1` for Dwie minuty. It uses the same temporary profile, so results are not saved.
@@ -1173,6 +1172,6 @@ Not built yet. In this order:
 1. More arena modes: a race against a shadow and modifiers in free play.
 2. Daily training: short sessions built from weak keys, with spaced repetition and streaks.
 3. Typing test with certificates.
-4. New chapters after the letters: capitals, numbers, punctuation, sentences and speed.
+4. New chapters after the letters: capitals, numbers, sentences and speed.
 5. Runner segments.
 6. Own avatars from Ready Player Me, deferred.

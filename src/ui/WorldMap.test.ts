@@ -90,8 +90,8 @@ describe('WorldMap', () => {
       arena: { ...profile.arena, placement: { regionId: 'polana', date: '2026-10-16' } },
     };
     const map = mapOf(placed);
-    const polana = nodes(map).slice(0, 19);
-    expect(polana.filter((node) => node.classList.contains('is-skipped'))).toHaveLength(18);
+    const polana = nodes(map).slice(0, 17);
+    expect(polana.filter((node) => node.classList.contains('is-skipped'))).toHaveLength(16);
     expect(polana[3].classList).toContain('is-done');
     expect(map.querySelectorAll('.journey-stop.is-skipped .level-stars')).toHaveLength(0);
     const current = map.querySelector('.journey-stop.is-current .level-node');
@@ -119,7 +119,7 @@ describe('WorldMap', () => {
     );
     expect(titles[2]).toBe('Wygraj poziomy przed powtórką');
     expect(titles[3]).toBe('Najpierw ukończ wcześniejsze poziomy');
-    expect(titles[18]).toBe('Wygraj powtórkę przed bossem');
+    expect(titles[16]).toBe('Wygraj powtórkę przed bossem');
   });
 
   it('hangs every learn level on its practice stop with a short link', () => {

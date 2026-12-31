@@ -11,8 +11,8 @@ import {
 } from './catalog';
 import { courseFor } from './course';
 
-const POLISH_LEVELS = 99;
-const ENGLISH_LEVELS = 75;
+const POLISH_LEVELS = 92;
+const ENGLISH_LEVELS = 68;
 const FIRST_KEYS = 'fj';
 const UNKNOWN_REGION = 'nowhere';
 
