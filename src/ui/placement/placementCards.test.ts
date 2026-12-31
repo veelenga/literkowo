@@ -83,13 +83,13 @@ describe('placementResult', () => {
 describe('fingersCard', () => {
   it('colours every skipped key and marks the Polish letters on their base key', () => {
     const actions = { onStart: vi.fn(), onClose: vi.fn() };
-    overlay = fingersCard('fjdksla;ą', actions);
+    overlay = fingersCard('fjdkslaą', actions);
     const element = overlay.element;
     expect(element.querySelector('.eyebrow')?.textContent).toBe('Palce na start');
     const lit = [...element.querySelectorAll('.finger-key.is-lit')].map(
       (key) => key.firstChild?.textContent,
     );
-    expect(lit).toEqual(['A', 'S', 'D', 'F', 'J', 'K', 'L', ';']);
+    expect(lit).toEqual(['A', 'S', 'D', 'F', 'J', 'K', 'L']);
     expect(element.querySelector('.finger-key-alt')?.textContent).toBe('ą');
     expect(element.querySelectorAll('.hand-finger.is-active').length).toBeGreaterThan(0);
     vi.advanceTimersByTime(KEY_READY_MS);

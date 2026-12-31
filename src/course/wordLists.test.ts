@@ -3,7 +3,7 @@ import { WORD_LANGUAGES } from '../profiles/Profile';
 import { LEVELS } from './catalog';
 import { allowedKeysFor } from './course';
 import { PRACTICE_LENGTHS } from './difficulty';
-import { isSpelledWith, isWithin, lettersIn } from './letters';
+import { isSpelledWith, isWithin } from './letters';
 import { WORD_LISTS } from './wordLists';
 
 const POLISH_BLOCKLIST = [
@@ -68,8 +68,8 @@ describe('WORD_LISTS', () => {
   it.each(WORD_LANGUAGES)('has short %s words for every practised letter', (language) => {
     const thin = LEVELS.filter((level) => level.kind === 'practice').filter((level) => {
       const keys = allowedKeysFor(level, language);
-      const key = lettersIn(level.focusKeys);
-      if (!key || !keys.includes(FIRST_VOWEL) || !keys.includes(key)) return false;
+      const key = level.focusKeys;
+      if (!keys.includes(FIRST_VOWEL) || !keys.includes(key)) return false;
       if (KEYS_WITHOUT_WORDS[language].includes(key)) return false;
       const words = WORD_LISTS[language].filter(
         (word) =>

@@ -1,11 +1,5 @@
 import type { RandomSource, NumberRange } from '../random';
 
-const LETTER = /[a-ząćęłńóśźż]/;
-
-export function lettersIn(keys: string): string {
-  return [...keys].filter((char) => LETTER.test(char)).join('');
-}
-
 export function isSpelledWith(word: string, keys: string): boolean {
   return [...word].every((char) => keys.includes(char));
 }
@@ -19,8 +13,5 @@ export function cappedRange({ min, max }: NumberRange, cap: number): NumberRange
 }
 
 export function randomLetters(keys: string, lengths: NumberRange, random: RandomSource): string {
-  const letters = lettersIn(keys);
-  return Array.from({ length: random.intWithin(lengths) }, () => random.pick([...letters])).join(
-    '',
-  );
+  return Array.from({ length: random.intWithin(lengths) }, () => random.pick([...keys])).join('');
 }

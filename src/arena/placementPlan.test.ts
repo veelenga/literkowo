@@ -58,6 +58,6 @@ describe('placementPlan', () => {
 
   it('runs on the boss level of the last stage so every key is tracked', () => {
     expect(placementLevel(STAGES).id).toBe('wyspa-24');
-    expect(placementLevel(placementStages('en')).id).toBe('jaskinia-24');
+    expect(placementLevel(placementStages('en')).id).toBe('jaskinia-19');
   });
 });

@@ -70,7 +70,7 @@ describe('PlacementFlow', () => {
     const { flow, runs } = setup();
     flow.start(createProfile('Ola', 'a', 'en'));
     const [run] = runs;
-    expect(run.level.id).toBe('jaskinia-24');
+    expect(run.level.id).toBe('jaskinia-19');
     expect(run.plan.lives).toBe(0);
     expect([0, 1, 2, 3, 4].map((index) => run.plan.phaseAt(index)?.stage?.number)).toEqual([
       1,

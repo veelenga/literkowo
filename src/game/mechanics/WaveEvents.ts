@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { allowedKeysFor } from '../../course/course';
-import { lettersIn } from '../../course/letters';
 import { i18n } from '../../i18n/i18n';
 import type { RandomSource } from '../../random';
 import { MAX_ENEMIES } from '../board';
@@ -159,7 +158,7 @@ export class WaveEvents implements Mechanic {
     };
     return {
       words: context.words,
-      letters: lettersIn(allowedKeysFor(context.level, context.language)),
+      letters: allowedKeysFor(context.level, context.language),
       get phase() {
         return context.phase;
       },

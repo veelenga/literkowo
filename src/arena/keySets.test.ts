@@ -20,9 +20,9 @@ function ids(profile: Profile): string[] {
 describe('keySetsFor', () => {
   it('has one key set per region with the keys of its boss level', () => {
     const [polana, las] = keySetsFor('pl');
-    expect(polana).toMatchObject({ id: 'polana', keys: 'fjdksla;' });
-    expect(polana.bossLevel.id).toBe('polana-19');
-    expect(las.keys).toBe('fjdksla;gheiru');
+    expect(polana).toMatchObject({ id: 'polana', keys: 'fjdksla' });
+    expect(polana.bossLevel.id).toBe('polana-17');
+    expect(las.keys).toBe('fjdkslagheiru');
   });
 
   it('never offers Wyspa Ogonków to English words', () => {
@@ -35,15 +35,15 @@ describe('keySetsFor', () => {
 describe('openKeySets', () => {
   it('always opens the first region, and the others once every key of them was taught', () => {
     expect(ids(createProfile('A', 'a'))).toEqual(['polana']);
+    expect(ids(profileUpTo('polana-15'))).toEqual(['polana']);
+    expect(ids(profileUpTo('polana-16'))).toEqual(['polana']);
     expect(ids(profileUpTo('polana-17'))).toEqual(['polana']);
-    expect(ids(profileUpTo('polana-18'))).toEqual(['polana']);
-    expect(ids(profileUpTo('polana-19'))).toEqual(['polana']);
     expect(ids(profileUpTo('las-15'))).toEqual(['polana', 'las']);
   });
 
   it('opens every region after the last boss', () => {
     expect(ids(profileUpTo('wyspa-24'))).toEqual(['polana', 'las', 'gory', 'jaskinia', 'wyspa']);
-    expect(ids(profileUpTo('jaskinia-24', 'en'))).toEqual(['polana', 'las', 'gory', 'jaskinia']);
+    expect(ids(profileUpTo('jaskinia-19', 'en'))).toEqual(['polana', 'las', 'gory', 'jaskinia']);
   });
 
   it('opens the regions up to the placement', () => {
