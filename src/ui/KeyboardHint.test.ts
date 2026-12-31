@@ -67,6 +67,14 @@ describe('KeyboardHint layouts', () => {
     expect(hint.element.querySelector('[data-key="alt"]')).not.toBeNull();
   });
 
+  it('names the space bar as the next key', () => {
+    const hint = new KeyboardHint(vi.fn());
+    hint.show(' ');
+    expect(hint.element.querySelector('[data-key=" "]')?.classList.contains('is-next')).toBe(true);
+    expect(hint.element.querySelector('.key-hint-cap')?.textContent).toBe('Spacja');
+    expect(hint.element.querySelector('.key-hint-finger')?.textContent).toBe('kciuk');
+  });
+
   it('highlights the next key on the compact keyboard', () => {
     const hint = new KeyboardHint(vi.fn(), KEYBOARD_LAYOUTS.compact);
     hint.show('ś');

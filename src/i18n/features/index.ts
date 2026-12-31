@@ -9,6 +9,7 @@ import { fever } from './fever';
 import { mastery } from './mastery';
 import { mergeEnemies } from './mergeEnemies';
 import { notice } from './notice';
+import { phrases } from './phrases';
 import { placement } from './placement';
 import { powerWords } from './powerWords';
 import { progressBackup } from './progressBackup';
@@ -41,6 +42,7 @@ export function featureTexts(language: UiLanguage) {
     arena: arena[language],
     daily: daily[language],
     placement: placement[language],
+    phrases: phrases[language],
     settings: settings[language],
     notice: notice[language],
     progressBackup: progressBackup[language],

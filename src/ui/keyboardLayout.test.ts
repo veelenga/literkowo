@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS } from '../course/catalog';
 import { baseKey } from '../course/fingers';
-import { KEYBOARD_LAYOUTS, SPACE_KEY, type KeyboardLayout } from './keyboardLayout';
+import {
+  KEYBOARD_LAYOUTS,
+  keyboardLayoutFor,
+  SPACE_KEY,
+  type KeyboardLayout,
+} from './keyboardLayout';
 import { RIGHT_ALT_KEY } from './rightAltLatch';
 
 const MAX_COMPACT_ROW = 10;
@@ -33,6 +38,15 @@ describe('keyboard layouts', () => {
     rows.forEach((row) => expect(row.keys.length).toBeLessThanOrEqual(MAX_COMPACT_ROW));
     expect(rows.at(-1)?.keys.at(-1)).toBe(RIGHT_ALT_KEY);
     expect(keysOf(KEYBOARD_LAYOUTS.compact)).not.toContain(SPACE_KEY);
+  });
+
+  it('adds a space bar to the compact layout only for runs that type spaces', () => {
+    expect(keyboardLayoutFor(true)).toBe(KEYBOARD_LAYOUTS.compact);
+    expect(keyboardLayoutFor(false, true)).toBe(KEYBOARD_LAYOUTS.full);
+    expect(keysOf(keyboardLayoutFor(true, true))).toEqual([
+      ...keysOf(KEYBOARD_LAYOUTS.compact),
+      SPACE_KEY,
+    ]);
   });
 
   it('shows capitals only on the full layout', () => {

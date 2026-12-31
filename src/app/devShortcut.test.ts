@@ -5,6 +5,7 @@ import {
   devArenaFromUrl,
   devDailyFromUrl,
   devLevelFromUrl,
+  devPhrasesFromUrl,
   devPlacementFromUrl,
   devProfile,
 } from './devShortcut';
@@ -69,6 +70,15 @@ describe('dev shortcuts', () => {
     expect(profile.avatar).toBe(AVATARS[1]);
     expect(profile.coins).toBe(0);
     expect(devProfile().wordLanguage).toBe('pl');
+  });
+
+  it('reads the word language of the phrase trial', () => {
+    open('?phrases=en');
+    expect(devPhrasesFromUrl()).toBe('en');
+    for (const search of ['?phrases=uk', '?phrases', '']) {
+      open(search);
+      expect(devPhrasesFromUrl()).toBeUndefined();
+    }
   });
 
   it('starts the placement test only with placement set to 1', () => {

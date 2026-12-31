@@ -7,6 +7,7 @@ export interface GameRun {
   readonly plan: RunPlan;
   readonly rotateHint: boolean;
   readonly canEnd: boolean;
+  readonly typesSpaces?: boolean;
   readonly onFinished: (result: GameResult) => void;
   readonly restart: () => void;
 }

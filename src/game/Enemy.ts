@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../angles';
+import { SPACE } from '../course/letters';
 import { el } from '../ui/dom';
 import { REACH_DISTANCE, SPAWN_RADIUS } from './board';
 import { disposeObject } from './disposal';
@@ -52,6 +53,7 @@ const FREEZE_RATE = 10;
 export const MASK_CHAR = '•';
 const DONE_CLASS = 'done';
 const REST_CLASS = 'rest';
+const NEXT_SPACE_CLASS = 'next-space';
 
 export interface EnemyLook {
   shape: EnemyShape;
@@ -396,8 +398,10 @@ export class Enemy {
 }
 
 export function typedParts(done: string, rest: string): HTMLSpanElement[] {
+  const spaceNext = rest.startsWith(SPACE);
   return [
     el('span', { class: DONE_CLASS, text: done }),
-    el('span', { class: REST_CLASS, text: rest }),
+    ...(spaceNext ? [el('span', { class: NEXT_SPACE_CLASS, text: SPACE })] : []),
+    el('span', { class: REST_CLASS, text: spaceNext ? rest.slice(SPACE.length) : rest }),
   ];
 }

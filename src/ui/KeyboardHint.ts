@@ -76,7 +76,7 @@ export class KeyboardHint {
     this.hint.style.setProperty('--finger', fingerColor(finger));
     this.hintAlt.hidden = !needsRightAlt(char);
     this.hintAlt.textContent = `${t.rightAlt} +`;
-    this.hintKey.textContent = char.toUpperCase();
+    this.hintKey.textContent = char === SPACE_KEY ? t.features.phrases.space : char.toUpperCase();
     this.hintFinger.textContent = finger ? t.fingers[finger] : '';
   }
 

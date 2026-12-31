@@ -1,5 +1,7 @@
 import type { RandomSource, NumberRange } from '../random';
 
+export const SPACE = ' ';
+
 const LETTER = /[a-ząćęłńóśźż]/;
 
 export function lettersIn(keys: string): string {

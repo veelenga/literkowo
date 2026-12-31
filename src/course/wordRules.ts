@@ -11,6 +11,7 @@ export interface WordRules {
   readonly generatedLengths: NumberRange;
   readonly stages?: readonly WordStage[];
   readonly realWordsOnly?: boolean;
+  readonly wordList?: readonly string[];
 }
 
 export function levelWordRules(level: Level, language: WordLanguage): WordRules {

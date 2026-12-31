@@ -4,12 +4,19 @@ import { DAILY_FORMATS, formatOnWeekday } from '../arena/formats';
 import { keySetById } from '../arena/keySets';
 import { sfx } from '../audio/Sfx';
 import { levelById, type Level } from '../course/catalog';
-import { AVATARS, createProfile, type Profile, type WordLanguage } from '../profiles/Profile';
+import {
+  AVATARS,
+  createProfile,
+  WORD_LANGUAGES,
+  type Profile,
+  type WordLanguage,
+} from '../profiles/Profile';
 import type { DailyStart } from './ArenaFlow';
 
 const LEVEL_PARAM = 'level';
 const ARENA_PARAM = 'arena';
 const PLACEMENT_PARAM = 'placement';
+const PHRASES_PARAM = 'phrases';
 const DAILY_PARAM = 'daily';
 const WEEKDAY_PARAM = 'weekday';
 const WEEKDAY_PATTERN = /^\d$/;
@@ -44,6 +51,11 @@ export function devDailyFromUrl(language: WordLanguage): DailyStart | undefined 
 
 export function devPlacementFromUrl(): boolean {
   return new URLSearchParams(location.search).get(PLACEMENT_PARAM) === PLACEMENT_ON;
+}
+
+export function devPhrasesFromUrl(): WordLanguage | undefined {
+  const value = new URLSearchParams(location.search).get(PHRASES_PARAM);
+  return WORD_LANGUAGES.find((language) => language === value);
 }
 
 export function devProfile(active?: Profile): Profile {

@@ -860,6 +860,21 @@ Screens:
 - Fingers card, once per profile after the first placement (stored as `placement-fingers` in the seen stories): "Palce na start" / "Пальці на старт", a small keyboard with every skipped key in its finger colour and the Polish letters as marks on their base keys, the hands with those fingers lit, "Tak palce sięgają do pominiętych klawiszy. Każdy kolor to jeden palec." / "Так пальці дістають до пропущених клавіш. Кожен колір означає один палець." and the Start button. Start, Enter, Escape and ✕ all continue to where the result card was left for, the map or the shop. Skipped keys are the keys of the learn levels the placement covered that have no star.
 - Both cards ignore Enter and Escape for the first 600 ms (`KEY_READY_MS`). On the result card Enter and Escape go to the map. On phones they fit without scrolling in portrait and landscape: in landscape the fingers card puts the keyboard next to the hands.
 
+## Phrase trial
+
+Owners: `src/course/phrases.ts` (the phrases), `src/game/phrasePlan.ts` (the plan), `src/app/PhrasesFlow.ts`, `src/ui/PhraseCard.ts`, `src/ui/phrases.css`.
+
+A trial level with short lowercase sentences of 2 to 4 words, such as "ala ma kota", to find out if children enjoy typing spaces and sentences. It is not in the game: players cannot reach it, it starts only from the [Dev shortcut](#dev-shortcut), and its results are not saved.
+
+- The start card "Krótkie zdania" / "Короткі речення" shows the space bar, both thumbs and one line: "Między słowami naciskaj spację kciukiem." / "Між словами натискай пробіл великим пальцем.".
+- One phase of the kind `phrases` sends 12 phrases, at most 2 on the board, and a finished phrase brings the next one at once. The first 35% have 8 to 12 characters, the next 35% have 13 to 16 and the rest 17 to 20.
+- The speed goes from 0.28 to 0.16, so a longer phrase leaves more time. Steady typing at about 9 words per minute loses no heart.
+- Only the letters a to z and spaces: no punctuation or other symbols, which are hard to type on a phone or a tablet, and no Polish letters. No names apart from "ala". So the space is the only new key. No special enemies, events, power words or boss.
+- A space is typed like a letter: a wrong key there is a mistake, and it counts for the combo and the points. Key statistics do not follow it.
+- While a space is the next key, the gap in the label lights up as a block, which does not look like an underscore, the space bar glows and the key hint says "Spacja" / "Пробіл".
+- The built-in phone keyboard gets a fourth row with a space bar, only in this level.
+- Hearts, stars, points, XP and coins follow the rules of a course level.
+
 ## Item powers
 
 Owners: `src/game/mechanics/ItemPowers.ts`, `src/game/mechanics/itemPowers` (`Pet.ts` for the pet in the scene, `trouble.ts` and `TroubleWatch.ts` for when pets help, one file per power in `pet` and `hat`), `src/course/powers.ts`, card lines and callouts in `src/i18n/features/shop.ts`.
@@ -1142,7 +1157,8 @@ Owners: `src/app/devShortcut.ts`, `src/app/App.ts`.
 - In development only, `?arena=<key set>-<difficulty>` starts an endless arena run directly, for example `http://localhost:5173/?arena=las-2` for Las on Normalnie. The key set is a region id and the difficulty is the preset level from 1 to 4, see [Arena](#arena). It uses the same temporary profile, so the arena does not need to be open and results are not saved. A key set that the word language of the active profile does not have, such as Wyspa Ogonków with English words, opens the home screen.
 - In development only, `?daily=<key set>` starts today's [Daily challenge](#daily-challenge) directly, for example `http://localhost:5173/?daily=las`, and `&weekday=<0..6>` forces the format of a weekday, 0 for Monday, for example `?daily=las&weekday=1` for Dwie minuty. It uses the same temporary profile, so results are not saved.
 - In development only, `?placement=1` starts the [Placement test](#placement-test) directly with the same temporary profile. Results are not saved.
-- An unknown id, arena value or daily key set opens the home screen. Production builds ignore the parameters.
+- In development only, `?phrases=<pl|en>` opens the start card of the [Phrase trial](#phrase-trial) with Polish or English phrases and the same temporary profile. Results are not saved.
+- An unknown id, arena value, daily key set or phrase language opens the home screen. Production builds ignore the parameters.
 
 ## Planned
 

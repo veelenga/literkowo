@@ -2,7 +2,7 @@ import type { Pace, Tempo } from '../course/difficulty';
 import type { WordRules } from '../course/wordRules';
 import type { PhaseRecord } from './PhaseMeter';
 
-export type PhaseKind = 'warmup' | 'learn' | 'words' | 'boss' | 'test';
+export type PhaseKind = 'warmup' | 'learn' | 'words' | 'phrases' | 'boss' | 'test';
 
 export type HitCost = 'life' | 'combo';
 
