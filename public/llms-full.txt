@@ -83,7 +83,7 @@ More things that keep levels lively:
 
 ## Bosses
 
-Each region ends with a boss fight. The boss knocks back with every typed word and gets a little faster. It fights in three phases: armour, a weak point that slows the world for a moment, and rage with helper minions. Bosses after the first region also use signature attacks: darkness hides the keyboard hint, fog hides all but the next letter of every word, and an earthquake shuffles the enemies. Every review level ends with a smaller mini boss, Mały Strażnik (the Little Guardian).
+Each region ends with a fight against its own boss: a meadow golem in Polana, a tree giant in Las, an ice golem in Góry, a crystal beetle in Jaskinia and a kraken on Wyspa Ogonków. The boss knocks back with every typed word and gets a little faster. It fights in three phases: armour, a weak point that slows the world for a moment, and rage with helper minions. Bosses after the first region also use signature attacks: darkness hides the keyboard hint, fog hides all but the next letter of every word, and an earthquake shuffles the enemies. A beaten boss falls into blocks, the letters of the region fly free, and the hero cheers. Every review level ends with a smaller mini boss, Mały Strażnik (the Little Guardian).
 
 ## Progression
 

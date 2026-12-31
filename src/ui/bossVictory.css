@@ -1,0 +1,4 @@
+body.is-boss-beaten .keyboard-full {
+  opacity: 0;
+  visibility: hidden;
+}

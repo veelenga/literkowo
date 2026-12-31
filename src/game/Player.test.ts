@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { describe, expect, it, vi } from 'vitest';
 import { hatSpec } from '../course/shop';
+import { required } from '../testing/required';
 import { Player } from './Player';
 import { isMesh } from './threeGuards';
 
@@ -45,7 +46,9 @@ function fakeCharacter(): THREE.Group {
   const head = new THREE.Mesh(headGeometry.translate(0, HEAD_SIZE / 2, 0), material);
   head.name = 'head';
   head.position.y = NECK_HEIGHT;
-  return new THREE.Group().add(body, head);
+  const arm = new THREE.Group();
+  arm.name = 'arm-left';
+  return new THREE.Group().add(body, head, arm);
 }
 
 function loadFakeCharacter(): THREE.Object3D {
@@ -64,6 +67,18 @@ describe('Player', () => {
     const [hat] = head.children;
     expect(hat.position.y).toBeCloseTo(HEAD_SIZE);
     expect(hat.scale.x).toBeCloseTo(HEAD_SIZE);
+    player.dispose();
+  });
+
+  it('cheers with both arms up until the run is left', () => {
+    const player = new Player('e');
+    const head = loadFakeCharacter();
+    const arm = required(head.parent?.getObjectByName('arm-left'));
+    player.cheer();
+    player.update(1, 1);
+    player.update(1, 2);
+    const up = new THREE.Vector3(0, -1, 0).applyQuaternion(arm.quaternion);
+    expect(up.y).toBeGreaterThan(0.5);
     player.dispose();
   });
 

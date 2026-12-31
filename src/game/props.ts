@@ -73,7 +73,7 @@ const BOTTOM_SHADE = 0.55;
 const BEVEL_SEGMENTS = 1;
 const GLOW_LIGHT = new THREE.Vector3(-0.4, 0.8, 0.45).normalize();
 
-function tones(palette: Tones, seed: number, variation = FACE_VARIATION): FaceShader {
+export function tones(palette: Tones, seed: number, variation = FACE_VARIATION): FaceShader {
   const top = color(palette.top);
   const side = color(palette.side);
   const bevel = side.clone().lerp(top, 0.5);

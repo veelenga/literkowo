@@ -14,6 +14,7 @@ import { randomFrom } from '../../random';
 import { requireLevel } from '../../testing/levels';
 import { SPAWN_RADIUS } from '../board';
 import { Boss } from '../Boss';
+import { bossDesign } from '../bosses';
 import { Enemy, type EnemyLook } from '../Enemy';
 import type { Phase } from '../RunPlan';
 import { BomberEnemy } from './bombers/BomberEnemy';
@@ -178,7 +179,7 @@ describe('EnemyTypes', () => {
     const minion = new Enemy('kot', label(), 1, LOOK);
     minion.tags.add(MINION_TAG);
     const kept: Enemy[] = [
-      new Boss(label(), 1, LOOK, () => 'kot', 6),
+      new Boss(label(), 1, bossDesign('meadow'), () => 'kot', 6),
       new PowerEnemy('las', label(), 1, 'crystal', 'storm'),
       new MergedEnemy('kotlas', label(), 1, LOOK),
       minion,

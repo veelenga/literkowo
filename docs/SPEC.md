@@ -102,7 +102,7 @@ The game runs a run plan: its phases by index, its lives, what a hit on the hero
 3. Camera intro of 1.8 seconds. Typing is ignored until it ends.
 4. Warm-up. Single letters from the level's focus keys. A letter that reaches the player is removed and costs nothing.
 5. Main phase. A learn level runs a learn phase, practice and review levels run a words phase. A word that reaches the player costs a life and counts as a mistake. Counts, the pace and the word stages are in [Difficulty](#difficulty).
-6. Boss. A boss level has only the region boss, with no learn card and no warm-up. A review level ends with a mini boss once its words are cleared. A boss needs the number of words in [Difficulty](#difficulty). Each hit knocks it back and makes it 12% faster. When it reaches the player, it jumps back to distance 9 and the player loses a life (`src/game/Boss.ts`). The HUD shows its health in the progress bar.
+6. Boss. A boss level has only the region boss, with no learn card and no warm-up. A review level ends with a mini boss once its words are cleared. A boss needs the number of words in [Difficulty](#difficulty). Each hit knocks it back and makes it 12% faster. When it reaches the player, it jumps back to distance 9 and the player loses a life (`src/game/Boss.ts`). The HUD shows its health in the progress bar. Beating it starts the [win moment](#boss-phases).
 7. Result card. It shows stars, score, accuracy, words per minute and letters freed, the XP bar with the XP and coins earned, the keys row (see [Key mastery](#key-mastery)), the treasure chips (see [Shop](#shop)), and buttons for the next level when there is one, retry and map (`src/ui/LevelResult.ts`, `src/ui/ResultProgress.ts`). Enter presses the main button, marked with ⏎: the next level when there is one, retry after a run without stars and the map otherwise, and, like Enter on the learn card, it is ignored for the first 600 ms so keys pressed at the end of the level do not skip either card.
 
 Rules during a level:
@@ -326,6 +326,18 @@ Owners: `src/game/mechanics/MergeEnemies.ts`, `src/game/mechanics/mergeEnemies`,
 
 Owners: `src/game/mechanics/BossPhases.ts`, `src/game/mechanics/bossPhases`, copy in `src/i18n/features/bossPhases.ts`, darkness styles in `src/ui/bossPhases.css`.
 
+Every world has its own boss (`src/game/bosses`), built from blocks like the rest of the game:
+
+| Theme       | Boss           | Look                                                                   |
+| ----------- | -------------- | ---------------------------------------------------------------------- |
+| `meadow`    | Meadow golem   | a heap of earth and stone with grass and flowers on top                |
+| `forest`    | Tree giant     | a walking spruce with branches for arms, roots for feet and awake eyes |
+| `mountains` | Ice golem      | an ice giant with a crown of spikes and heavy fists                    |
+| `cave`      | Crystal beetle | a wide beetle on six legs with crystals growing on its back            |
+| `island`    | Kraken         | a violet octopus with curled tentacles and a golden crown              |
+
+The heart of every boss is a gem on its chest, the weak point.
+
 The region boss fight has three phases by the boss's health: the words left out of the words needed (`src/game/mechanics/bossPhases/phases.ts`). Each phase shows its banner the first time a hit lands in it.
 
 | Phase       | Health          | Banner (pl / uk)               | Rule                                                                                                                                                                                                                                                                                          |
@@ -337,7 +349,7 @@ The region boss fight has three phases by the boss's health: the words left out 
 Signature attacks (`src/game/mechanics/bossPhases/SignatureAttacks.ts`, `AttackSchedule.ts`):
 
 - The first strike comes 8 seconds after the fight starts, then one every 14 seconds, in every phase (`FIRST_STRIKE`, `STRIKE_INTERVAL`).
-- 1.5 seconds before each strike, the warning "Mrok szykuje atak" / "Морок готує атаку" shows with a falling sweep. The strike plays an impact sound.
+- 1.5 seconds before each strike, the warning "Mrok szykuje atak" / "Морок готує атаку" shows with a falling sweep, and the boss raises its arms, legs or tentacles. The strike slams them down with an impact sound.
 - The Polana boss has no attacks. Wyspa Ogonków takes its three attacks in turn.
 
 | Attack       | Regions                 | Effect                                                                                                                          |
@@ -349,10 +361,17 @@ Signature attacks (`src/game/mechanics/bossPhases/SignatureAttacks.ts`, `AttackS
 Mini boss (`src/game/mechanics/bossPhases/MiniBossFight.ts`):
 
 - Every review level ends with a mini boss: a `boss` phase with `miniBoss` set in the plan (`src/game/LevelPlan.ts`). It starts once the review's words are cleared.
-- It is the region's boss model at 1.7 times the size of an enemy instead of 2.4 (`MINI_BOSS_SCALE` in `src/game/Boss.ts`), with the hits and speed in [Difficulty](#difficulty).
+- It is the region's boss at 1.7 times the size of an enemy instead of 2.4 (`MINI_BOSS_SCALE` in `src/game/Boss.ts`), with the hits and speed in [Difficulty](#difficulty).
 - As it arrives, the banner "Mały Strażnik!" / "Малий Вартовий!" shows. The last hit plays a short fanfare and the callout "Mały Strażnik pokonany!" / "Малого Вартового переможено!" shows, then the level ends.
 - It fights in one phase: no armour, weak point or rage banners, no stun, no minions and no signature attacks. Speed surges keep their calm pace next to it.
 - Stars of a review still come from accuracy. A mini boss that reaches the hero jumps back and costs a life like the region boss.
+
+Win moment (`src/game/mechanics/BossVictory.ts`, copy in `src/i18n/features/bossVictory.ts`):
+
+- The last hit cracks the boss for 0.35 seconds, then it falls into its blocks, which bounce and fade. This also happens to a mini boss and in the arena.
+- When a region boss ends the run, a party of 4.4 seconds comes before the result (`PARTY_SECONDS`): the letters of the region fly out of the boss and line up over the hero, the hero cheers, confetti falls, the camera moves in and the title "Strażnik Polany pokonany!" / "Вартового Галявини переможено!" shows. The other enemies vanish without points, and the keyboard hint on bigger screens fades out.
+- After a mini boss the hero only cheers, and the result comes after 1.8 seconds (`MINI_PARTY_SECONDS`).
+- With reduced motion the camera stays where it is.
 
 Score, XP and accuracy:
 

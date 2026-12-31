@@ -1,6 +1,7 @@
 import { ArenaWaves } from './ArenaWaves';
 import { Bombers } from './Bombers';
 import { BossPhases } from './BossPhases';
+import { BossVictory } from './BossVictory';
 import { EnemyTypes } from './EnemyTypes';
 import { Fever } from './Fever';
 import { HeroStrikes } from './HeroStrikes';
@@ -19,6 +20,7 @@ const MECHANICS: readonly MechanicType[] = [
   PowerWords,
   MergeEnemies,
   BossPhases,
+  BossVictory,
   EnemyTypes,
   SpeedSurge,
   Bombers,

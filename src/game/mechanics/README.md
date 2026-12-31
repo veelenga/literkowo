@@ -21,6 +21,7 @@ All hooks are optional except `dispose`. Each mechanic gets them in the order it
 | `onWordComplete(enemy)`  | After a word is typed, before the enemy leaves (or before the boss takes the hit). Enemies with the same word complete on the same key, once each.     |
 | `onEnemyReached(enemy)`  | When an enemy reaches the hero, before the game handles it. Remove the enemy here to handle it yourself: then no life is lost.                         |
 | `onPhaseChange(phase)`   | When the level starts and when each next phase begins.                                                                                                 |
+| `onRunEnd(won)`          | Once, when the run is won or lost, before the wait for the result.                                                                                     |
 | `dispose()`              | When the game is destroyed. Remove your meshes from the scene and free their resources.                                                                |
 
 ## Context
@@ -28,7 +29,7 @@ All hooks are optional except `dispose`. Each mechanic gets them in the order it
 Read only:
 
 - `enemies`: live list of enemies on the board. Never mutate it, use the methods below.
-- `player` (`object`, `jump()`, `hurt()`), `scene`, `particles.burst(position, color)`.
+- `player` (`object`, `jump()`, `hurt()`, `cheer()`), `scene`, `particles.burst(position, color)`.
 - `stats`: the `SessionStats` of this run. Scoring and the fever flag live there.
 - `phase` (the current phase of the run plan, `src/game/RunPlan.ts`), `playing`, `shields`, `guards`, `lives` (the hearts left), `maxLives` (the hearts of the run plan), `theme`, `sfx`, `words` (the run's `WordSource`, with the keys and lengths of the current phase), `level` and `language` (the profile word language).
 - `phase.modifiers`: the run modifiers that `withModifiers` in `src/game/modifiers.ts` puts on every phase of a plan. That function also applies the plan side (one heart, long words), and `Modifiers.ts` applies the board side (fog labels, darkness for the whole run).
@@ -46,7 +47,9 @@ Actions:
 - `claimPageClass(name)`: puts a class on the page body until you call the release function it returns. The class stays while any mechanic still holds it, so a boss darkness that ends never lifts the darkness of a `darkness` run. Never write `document.body.classList` yourself.
 - Release every claim when your effect ends and in `dispose`. A release works once, so calling it again is safe. `HeldClaim` in `src/game/claims/HeldClaim.ts` keeps at most one claim: `hold()` takes it when it is not held yet and `release()` gives it back.
 - `shakeCamera(strength, seconds)`: `0.18` for `0.25` s is a lost life.
-- `announce(text, style, accent?)`: shows text over the game. `style` is `'callout'`, `'banner'` or `'warning'`, `accent` is any CSS color.
+- `zoomToHero(seconds)`: moves the camera in on the hero for good. Use it only once the run has ended.
+- `announce(text, style, accent?)`: shows text over the game. `style` is `'callout'`, `'banner'`, `'warning'` or `'victory'` (a big title at the bottom), `accent` is any CSS color.
+- `holdResult(seconds)`: shows the result at least this long after the end of the run. Call it from `onRunEnd`.
 - `loseLife()`: costs a life like an enemy reaching the hero, unless a shield absorbs it. In a run plan whose `hitCost` is `combo`, such as the placement test, it only breaks the combo.
 - `absorbNextHit()`: adds one shield. Each shield cancels one `loseLife`.
 - `guardNextHit()`: adds one guard. A guard keeps the heart of the next `loseLife`, but the hit still counts as a mistake and breaks the combo, so accuracy stays the same. Guards go before shields.

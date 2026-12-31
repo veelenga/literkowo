@@ -1,8 +1,9 @@
 import type { ThemeId } from '../../../course/catalog';
 import { i18n } from '../../../i18n/i18n';
+import type { Boss } from '../../Boss';
 import type { Enemy } from '../../Enemy';
 import type { MechanicContext } from '../Mechanic';
-import { AttackSchedule } from './AttackSchedule';
+import { AttackSchedule, TELEGRAPH_LEAD } from './AttackSchedule';
 import type { BossAttack } from './BossAttack';
 import { Darkness } from './Darkness';
 import { Earthquake } from './Earthquake';
@@ -47,7 +48,10 @@ export class SignatureAttacks {
   });
   private turn = 0;
 
-  constructor(private readonly context: SignatureContext) {
+  constructor(
+    private readonly context: SignatureContext,
+    private readonly boss: Pick<Boss, 'windUp'>,
+  ) {
     this.attacks = SIGNATURE_ATTACKS[context.theme.id].map((kind) =>
       ATTACK_FACTORIES[kind](context),
     );
@@ -69,6 +73,7 @@ export class SignatureAttacks {
 
   private telegraph(): void {
     const { fromMidi, toMidi, seconds } = TELEGRAPH_SWEEP;
+    this.boss.windUp(TELEGRAPH_LEAD);
     this.context.sfx.sweep(fromMidi, toMidi, seconds);
     this.context.announce(i18n.t.features.bossPhases.telegraph, 'warning');
   }

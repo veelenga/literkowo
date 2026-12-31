@@ -32,7 +32,7 @@ export class BossFight implements Fight {
     this.phase = phaseFor(boss.health);
     this.weakPoint = new WeakPoint(context);
     this.minions = new Minions(context);
-    this.attacks = new SignatureAttacks(context);
+    this.attacks = new SignatureAttacks(context, boss);
   }
 
   update(delta: number): void {
