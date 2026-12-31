@@ -7,25 +7,17 @@ import type { KeySet } from '../arena/keySets';
 import { recordEndlessRun, type EndlessAttempt, type EndlessOutcome } from '../arena/progress';
 import { systemClock, todayOf, type Clock } from '../arena/week';
 import type { GameResult } from '../game/Game';
-import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
 import { arenaResult, type ArenaRunSummary } from '../ui/arena/ArenaResult';
-import { ArenaScreen, type ArenaMode } from '../ui/arena/ArenaScreen';
 import { dailyResult } from '../ui/arena/DailyResult';
-import type { ShopTab } from '../ui/ShopScreen';
+import type { GameMode } from '../ui/home/modes';
+import type { ShopTab } from '../ui/ShopPanel';
 import { earnedOf } from './earned';
-import type { FlowHost } from './flowHost';
+import { visitShop, type FlowHost } from './flowHost';
 import { runCoinsOf, runTotalsOf } from './runTotals';
 
-export interface Screen {
-  readonly element: HTMLElement;
-  dispose(): void;
-}
-
 export interface ArenaHost extends FlowHost {
-  showMenu(create: () => Screen): void;
   profiles(): readonly Profile[];
-  startTest(profile: Profile): void;
 }
 
 export interface DailyStart {
@@ -40,25 +32,9 @@ export class ArenaFlow {
     private readonly clock: Clock = systemClock,
   ) {}
 
-  show(profile: Profile, previous?: ArenaChoice, mode?: ArenaMode): void {
-    const today = todayOf(this.clock);
-    const paid = payFamilyChest(profile, this.familyOf(profile), today);
-    const current = paid.coins > 0 ? this.host.save(paid.profile) : profile;
-    this.host.showMenu(
-      () =>
-        new ArenaScreen(
-          current,
-          {
-            onBack: (shown) => this.host.showMap(shown),
-            onPlay: (shown, choice) => this.start(shown, choice),
-            onDaily: (shown, keySet, choice) =>
-              this.startDaily(shown, { keySet, previous: choice }),
-            onTest: (shown) => this.host.startTest(shown),
-            onShop: (shown, choice) => this.openShop(shown, choice, undefined, mode),
-          },
-          { previous, mode, family: this.familyOf(current), today },
-        ),
-    );
+  collectFamilyChest(profile: Profile): Profile {
+    const paid = payFamilyChest(profile, this.familyOf(profile), todayOf(this.clock));
+    return paid.coins > 0 ? this.host.save(paid.profile) : profile;
   }
 
   start(profile: Profile, choice: ArenaChoice): void {
@@ -74,8 +50,7 @@ export class ArenaFlow {
 
   startDaily(profile: Profile, start: DailyStart): void {
     const day = todayOf(this.clock);
-    if (triesLeft(profile.arena.daily, day) === 0)
-      return this.show(profile, start.previous, 'daily');
+    if (triesLeft(profile.arena.daily, day) === 0) return this.showMode('daily', start.previous);
     const choice = { keySet: start.keySet, format: start.format ?? formatOn(day), day };
     this.host.startRun(profile, {
       level: start.keySet.bossLevel,
@@ -92,10 +67,9 @@ export class ArenaFlow {
     const updated = this.host.save(outcome.profile);
     this.host.openOverlay(
       arenaResult(summaryOf(profile, updated, result, outcome), {
-        onArena: this.host.dismissThen(() => this.show(updated, choice, 'endless')),
+        onBack: this.host.dismissThen(() => this.showMode('endless', choice)),
         onRetry: this.host.dismissThen(() => this.start(updated, choice)),
-        onShop: (tab) =>
-          this.host.dismissThen(() => this.openShop(updated, choice, tab, 'endless'))(),
+        onShop: (tab) => this.host.dismissThen(() => this.openShop('endless', choice, tab))(),
       }),
     );
   }
@@ -114,22 +88,20 @@ export class ArenaFlow {
       dailyResult(
         { result, format: choice.format, outcome, earned },
         {
-          onArena: this.host.dismissThen(() => this.show(updated, previous, 'daily')),
+          onBack: this.host.dismissThen(() => this.showMode('daily', previous)),
           onRetry: this.host.dismissThen(() => this.startDaily(updated, start)),
-          onShop: (tab) =>
-            this.host.dismissThen(() => this.openShop(updated, previous, tab, 'daily'))(),
+          onShop: (tab) => this.host.dismissThen(() => this.openShop('daily', previous, tab))(),
         },
       ),
     );
   }
 
-  private openShop(profile: Profile, choice?: ArenaChoice, tab?: ShopTab, mode?: ArenaMode): void {
-    const backLabel = i18n.t.features.arena.title;
-    this.host.showShop(
-      profile,
-      { onBack: (current) => this.show(current, choice, mode), backLabel },
-      tab,
-    );
+  private showMode(panel: GameMode, choice?: ArenaChoice): void {
+    this.host.showHome({ panel, choice });
+  }
+
+  private openShop(panel: GameMode, choice?: ArenaChoice, tab?: ShopTab): void {
+    visitShop(this.host, () => this.showMode(panel, choice), tab);
   }
 
   private familyOf(profile: Profile): Profile[] {

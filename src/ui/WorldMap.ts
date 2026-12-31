@@ -58,8 +58,6 @@ interface Actions {
   onPlay: (level: Level) => void;
   onSwitchPlayer: () => void;
   onShop: () => void;
-  onArena: () => void;
-  onSettings: () => void;
 }
 
 export class WorldMap {
@@ -107,9 +105,9 @@ export class WorldMap {
 
   private render(): void {
     const scene = this.scene();
-    const { onSwitchPlayer, onShop, onArena, onSettings } = this.actions;
+    const { onSwitchPlayer, onShop } = this.actions;
     this.element.replaceChildren(
-      mapHeader(this.profile, { onSwitchPlayer, onShop, onArena, onSettings }),
+      mapHeader(this.profile, { onSwitchPlayer, onShop }),
       el('main', { class: 'map-journey' }, scene),
     );
     queueMicrotask(() => this.startMotion(scene));

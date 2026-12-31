@@ -245,12 +245,12 @@ async function captureScreens(browser, profile) {
   await page.locator('.map-screen').waitFor();
   await page.waitForTimeout(SCREEN_SETTLE_MS);
   const map = await page.screenshot();
-  await page.locator('.arena-button').click();
-  await page.locator('.arena-screen').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator(".mode-tile[data-mode='endless']").click();
   await page.waitForTimeout(SCREEN_SETTLE_MS);
   const arena = await page.screenshot();
-  await page.locator('.arena-screen .shop-link').click();
-  await page.locator('.shop-screen:not(.arena-screen)').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('.shop-button').click();
   await page.waitForTimeout(SCREEN_SETTLE_MS);
   const shop = await page.screenshot();
   await page.close();

@@ -9,7 +9,8 @@ import type { PhaseRecord } from '../game/PhaseMeter';
 import { createProfile, type Profile } from '../profiles/Profile';
 import type { Overlay } from '../ui/overlay';
 import type { GameRun } from './GameRun';
-import { PlacementFlow, type PlacementHost } from './PlacementFlow';
+import type { FlowHost } from './flowHost';
+import { PlacementFlow } from './PlacementFlow';
 
 const PASS: PhaseRecord = { hits: 40, mistakes: 0, reached: 0, typingSeconds: 9 };
 const FAIL: PhaseRecord = { hits: 10, mistakes: 0, reached: 3, typingSeconds: 5 };
@@ -37,9 +38,8 @@ function setup() {
   const overlays: Overlay[] = [];
   const saved: Profile[] = [];
   const host = {
-    showMap: vi.fn<PlacementHost['showMap']>(),
-    showArena: vi.fn<PlacementHost['showArena']>(),
-    showShop: vi.fn<PlacementHost['showShop']>(),
+    showMap: vi.fn<FlowHost['showMap']>(),
+    showHome: vi.fn<FlowHost['showHome']>(),
     startRun: (_: Profile, run: GameRun) => runs.push(run),
     openOverlay: (overlay: Overlay) => overlays.push(overlay),
     dismissThen: (next: () => void) => next,
@@ -66,11 +66,9 @@ describe('PlacementFlow', () => {
     vi.restoreAllMocks();
   });
 
-  it('opens the intro card and runs one stage per region of the word language', () => {
-    const { flow, runs, overlays } = setup();
-    flow.offer({ ...createProfile('Ola', 'a'), wordLanguage: 'en' }, () => undefined);
-    expect(overlays[0].element.querySelectorAll('.stage-chip')).toHaveLength(4);
-    click(overlays[0], '.button-primary');
+  it('runs one stage per region of the word language', () => {
+    const { flow, runs } = setup();
+    flow.start(createProfile('Ola', 'a', 'en'));
     const [run] = runs;
     expect(run.level.id).toBe('jaskinia-24');
     expect(run.plan.lives).toBe(0);
@@ -81,7 +79,6 @@ describe('PlacementFlow', () => {
       4,
       undefined,
     ]);
-    overlays.forEach((overlay) => overlay.dispose());
   });
 
   it('places the child, pays the run and shows the fingers card once', () => {
@@ -105,9 +102,9 @@ describe('PlacementFlow', () => {
 
     flow.start(shown);
     runs[1].onFinished(result([PASS, PASS, FAIL]));
-    click(overlays[2], '.result-actions .button-ghost');
+    click(overlays[2], '.result-actions .button-primary');
     expect(overlays).toHaveLength(3);
-    expect(host.showArena.mock.calls[0][0].arena.placement?.regionId).toBe('las');
+    expect(host.showMap.mock.calls[1][0].arena.placement?.regionId).toBe('las');
     overlays.forEach((overlay) => overlay.dispose());
   });
 
@@ -121,7 +118,6 @@ describe('PlacementFlow', () => {
     const card = overlays.at(-1)?.element;
     expect(card?.querySelector('.result-title')?.textContent).toBe('Zaczynasz tutaj: Jaskinia');
     expect(card?.querySelectorAll('.stage-chip.is-lit')).toHaveLength(0);
-    expect(card?.querySelector('.result-actions .button-ghost')?.textContent).toBe('Arena');
     overlays.forEach((overlay) => overlay.dispose());
   });
 
@@ -131,7 +127,6 @@ describe('PlacementFlow', () => {
     runs[0].onFinished(result([FAIL]));
     expect(saved[0].arena.placement).toBeUndefined();
     expect(saved[0].levelResults).toEqual({});
-    expect(overlays[0].element.querySelector('.result-actions .button-ghost')).toBeNull();
     click(overlays[0], '.result-actions .button-primary');
     expect(overlays).toHaveLength(1);
     expect(host.showMap).toHaveBeenCalledOnce();

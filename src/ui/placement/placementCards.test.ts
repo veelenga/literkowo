@@ -4,7 +4,6 @@ import { sfx } from '../../audio/Sfx';
 import type { PhaseRecord } from '../../game/PhaseMeter';
 import { KEY_READY_MS, type Overlay } from '../overlay';
 import { fingersCard } from './FingersCard';
-import { placementIntro } from './PlacementIntro';
 import { placementResult } from './PlacementResult';
 
 const STAGES = placementStages('pl');
@@ -38,45 +37,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-describe('placementIntro', () => {
-  function open() {
-    const actions = { onStart: vi.fn(), onClose: vi.fn() };
-    overlay = placementIntro(REGIONS, actions);
-    return { ...actions, element: overlay.element };
-  }
-
-  it('names the test, every stage and the rule of 12 seconds', () => {
-    const { element } = open();
-    expect(element.querySelector('.learn-panel .eyebrow')?.textContent).toBe('Sprawdzian');
-    expect(element.querySelectorAll('.stage-chip.is-ahead')).toHaveLength(5);
-    expect(element.querySelector('.placement-rule')?.textContent).toBe(
-      'Pisz słowa, które widzisz. Każdy etap trwa 12 sekund.',
-    );
-  });
-
-  it('starts on Enter and closes on Escape only after the card is ready', () => {
-    const { onStart, onClose } = open();
-    press('Enter');
-    press('Escape');
-    expect(onStart).not.toHaveBeenCalled();
-    vi.advanceTimersByTime(KEY_READY_MS);
-    press('Enter');
-    expect(onStart).toHaveBeenCalledOnce();
-    expect(onClose).not.toHaveBeenCalled();
-  });
-
-  it('closes from the close button and Escape', () => {
-    const { onClose, element } = open();
-    element.querySelector<HTMLButtonElement>('.close-button')?.click();
-    vi.advanceTimersByTime(KEY_READY_MS);
-    press('Escape');
-    expect(onClose).toHaveBeenCalledTimes(2);
-  });
-});
-
 describe('placementResult', () => {
   function open(records: PhaseRecord[], startId?: string) {
-    const actions = { onMap: vi.fn(), onArena: startId ? vi.fn() : undefined, onShop: vi.fn() };
+    const actions = { onMap: vi.fn(), onShop: vi.fn() };
     const outcome = placementOutcome(STAGES, records);
     const start = REGIONS.find((region) => region.id === startId);
     const earned = { xpBefore: 0, xp: 30, coins: 12, treasures: { trophies: [], newItems: false } };
@@ -99,7 +62,7 @@ describe('placementResult', () => {
     expect(values).toHaveLength(2);
   });
 
-  it('starts a beginner from the beginning without an arena button', () => {
+  it('starts a beginner from the beginning', () => {
     const { element } = open([FAIL]);
     expect(element.querySelector('.result-title')?.textContent).toBe(
       'Zaczniemy od początku. Tak będzie najlepiej!',
@@ -109,13 +72,8 @@ describe('placementResult', () => {
     expect(buttons.map((button) => button.textContent?.trim())).toEqual(['Na mapę⏎']);
   });
 
-  it('offers the arena next to the map and goes to the map on Enter or Escape', () => {
-    const { element, onMap, onArena } = open([PASS, PASS, PASS, PASS, PASS], 'wyspa');
-    expect(element.querySelector('.result-title')?.textContent).toBe(
-      'Zaczynasz tutaj: Wyspa Ogonków',
-    );
-    element.querySelector<HTMLButtonElement>('.result-actions .button-ghost')?.click();
-    expect(onArena).toHaveBeenCalledOnce();
+  it('goes to the map on Enter', () => {
+    const { onMap } = open([PASS, PASS, PASS, PASS, PASS], 'wyspa');
     vi.advanceTimersByTime(KEY_READY_MS);
     press('Enter');
     expect(onMap).toHaveBeenCalledOnce();

@@ -56,7 +56,7 @@ function setup() {
   const saved: Profile[] = [];
   const host = {
     showMap: vi.fn<CourseHost['showMap']>(),
-    showShop: vi.fn<CourseHost['showShop']>(),
+    showHome: vi.fn<CourseHost['showHome']>(),
     startRun: (_: Profile, run: GameRun) => runs.push(run),
     clearScreen: vi.fn<CourseHost['clearScreen']>(),
     openOverlay: (overlay: Overlay) => overlays.push(overlay),
@@ -190,16 +190,16 @@ describe('CourseFlow', () => {
   });
 
   it('opens the shop from the result card and comes back to the map', () => {
-    const { flow, host, runs, overlays } = setup();
+    const { flow, host, runs, overlays, saved } = setup();
     flow.start(bossPlayer(), BOSS);
     runs[0].onFinished(WON);
     click(overlays[0], 'button.treasure-chip');
     shown.stories[0].onDone();
-    const [profile, exit, tab] = host.showShop.mock.calls[0];
-    expect(tab).toBe('trophy');
-    expect(profile.inventory.trophies).toContain('first-boss');
-    exit.onBack(profile);
-    expect(host.showMap).toHaveBeenCalledWith(profile);
+    const opening = host.showHome.mock.calls[0][0];
+    expect(opening).toMatchObject({ panel: 'shop', tab: 'trophy' });
+    expect(saved[0].inventory.trophies).toContain('first-boss');
+    opening?.onClose?.(saved[0]);
+    expect(host.showMap).toHaveBeenCalledWith(saved[0]);
     overlays.forEach((overlay) => overlay.dispose());
   });
 

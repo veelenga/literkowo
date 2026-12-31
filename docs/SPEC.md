@@ -111,7 +111,7 @@ Rules during a level:
 - The player has 3 lives (`LEVEL_LIVES` in `src/game/LevelPlan.ts`). Losing the last life ends the level as lost.
 - The progress bar counts a spawn as done once every enemy it turned into has left the board, so a spawn that becomes twins or a special enemy still counts as one. Enemies that features add later, such as power words or bombers, do not change it (`src/game/SpawnGroups.ts`).
 - Typing follows every enemy whose word starts with the letters typed so far, a key that fits none of them is a mistake, and when a word is done every enemy with that same word is done too while the others go back to untyped (`src/game/Targeting.ts`).
-- Escape pauses and resumes, and Enter resumes too. Pause also suspends audio. The pause card also has a resume button, a quiet "Ustawienia" / "Налаштування" button with a gear and the key heatmap, and touch screens get a pause button in the HUD. In an endless arena run the card also has a quiet "Zakończ" / "Завершити" button, see [Arena](#arena). The settings button opens the [Settings](#settings) screen over the paused level, and while it is open Escape goes back to the pause card. Graphics quality is picked there, not on the pause card.
+- Escape pauses and resumes, and Enter resumes too. Pause also suspends audio. The pause card also has a resume button, a quiet "Ustawienia" / "Налаштування" button with a gear and the key heatmap, and touch screens get a pause button in the HUD. In an endless arena run the card also has a quiet "Zakończ" / "Завершити" button, see [Arena](#arena). The settings button opens the [Settings](#settings) over the paused level, and while it is open Escape goes back to the pause card. Graphics quality is picked there, not on the pause card.
 - Every correct letter fires a bolt from the hero to the nearest enemy being typed, and every finished word gets a lightning strike with a soft crack and a small camera punch, 30 ms apart when several words finish on one key (`src/game/mechanics/HeroStrikes.ts`). The strikes turn from the world's accent colour toward gold as the combo grows and are fully golden in fever, while a glow under the hero charges with the combo up to 15.
 - Words (`src/course/WordSource.ts`): the main phase of a level runs its word stages in order, see [Difficulty](#difficulty). Each stage takes a share of the phase's words and has its own kind and length limits (`src/course/wordStages.ts`). In the first half of a stage the longest word is one letter shorter, as long as the stage keeps at least two lengths, so `2 to 4` starts as `2 to 3`.
   - `combos`: a generated string with at least one focus key, the other letters from the focus keys about half of the time and from all known keys otherwise, for example `f` `fj` `jf` `fjj`.
@@ -224,7 +224,7 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 
 - Several profiles per device, stored as a JSON array in localStorage under `literkowo.profiles`.
 - The game can be open in several tabs or windows at once, such as the installed app and a browser tab. Every save reads the stored list first and changes only its own profile, so a tab never wipes or reverts the other profiles. When two tabs save the same profile, the last save wins.
-- A tab listens for changes that other tabs save. The profile screen refreshes its cards at once, but keeps a name that is being typed in the new profile panel. The map, the arena and the shop load the newest saved copy of the profile when they open. A running level is never interrupted.
+- A tab listens for changes that other tabs save. The home screen refreshes its cards at once, and leaves an open panel alone until it closes. The map loads the newest saved copy of the profile when it opens. A running level is never interrupted.
 - Schema version is 8 (`PROFILE_SCHEMA_VERSION`). Older profiles are migrated on load: version 1 moves the best score into the total score, version 2 seeds XP with `round(totalScore / 10)`, version 3 starts with empty key statistics, version 4 gets the starter inventory and nothing equipped, version 5 moves level results onto the course with one key per level (`src/profiles/courseMigration.ts`), version 6 gets an empty arena record, version 7 gets counters seeded from what it already has (`src/profiles/countersMigration.ts`). Every migrated profile also gets every trophy it already earned. A shape change bumps the version and adds a migration.
 - Each migration is one step in the `MIGRATIONS` table of `src/profiles/profileSchema.ts`. A step reads the raw stored data of its version and keeps the course and shop data it needs frozen inside the step, so a later change to levels or prices never changes how an old profile migrates.
 - Seeded counters: bosses beaten from boss levels with a star, coins earned from the coins plus the version 8 price of every owned item, perfect levels and the best speed from level results with stars, and the current skin as played. Words, power words and special enemies start at 0, since older profiles did not count them.
@@ -494,26 +494,26 @@ Weak keys in words (`src/course/WordSource.ts`, `keyWeight` in `src/course/maste
 
 ## Shop
 
-Owners: `src/course/shop.ts` (catalogue, prices, powers and trophies), `src/course/powers.ts` (power kinds and strength units), `src/course/inventory.ts` (buying and equipping), `src/course/trophies.ts`, `src/course/counters.ts`, `src/arena/goals.ts`, `src/ui/ShopScreen.ts`, copy in `src/i18n/features/shop.ts`.
+Owners: `src/course/shop.ts` (catalogue, prices, powers and trophies), `src/course/powers.ts` (power kinds and strength units), `src/course/inventory.ts` (buying and equipping), `src/course/trophies.ts`, `src/course/counters.ts`, `src/arena/goals.ts`, `src/ui/ShopPanel.ts`, copy in `src/i18n/features/shop.ts`.
 
-The shop opens from several places, and its back button returns to where it was opened from and names it (`ShopExit` in `src/ui/ShopScreen.ts`):
+The shop is a panel of the [Home screen](#menus). The ✕ button and Escape go back to where it was opened from (`visitShop` in `src/app/flowHost.ts`):
 
-| Opened from                                                                      | Back button       | Opens on      |
-| -------------------------------------------------------------------------------- | ----------------- | ------------- |
-| the bag button "Sklep" / "Крамниця" in the map header                            | "Mapa" / "Мапа"   | the first tab |
-| the shop link next to the coins in the arena screen header                       | "Arena" / "Арена" | the first tab |
-| a trophy chip on the result card of a level                                      | "Mapa" / "Мапа"   | the trophies  |
-| the "Nowość w sklepie" / "Новинка в крамниці" chip on the result card of a level | "Mapa" / "Мапа"   | the first tab |
-| a trophy chip or the news chip on the arena result card                          | "Arena" / "Арена" | as above      |
+| Opened from                                                                                  | Goes back to          | Opens on      |
+| -------------------------------------------------------------------------------------------- | --------------------- | ------------- |
+| the shop button with the coins on the home screen                                            | the home screen       | the first tab |
+| the same button in the map header                                                            | the map               | the first tab |
+| a trophy chip on the result card of a level or the test                                      | the map               | the trophies  |
+| the "Nowość w sklepie" / "Новинка в крамниці" chip on the result card of a level or the test | the map               | the first tab |
+| a trophy chip or the news chip on the result card of the arena or the daily challenge        | the panel of the mode | as above      |
 
-A green dot on the map header button means something can be bought or claimed right now. Leaving a level result for the shop still plays the after scene of a beaten boss first. Coming back to the arena screen keeps the chosen key set and preset.
+A green dot on the shop button means something can be bought or claimed right now. Leaving a level result for the shop still plays the after scene of a beaten boss first.
 
 Layout:
 
-- On the left, "Twój bohater" / "Твій герой" shows the hero in 3D with the equipped hat and pet, swaying slowly (`src/ui/portraits/OutfitView.ts`). Touch screens and reduced motion get a still frame. Until the model loads, the portrait shows.
-- Tabs: "Zwierzaki" / "Улюбленці", "Czapki" / "Шапки", "Postacie" / "Персонажі", "Trofea" / "Трофеї". The coins sit in the header.
+- The hero of the home screen tries everything on at once. There is no second hero in the shop.
+- Tabs: "Zwierzaki" / "Улюбленці", "Czapki" / "Шапки", "Postacie" / "Персонажі", "Trofea" / "Трофеї". The coins sit next to the title.
 - Each item card shows a rendered preview, the name, for pets and hats a gold line with a bolt icon that says what the item does (see [Item powers](#item-powers)), and a short description. Pets and hats are rendered once per session in an offscreen studio, hats on a plain cube head (`src/ui/portraits/ItemStudio.ts`). Skins use the character portraits.
-- The shop fills the screen and never scrolls as a page. The hero shrinks to the height that is left, and only the item list under the tabs scrolls, when it does not fit. Screens up to 800 px tall get smaller cards. In portrait up to 900 px wide the hero is a strip above the tabs, and on phones in landscape it is a narrow column next to them.
+- Only the item list under the tabs scrolls. In portrait the panel takes the lower part of the screen, so the hero stays in view. Screens up to 800 px tall get smaller cards.
 
 Item states and actions:
 
@@ -623,23 +623,16 @@ The result card adds a chip "Nowy skarb: Polana" / "Новий скарб: Га�
 
 ## Arena
 
-Owners: `src/arena` (`keySets.ts`, `difficulty.ts`, `endlessPlan.ts`, `medals.ts`, `economy.ts`, `record.ts`, `progress.ts`), `src/game/mechanics/ArenaWaves.ts`, `src/app/ArenaFlow.ts`, `src/ui/arena/ArenaScreen.ts`, `src/ui/arena/ArenaResult.ts`, `src/ui/arena/arenaParts.ts`, `src/ui/arena.css`, copy in `src/i18n/features/arena.ts`.
+Owners: `src/arena` (`keySets.ts`, `difficulty.ts`, `endlessPlan.ts`, `medals.ts`, `economy.ts`, `record.ts`, `progress.ts`), `src/game/mechanics/ArenaWaves.ts`, `src/app/ArenaFlow.ts`, `src/ui/home/ModePanel.ts`, `src/ui/arena/ArenaResult.ts`, `src/ui/arena/arenaParts.ts`, `src/ui/arena.css`, copy in `src/i18n/features/arena.ts`.
 
-The arena, "Arena" / "Арена", is extra play next to the course, open from the first day so that a child who can already type is never bored. It holds three modes: the [Placement test](#placement-test) "Sprawdzian" / "Перевірка", the [Daily challenge](#daily-challenge) "Wyzwanie dnia" / "Виклик дня" and "Bez końca" / "Без кінця": waves that never end, until the last heart is gone. The course stays the only place to learn new keys.
+The arena, "Arena" / "Арена", is extra play next to the course, open from the first day so that a child who can already type is never bored: waves that never end, until the last heart is gone. The course stays the only place to learn new keys.
 
-Opening:
+Panel, opened with the "Arena" / "Арена" button of the [Home screen](#menus):
 
-- The arena is always open. Map header: the "Arena" / "Арена" button sits next to the shop button in the same style, only the icon on phones. While today's daily challenge has no finished try, it shows a small green dot.
-
-Screen:
-
-- The hero card on the left shows the hero in 3D and the endless records of the chosen key set, one row per open difficulty.
-- Three mode tabs sit at the top, with an icon and a name: "Sprawdzian" / "Перевірка", "Wyzwanie dnia" / "Виклик дня" and "Bez końca" / "Без кінця". The daily tab carries the green dot while today waits. The screen opens on "Bez końca", or on the mode the child just played when it comes back from a result card or the shop.
-- One panel under the tabs shows the chosen mode, and it has the one big Play button of the screen. Enter plays the chosen mode, Escape goes back to the map.
-- "Bez końca": the key set chips with the keys of the chosen set, the difficulty chips with the lock hint, the rule line, the best wave with its medal, and Play.
-- "Wyzwanie dnia": the key set chips while the day has no finished try, then the daily card (see [Daily challenge](#daily-challenge)).
-- "Sprawdzian": a chip per stage with the region names, the rule "Pisz słowa, które widzisz. Każdy etap trwa 12 sekund." / "Друкуй слова, які бачиш. Кожен етап триває 12 секунд.", the home row hint, the pill "Zaczynasz tutaj: Las" / "Починаєш тут: Ліс" once the profile has a placement, and Play, which starts the test at once.
-- On phones the tabs stack the icon over the name and the panel fills the width. In landscape the hero card hides and the endless panel puts the key set and the difficulty side by side.
+- The rule in one line, "Fala za falą, każda trochę szybsza. Ile wytrzymasz?" / "Хвиля за хвилею, кожна трохи швидша. Скільки витримаєш?".
+- "Kraina" / "Край": a chip per open key set, hidden while only one is open. The world behind the panel changes with the chip.
+- "Poziom" / "Рівень": four tiles, one per preset. Each shows its best wave with the medal ("Rekord: fala 9" / "Рекорд: хвиля 9"), "Jeszcze bez rekordu" / "Ще без рекорду", or a lock with the medal that opens it ("Srebro: Normalnie" / "Срібло: Звичайно").
+- One Play button. Coming back from a run opens the panel with the same key set and preset.
 
 Key sets:
 
@@ -690,21 +683,11 @@ Coins and XP (`src/arena/economy.ts`):
 - Rule: arena XP per minute stays within 1.25 times the course practice XP per minute at the same accuracy and course position (`XP_RATE_CAP`). `src/arena/xpPerMinute.test.ts` simulates the real XP formulas at 93, 95 and 97% accuracy, for every key set, preset and run length up to 60 waves, against the last practice level of the key set's region.
 - XP, score, letters freed, key statistics and counters are added to the profile after every run, and trophies are awarded, as after a level (`src/arena/progress.ts`). Item powers that work a number of times per level start again at every wave.
 
-Arena screen (`src/ui/arena/ArenaScreen.ts`):
-
-- It copies the shop: a header with the back button "Mapa" / "Мапа", the title, a quiet shop link with the bag and "Sklep" / "Крамниця" (only the bag on phones) and the coins. On the left the hero in 3D with the equipped hat and pet, and under it the best wave and medal of the chosen key set for each open preset.
-- On the right: the key set chips with region names and the keys under them across the top. Below them two columns: the [Daily challenge](#daily-challenge) card on the left, and on the right the difficulty chips over the mode card "Bez końca" / "Без кінця" with its rule line, the best wave of the chosen key set and preset ("Rekord: fala 9" / "Рекорд: хвиля 9", or "Jeszcze bez rekordu" / "Ще без рекорду") with its medal, and a gold Play button. The daily card is as tall as that column, with its Play at the bottom.
-- The screen fills the window without scrolling, with the hero column and the setup side by side. The hero shrinks to the height that is left.
-- Tablets in portrait: the hero is a strip on top, with the portrait on the left and the record pills next to it.
-- Phones in portrait: one column without the hero, in this order: the key set chips with the keys on one line, the daily card, the difficulty chips in one row, and the mode card. The field labels hide and the chip rows carry them as their names for screen readers. The mode card shows the name and the rule, then the record and Play in one row.
-- Phones in landscape: no hero column. The key set chips and the difficulty chips share the top row, without labels, the keys line and the hint under the difficulty chips. Then the daily card as one row and the mode card as one row: the icon, the name with the record, the rule, and Play at the right.
-- Coming back from a run keeps the chosen key set and preset.
-
 Result card (`src/ui/arena/ArenaResult.ts`), in the result panel of a level:
 
 - The title is "Nowy rekord!" / "Новий рекорд!" on a new best wave, with confetti and a sparkle. Otherwise it is "Dobra robota!" / "Гарна робота!" with a medal and "Mrok był szybszy" / "Морок був швидший" without one.
 - The medal takes the place of the stars, with a hint naming what the next medal needs: "Srebro. Złoto: fala 10 i 97%" / "Срібло. Золото: хвиля 10 і 97%", or "Złoto! To najlepszy medal" / "Золото! Це найкраща медаль".
-- Tiles for "Fale" / "Хвилі" (waves cleared), points and accuracy. The XP bar and the coins of the run with every payout, trophy chips, then "Jeszcze raz" / "Ще раз" as the main button and "Arena" back to the arena screen. Enter presses the main button 600 ms after the card opens (`KEY_READY_MS` in `src/ui/overlay.ts`).
+- Tiles for "Fale" / "Хвилі" (waves cleared), points and accuracy. The XP bar and the coins of the run with every payout, trophy chips, then "Jeszcze raz" / "Ще раз" as the main button and "Wróć" / "Назад" back to the arena panel. Enter presses the main button 600 ms after the card opens (`KEY_READY_MS` in `src/ui/overlay.ts`).
 - On phones in landscape the medal sits next to the title, at 44 px, like the stars of a level.
 
 Record, part of profile schema 7 (`src/arena/record.ts`):
@@ -735,9 +718,9 @@ interface EndlessBest {
 
 ## Daily challenge
 
-Owners: `src/arena/daily.ts` (tries, stamps, chests, weeks in a row), `src/arena/formats.ts` (formats and medals), `src/arena/dailyPlan.ts`, `src/arena/dailyProgress.ts`, `src/arena/week.ts` (local days and ISO weeks), `src/arena/timeAttack.ts`, `src/app/ArenaFlow.ts`, `src/ui/arena/DailyCard.ts`, `src/ui/arena/stampRow.ts`, `src/ui/arena/DailyResult.ts`, `src/ui/daily.css`, copy in `src/i18n/features/daily.ts`.
+Owners: `src/arena/daily.ts` (tries, stamps, chests, weeks in a row), `src/arena/formats.ts` (formats and medals), `src/arena/dailyPlan.ts`, `src/arena/dailyProgress.ts`, `src/arena/week.ts` (local days and ISO weeks), `src/arena/timeAttack.ts`, `src/app/ArenaFlow.ts`, `src/ui/home/ModePanel.ts`, `src/ui/arena/dailyDetails.ts`, `src/ui/arena/stampRow.ts`, `src/ui/arena/DailyResult.ts`, `src/ui/daily.css`, copy in `src/i18n/features/daily.ts`.
 
-"Wyzwanie dnia" / "Виклик дня" is a short run with a new rule every day, on the arena screen. It is there to bring a child back for a few minutes a day, without punishing a missed day.
+"Wyzwanie dnia" / "Виклик дня" is a short run with a new rule every day. It is there to bring a child back for a few minutes a day, without punishing a missed day.
 
 The day:
 
@@ -772,7 +755,7 @@ Stamps and chests (`withDailyTry` in `src/arena/daily.ts`):
 - The first finished try of a day puts a stamp on the week card. There is no daily streak and missing a day never takes anything away.
 - 3 stamps in a week open a chest with 40 coins and 5 stamps another with 100 (`WEEK_CHESTS`). Each chest pays once per week.
 - "Tygodnie z rzędu" / "Тижнів поспіль" counts weeks in a row with at least 3 stamps. It grows when the third stamp of a week comes, starting again at 1 when last week had fewer. The card shows it while this or last week has 3 stamps, and hides it at 0.
-- The family chest, "Rodzinna skrzynia" / "Сімейна скриня": when all the profiles on the device together have 10 stamps in a week, every profile that stamped that week gets 30 coins, once per week (`FAMILY_CHEST`). A profile gets it when it opens the arena screen or finishes a daily, whichever comes first.
+- The family chest, "Rodzinna skrzynia" / "Сімейна скриня": when all the profiles on the device together have 10 stamps in a week, every profile that stamped that week gets 30 coins, once per week (`FAMILY_CHEST`). A profile gets it when it opens the daily panel or finishes a daily, whichever comes first.
 
 Coins and XP (`dailyPayout` in `src/arena/economy.ts`):
 
@@ -780,26 +763,24 @@ Coins and XP (`dailyPayout` in `src/arena/economy.ts`):
 - Flat amounts on top, never scaled by a hat: 20 for the stamp, 10, 20 or 40 for a bronze, silver or gold medal, the chests and the family chest. A better medal later that day pays only the difference, so a medal never pays twice.
 - XP, score, letters freed, key statistics, counters and trophies are added after every finished try, as after an arena run.
 
-Daily card (`src/ui/arena/DailyCard.ts`), first on the arena screen:
+Panel, opened with the "Wyzwanie dnia" / "Виклик дня" button of the [Home screen](#menus):
 
-- A calendar icon on bigger screens, "Wyzwanie dnia: Mgła" / "Виклик дня: Туман", the rule of the format, the week as 7 stamp circles under "Pn Wt Śr Cz Pt So Nd" / "Пн Вт Ср Чт Пт Сб Нд": gold with a check when stamped, an accent ring for today, dim for the days ahead. The circles are 36 px, 32 px on phones.
+- The name of the format, for example "Mgła" / "Туман", its rule, and the week as 7 stamp circles under "Pn Wt Śr Cz Pt So Nd" / "Пн Вт Ср Чт Пт Сб Нд": gold with a check when stamped, an accent ring for today, dim for the days ahead.
 - A row with the length "3 minuty" / "3 хвилини" or "2 minuty" / "2 хвилини", the key set, "Próby: 1 z 3" / "Спроби: 1 з 3" (tries used) and "Tygodnie z rzędu: 2" / "Тижнів поспіль: 2".
 - "Dziś: Ola złoto, Staś brąz" / "Сьогодні: Оля золото, Стась бронза": every profile on the device that finished a try today with its best medal, hidden when nobody did.
 - With two profiles or more, a thin bar "Rodzinna skrzynia" / "Сімейна скриня" with "6 z 10" / "6 з 10", green once this profile's family chest of the week is open.
+- The key set chips, until the first finished try of the day fixes the key set.
 - Play, or after the third try a quiet note "Nowe wyzwanie jutro" / "Новий виклик завтра". There is no countdown.
-- On phones the card is a compact grid: the stamps sit next to Play. In landscape it is one row and the device board and the family bar hide.
+- On phones in landscape the device board and the family bar hide.
 
 Result card (`src/ui/arena/DailyResult.ts`), the arena result card with a daily variant:
 
 - "Najlepsza próba dnia!" / "Найкраща спроба дня!" when the try is the best of the day and has a medal, with confetti. Otherwise "Dobra robota!" / "Гарна робота!" with a medal and "Mrok był szybszy" / "Морок був швидший" without one.
 - The medal with the next goal: "Srebro. Złoto: 3 minuty i 97%" / "Срібло. Золото: 3 хвилини і 97%", or on Tuesday "Brąz. Srebro: 15 słów na minutę i 93%" / "Бронза. Срібло: 15 слів за хвилину і 93%".
 - Tiles for words, the time survived as "2:41" (the pace on Tuesday) and accuracy, the XP bar, then the coins: "Za słowa" / "За слова", "Pieczątka" / "Печатка", "Medal" / "Медаль", "Skrzynia" / "Скриня" and "Rodzinna skrzynia" / "Сімейна скриня", each shown when it paid.
-- "Jeszcze raz" / "Ще раз" as the main button while tries remain, with "Arena" next to it. After the third try "Nowe wyzwanie jutro" / "Новий виклик завтра" stands in its place and "Arena" is the main button.
+- "Jeszcze raz" / "Ще раз" as the main button while tries remain, with "Wróć" / "Назад" next to it. After the third try "Nowe wyzwanie jutro" / "Новий виклик завтра" stands in its place and "Wróć" is the main button.
 
-Signals:
-
-- The map arena button shows a small green dot, without the pulse of the shop dot, while the arena is open and today's daily has no finished try. Its label adds "Wyzwanie dnia czeka" / "Виклик дня чекає".
-- The profile screen shows a 22 px medal next to the stars and coins of the selected player once today's daily is done, with "Wyzwanie dnia: Złoto" / "Виклик дня: Золото" as its label.
+Signal on the button of the home screen: a green dot while today's daily has no finished try, labelled "Wyzwanie dnia czeka" / "Виклик дня чекає", then the best medal of the day, labelled "Wyzwanie dnia: Złoto" / "Виклик дня: Золото".
 
 Record (`DailyRecord` in `src/arena/record.ts`):
 
@@ -872,13 +853,12 @@ Map:
 
 Screens:
 
-- Create form: "Zacznij naukę" / "Почни навчання" creates the profile as before, and "Umiem już pisać" / "Я вже вмію друкувати" next to it creates the profile and opens the test. On narrow phones the two sit side by side and the cancel button moves to the top right corner of the panel.
-- Arena: the "Sprawdzian" / "Перевірка" tab of the [Arena](#arena) shows the stages and starts the test with Play, always, so a child can retake it any time.
-- Intro card, in the learn card panel, only on the way from the create form: "Sprawdzian" / "Перевірка", a chip per stage with the region names, "Pisz słowa, które widzisz. Każdy etap trwa 12 sekund." / "Друкуй слова, які бачиш. Кожен етап триває 12 секунд.", the home row hint and the Start button "Zaczynamy" / "Починаємо". Enter starts, Escape and the ✕ button "Zamknij" / "Закрити" close the card and stay on the profile screen.
+- Create form: "Zacznij naukę" / "Почни навчання" creates the profile as before, and "Umiem już pisać" / "Я вже вмію друкувати" next to it creates the profile and opens the panel of the test. On narrow phones the two sit side by side and the cancel button moves to the top right corner of the panel.
+- Panel, opened with the "Sprawdzian" / "Перевірка" button of the [Home screen](#menus), so a child can retake the test any time: "Pokaż, co już umiesz. Zaczniesz w krainie, która do ciebie pasuje." / "Покажи, що вже вмієш. Почнеш у краї, який тобі пасує.", a chip per stage with the region names, "Zaczynasz tutaj: Las" / "Починаєш тут: Ліс" once the profile has a placement, "Pisz słowa, które widzisz. Każdy etap trwa 12 sekund." / "Друкуй слова, які бачиш. Кожен етап триває 12 секунд.", the home row hint and Play.
 - During the test the HUD progress label shows "Etap 2 z 5" / "Етап 2 з 5", also on phones, and the bar is a time bar that empties over the 12 seconds, with the seconds left as the count. The HUD has no hearts.
-- Result card, in the result panel: the headline "Zaczynasz tutaj: Las" / "Починаєш тут: Ліс" with the region after the profile's placement, which an earlier and better test may have set (the last region after a full pass), or "Zaczniemy od początku. Tak będzie najlepiej!" / "Почнемо з початку. Так буде найкраще!" without a placement. A row of region chips, lit for each passed stage and dim for the others, one hint line, the accuracy tile and the speed tile in words per minute from the typing time of the test. Buttons: "Na mapę" / "На мапу", the main button, and "Arena" / "Арена" when the profile has a placement. Confetti and a sparkle play after a placement.
-- Fingers card, once per profile after the first placement (stored as `placement-fingers` in the seen stories): "Palce na start" / "Пальці на старт", a small keyboard with every skipped key in its finger colour and the Polish letters as marks on their base keys, the hands with those fingers lit, "Tak palce sięgają do pominiętych klawiszy. Każdy kolor to jeden palec." / "Так пальці дістають до пропущених клавіш. Кожен колір означає один палець." and the Start button. Start, Enter, Escape and ✕ all continue to where the result card was left for, the map or the arena. Skipped keys are the keys of the learn levels the placement covered that have no star.
-- All three cards ignore Enter and Escape for the first 600 ms (`KEY_READY_MS`). On the result card Enter and Escape go to the map. On phones they fit without scrolling in portrait and landscape: in landscape the fingers card puts the keyboard next to the hands.
+- Result card, in the result panel: the headline "Zaczynasz tutaj: Las" / "Починаєш тут: Ліс" with the region after the profile's placement, which an earlier and better test may have set (the last region after a full pass), or "Zaczniemy od początku. Tak będzie najlepiej!" / "Почнемо з початку. Так буде найкраще!" without a placement. A row of region chips, lit for each passed stage and dim for the others, one hint line, the accuracy tile and the speed tile in words per minute from the typing time of the test. The button "Na mapę" / "На мапу" goes to the map. Confetti and a sparkle play after a placement.
+- Fingers card, once per profile after the first placement (stored as `placement-fingers` in the seen stories): "Palce na start" / "Пальці на старт", a small keyboard with every skipped key in its finger colour and the Polish letters as marks on their base keys, the hands with those fingers lit, "Tak palce sięgają do pominiętych klawiszy. Każdy kolor to jeden palec." / "Так пальці дістають до пропущених клавіш. Кожен колір означає один палець." and the Start button. Start, Enter, Escape and ✕ all continue to where the result card was left for, the map or the shop. Skipped keys are the keys of the learn levels the placement covered that have no star.
+- Both cards ignore Enter and Escape for the first 600 ms (`KEY_READY_MS`). On the result card Enter and Escape go to the map. On phones they fit without scrolling in portrait and landscape: in landscape the fingers card puts the keyboard next to the hands.
 
 ## Item powers
 
@@ -957,22 +937,26 @@ Look:
 
 ## Menus
 
-Owners: `src/ui/ProfileScreen.ts`, `src/ui/home`, `src/ui/WorldMap.ts`, `src/ui/OutfitAvatar.ts`, `src/ui/map/journeyLayout.ts`, `src/ui/map/regionArt.ts`.
+Owners: `src/ui/home`, `src/ui/WorldMap.ts`, `src/ui/OutfitAvatar.ts`, `src/ui/map/journeyLayout.ts`, `src/ui/map/regionArt.ts`.
 
-Profile screen:
+The game has three screens: home, the map and a level. The home screen is the hub: the big Play button starts the adventure on the map, and everything else opens as a panel next to the one hero, so there is no second hero and no screen behind a screen.
+
+Home screen:
 
 - The background is the real 3D world of the region the selected player has reached, the same one the levels use (`src/ui/home/HomeScene.ts`). The colours of the panels and the text shade follow the world.
 - The hero stands in the middle on letter blocks that spell the name of the player, with the equipped hat and pet. Each block has the colour of the finger that types its letter, and letters without a key get a colour from the same set. Names over 8 letters put each word in its own row, the first word on top (`src/ui/home/blockRows.ts`). A tap on the hero makes it hop.
 - When another player is picked, the blocks pop out of the ground, the hero drops onto them, and the scene fades when the world changes.
 - With reduced motion or the low quality preset the scene is a still picture. When WebGL is missing, a plain sky and ground in the colours of the world stay.
 - "Kto gra?" / "Хто грає?" is a row of faces with names, each on the sky of its own world, and a "Nowy profil" / "Новий профіль" tile at the end. The selected face has a white ring. The row scrolls sideways when it is full. When the players on the device type words in different languages, every face has a tag "PL" or "EN".
-- Next to the big Play button are the level, the rank, the XP bar, the stars and the coins of the selected player, the medal of today's [Daily challenge](#daily-challenge) once it is done, the name of the region, and "Słowa po polsku" / "Слова польською" or "Słowa po angielsku" / "Слова англійською". Enter plays.
+- Over the big Play button are three buttons with an icon and a name: "Arena" / "Арена" for the [Arena](#arena), "Wyzwanie dnia" / "Виклик дня" for the [Daily challenge](#daily-challenge) and "Sprawdzian" / "Перевірка" for the [Placement test](#placement-test). Above them are the level, the rank, the XP bar and the stars of the selected player.
+- The top right corner holds the shop button with the coins, which opens the [Shop](#shop), and the gear, which opens the [Settings](#settings).
+- A panel (`src/ui/home/homePanel.ts`) has a title, a ✕ button and, for a mode, one Play button. While it is open the players, the buttons and the corner hide, and only the logo and the hero stay.
 - The last played profile is selected, or the first one when there is none.
 - A device without profiles shows the blocks "Liter kowo", the tagline and the button "Zaczynamy" / "Починаємо", which opens the create panel.
-- The create panel takes the place of the players. The scene shows the picked character, and every typed letter of the name becomes a block. The panel holds the name field, the word language chips "Język słów" / "Мова слів" with "Polski" / "Польська" and "Angielski" / "Англійська", the 18 characters, the main button "Zacznij naukę" / "Почни навчання", next to it "Umiem już pisać" / "Я вже вмію друкувати", which also creates the profile and opens the [Placement test](#placement-test), and a close button. The name field has focus at once, except on touch screens, where the keyboard would cover the panel.
-- On wide screens the players are in the bottom left corner, Play in the bottom right corner, and the create panel is on the right. In portrait everything is in one column under the hero. On phones in landscape the hero is on the left and the controls are on the right. The screen fits without scrolling from 360 by 640 up.
-- The top right corner holds the interface language switch "PL" / "UA" and a round gear button that opens the [Settings](#settings).
-- The word language belongs to a profile for good: it is chosen when the profile is created, and a child who wants the other words makes another profile. The shop, the placement test and the deletion live inside the profile: the shop and the [Arena](#arena) in the map header, the delete button in the [Settings](#settings) opened from the map.
+- The create panel takes the place of the players. The scene shows the picked character, and every typed letter of the name becomes a block. The panel holds the name field, the word language chips "Język słów" / "Мова слів" with "Polski" / "Польська" and "Angielski" / "Англійська", the 18 characters, the main button "Zacznij naukę" / "Почни навчання", next to it "Umiem już pisać" / "Я вже вмію друкувати", which also creates the profile and opens the panel of the [Placement test](#placement-test), and a close button. The name field has focus at once, except on touch screens, where the keyboard would cover the panel.
+- On wide screens the players are in the bottom left corner, Play in the bottom right corner, and panels open on the right. In portrait everything is in one column under the hero. On phones in landscape the hero is on the left and the controls are on the right. The home screen and the panels of the modes fit without scrolling from 360 by 640 up.
+- Until the device has a player, the top right corner shows the interface language switch "PL" / "UA" in place of the shop button.
+- The word language belongs to a profile for good: it is chosen when the profile is created, and a child who wants the other words makes another profile.
 
 Map:
 
@@ -984,7 +968,7 @@ Map:
 - Each band starts with a sign: the chapter number with the stars earned out of the total and the mastery meter in one row, the region name, and a short mood line (`src/i18n/features/worldMap.ts`). Phones show the badges under the name and no mood line. The sign sits on the side away from where the road enters the band.
 - Levels are round badges with their focus keys. Learn levels carry a ✨ badge and review levels a 👑 badge for their mini boss, and the title names the kind and the keys, for example "Trening D" / "Тренування D" (`src/ui/levelKind.ts`). Unlocked learn, practice and review levels show the key dots under the keys, see [Key mastery](#key-mastery). Bosses have a crown. Locked levels show a lock, and their title says what to win first: "Wygraj poziomy przed powtórką" / "Виграй рівні перед повторенням" on a review whose practice levels are not all won, "Wygraj powtórkę przed bossem" / "Виграй повторення перед босом" on a boss whose review is not won, and "Najpierw ukończ wcześniejsze poziomy" / "Спочатку пройди попередні рівні" on any other level outside the open window (`lockReason` in `src/course/course.ts`). Levels with stars glow in the region colour and show their stars on a pill across their lower edge. The open levels pulse. Levels a placement skipped have a dashed ring, see [Placement test](#placement-test). The current level also has a Play tag, and the hero stands on it.
 - The hero on the current level wears the equipped hat and has the equipped pet in front of its hip, a little larger than in the game. The hero is framed like the plain portrait, so it keeps the same size, and a hat rises above the marker. It is a rendered image, not a live 3D view, so the map stays light on phones (`src/ui/OutfitAvatar.ts`, `src/ui/portraits/OutfitStudio.ts`). Until the image is ready, and when it cannot be rendered, the plain portrait shows. Each outfit is rendered once per session and kept in memory, so reopening the map shows it at once. With nothing equipped the hero is the plain portrait.
-- The header floats over the map: the avatar with the level number, the name, the rank and a thin XP bar, then stars, coins, the arena button, the shop button, the settings gear and the sound toggle. A tap on the avatar goes back to the profiles. The settings gear has the label "Ustawienia" / "Налаштування" only on screens wider than 1100 px, so the player name keeps its room on tablets. The shop button has the bag and the label "Sklep" / "Крамниця", only the bag on phones, and the green dot when something can be bought or claimed.
+- The header floats over the map: the avatar with the level number, the name, the rank and a thin XP bar, then the stars, the shop button with the coins and the sound toggle. A tap on the avatar goes back to the home screen. The shop button is the same as on the home screen: the bag, the label "Sklep" / "Крамниця" on bigger screens, the coins, and the green dot when something can be bought or claimed.
 - On open the map scrolls smoothly to the current level, or to the last open level when all levels have stars. Levels pop in as they scroll into view, at most 12 steps of 70 ms apart. With reduced motion the scroll is instant and nothing pops in.
 - Tab moves through the levels in course order, learn satellites included.
 - The silhouettes of each band move at different speeds while scrolling, except on touch screens and in the low quality preset.
@@ -999,21 +983,21 @@ A typing game never needs the mouse, so every menu works with the keyboard alone
 - They do nothing while an overlay covers the screen, while Ctrl, Alt or Meta is held, or while a text field has focus. Escape still works in a text field.
 - Enter on a focused button presses that button instead. Held arrow keys repeat, other keys do not.
 
-| Screen      | Keys                                                                                                                                                                                                                        |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Profiles    | Left and Right pick the previous or next profile and wrap around, Enter plays, Escape closes the create panel                                                                                                               |
-| Map         | Enter plays the current level, or the last open level when all have stars. The arrow keys move the focus along the road through the open levels, Right and Down forward, Left and Up back. Escape goes back to the profiles |
-| Arena       | Left and Right change the key set, Up picks a harder and Down an easier open level, Enter plays, Escape goes back to the map                                                                                                |
-| Shop        | Escape goes back to where the shop was opened from                                                                                                                                                                          |
-| Story card  | Enter or Space shows the next line                                                                                                                                                                                          |
-| Learn card  | Enter starts the level and Escape goes back to the map, both ignored for the first 600 ms                                                                                                                                   |
-| Placement   | Intro and fingers card: Enter starts and Escape closes. Result card: Enter and Escape go to the map. All ignored for the first 600 ms                                                                                       |
-| Level       | Escape pauses                                                                                                                                                                                                               |
-| Pause card  | Enter or Escape resumes                                                                                                                                                                                                     |
-| Settings    | Escape goes back to where the settings were opened from, and from the pause card it never resumes the level                                                                                                                 |
-| Result card | Enter presses the main button, ignored for the first 600 ms                                                                                                                                                                 |
+| Screen      | Keys                                                                                                                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Home        | Left and Right pick the previous or next player and wrap around, Enter plays the adventure                                                                                                                                     |
+| Map         | Enter plays the current level, or the last open level when all have stars. The arrow keys move the focus along the road through the open levels, Right and Down forward, Left and Up back. Escape goes back to the home screen |
+| Mode panel  | Enter plays, Left and Right change the key set, Up picks a harder and Down an easier open level in the arena, Escape closes the panel                                                                                          |
+| Shop        | Escape goes back to where the shop was opened from                                                                                                                                                                             |
+| Story card  | Enter or Space shows the next line                                                                                                                                                                                             |
+| Learn card  | Enter starts the level and Escape goes back to the map, both ignored for the first 600 ms                                                                                                                                      |
+| Placement   | Fingers card: Enter starts and Escape closes. Result card: Enter and Escape go to the map. All ignored for the first 600 ms                                                                                                    |
+| Level       | Escape pauses                                                                                                                                                                                                                  |
+| Pause card  | Enter or Escape resumes                                                                                                                                                                                                        |
+| Settings    | Escape closes the panel, and from the pause card it never resumes the level                                                                                                                                                    |
+| Result card | Enter presses the main button, ignored for the first 600 ms                                                                                                                                                                    |
 
-- Key hints: the Play button of the profiles, the Play tag on the map, the Play button of the arena, the learn card, the placement cards, the pause card and the result cards show ⏎. The back buttons of the shop and the arena show Esc.
+- Key hints: the Play buttons of the home screen and its panels, the Play tag on the map, the learn card, the placement cards, the pause card and the result cards show ⏎.
 - Hints hide on touch screens without a mouse (`--touch-only` in `src/ui/screenSizes.css`) and on phones.
 
 ## Audio
@@ -1021,35 +1005,32 @@ A typing game never needs the mouse, so every menu works with the keyboard alone
 Owners: `src/audio/Sfx.ts`, `src/audio/Music.ts`, `src/audio/music/themes.ts`.
 
 - All sound is generated live with Web Audio. There are no audio files.
-- Audio unlocks when the player presses Play on the profile screen, because browsers need a user gesture (`src/app/App.ts`).
+- Audio unlocks when the player presses a Play button on the home screen, because browsers need a user gesture (`src/app/App.ts`).
 - Music has one arrangement per theme, built from bass, drum, pad, motif, noise bed and sporadic layers. It plays during levels and stops on the map.
 - The mood follows the phase: boss phases use the boss mood, everything else the calm mood. So learn, practice and review levels are calm, boss levels and arena boss waves use the boss mood: tempo × 1.15, the boss mode, and extra kick, tom and ostinato layers.
 - Up to 8 music voices play at once. Tracks crossfade over 1.5 seconds.
 - Intensity runs from 0 to 1. It follows `combo / 20` and is 1 during fever (`src/app/App.ts`). Higher intensity brightens the mix and brings in a sparkle layer.
 - Sound effects: hit (pitch climbs a pentatonic scale with the combo), mistake, word, callout, fever, life lost, boss hit, level complete and level failed.
-- One sound toggle, in the HUD and on the map, switches music and effects together (`src/ui/SoundToggle.ts`). The [Settings](#settings) screen switches effects and music one by one.
+- One sound toggle, in the HUD and on the map, switches music and effects together (`src/ui/SoundToggle.ts`). The [Settings](#settings) switch effects and music one by one.
 
 ## Settings
 
-Owners: `src/ui/SettingsScreen.ts`, `src/ui/settingsControls.ts`, `src/ui/settingsParts.ts`, `src/ui/settings.css`, copy in `src/i18n/features/settings.ts`. Progress backup: `src/ui/backupControls.ts`, `src/app/progressBackup.ts`, `src/profiles/progressFile.ts`, copy in `src/i18n/features/progressBackup.ts`.
+Owners: `src/ui/settingsPanel.ts`, `src/ui/settingsControls.ts`, `src/ui/settings.css`, copy in `src/i18n/features/settings.ts`. Progress backup: `src/ui/backupControls.ts`, `src/app/progressBackup.ts`, `src/profiles/progressFile.ts`, copy in `src/i18n/features/progressBackup.ts`.
 
-The settings screen "Ustawienia" / "Налаштування" opens from three places:
+The settings, "Ustawienia" / "Налаштування", are a panel that opens from two places:
 
-- the gear in the map header, next to the sound toggle,
-- the round gear next to the language switch on the profile screen,
-- the "Ustawienia" / "Налаштування" button on the pause card. There it opens on its own layer over the paused level, which stays paused.
-
-It reuses the shop header: the back button "Wróć" / "Назад" and the title, without coins. The back button and Escape return to where the screen was opened from: the map, the profile screen or the pause card. Escape on the settings screen never reaches the level underneath, so it does not resume the game.
+- the gear on the [Home screen](#menus),
+- the "Ustawienia" / "Налаштування" button on the pause card. There it opens on its own layer over the paused level, which stays paused. Escape closes it and never reaches the level underneath, so it does not resume the game.
 
 Each setting is a row with a label, an optional hint, and segmented chips or a switch. Settings belong to the device and are shared by all profiles.
 
-When the screen opens from the map it ends with the row "Profil" / "Профіль": the hint names the profile, "Ola. Usunięcie kasuje cały postęp na tym urządzeniu" / "Ola. Видалення стирає весь поступ на цьому пристрої", and the quiet red button "Usuń profil" / "Видалити профіль" asks "Na pewno usunąć ten profil?" / "Точно видалити цей профіль?" and then removes the profile and returns to the profile screen. The row is absent when the settings open from the profile screen or the pause card.
+On the home screen the panel ends with the row "Profil" / "Профіль": the hint names the profile, "Ola. Usunięcie kasuje cały postęp na tym urządzeniu" / "Ola. Видалення стирає весь поступ на цьому пристрої", and the quiet red button "Usuń profil" / "Видалити профіль" asks "Na pewno usunąć ten profil?" / "Точно видалити цей профіль?" and then removes the profile.
 
-When the screen opens from the map or the profile screen, the row "Kopia postępu" / "Копія поступу" comes right before the profile row, with the hint "Postęp wszystkich profili w jednym pliku. Profile z pliku zastąpią te same profile tutaj" / "Поступ усіх профілів в одному файлі. Профілі з файлу замінять такі самі профілі тут" and two quiet buttons. The row is absent on the pause card.
+On the home screen the row "Kopia postępu" / "Копія поступу" comes right before the profile row, with the hint "Postęp wszystkich profili w jednym pliku. Profile z pliku zastąpią te same profile tutaj" / "Поступ усіх профілів в одному файлі. Профілі з файлу замінять такі самі профілі тут" and two quiet buttons. Both rows are absent on the pause card.
 
 - "Zapisz do pliku" / "Зберегти у файл" downloads every profile as `literkowo-<day>.json`, for example `literkowo-2026-10-17.json` with the local day. The file holds the same JSON array as `literkowo.profiles`, taken from the profiles in memory, so it also works when localStorage is blocked.
 - "Wczytaj z pliku" / "Завантажити з файлу" opens the file picker for JSON. The file goes through the same parsing as stored profiles (`parseProfiles`), so a file from an older version is migrated. A file larger than 5 MB, one that is not a list, an empty list, or a list with an entry that cannot be read is rejected: nothing changes and the notice says "Tego pliku nie da się wczytać" / "Цей файл не вдається завантажити".
-- A good file is merged by profile id. A profile from the file replaces the one with the same id and keeps its place, new profiles come after the ones already on the device, and no profile is removed. The result is saved, the app returns to the profile screen and the notice says "Postęp wczytany" / "Поступ завантажено". The notice is the same pill as the one for progress that cannot be saved, see [Profiles](#profiles).
+- A good file is merged by profile id. A profile from the file replaces the one with the same id and keeps its place, new profiles come after the ones already on the device, and no profile is removed. The result is saved, the app returns to the home screen and the notice says "Postęp wczytany" / "Поступ завантажено". The notice is the same pill as the one for progress that cannot be saved, see [Profiles](#profiles).
 
 | Setting                                          | Choices                      | Storage key                  | Applies             |
 | ------------------------------------------------ | ---------------------------- | ---------------------------- | ------------------- |
@@ -1071,8 +1052,8 @@ When the screen opens from the map or the profile screen, the row "Kopia postęp
 
 Owners: `src/i18n/languages.ts`, `src/i18n/translations.ts`, `src/i18n/i18n.ts`.
 
-- Today the interface is in Polish (default) and Ukrainian. The language switch is on the profile screen and on the [Settings](#settings) screen. The choice is saved under `literkowo.uiLanguage`. A saved value that is not in the list falls back to Polish.
-- `UI_LANGUAGES` in `src/i18n/languages.ts` is the one list of interface languages, with the short labels of the profile screen switch. Both switches, the saved choice and the structured data of the page are built from it.
+- Today the interface is in Polish (default) and Ukrainian. The language switch is in the [Settings](#settings), and on the home screen until the device has a player. The choice is saved under `literkowo.uiLanguage`. A saved value that is not in the list falls back to Polish.
+- `UI_LANGUAGES` in `src/i18n/languages.ts` is the one list of interface languages, with the short labels of the home screen switch. Both switches, the saved choice and the structured data of the page are built from it.
 - Interface language and word language are separate settings. The word language is fixed per profile at creation.
 - Region names and story lines carry every interface language next to the data (`src/course/catalog.ts`, `src/story/story.ts`).
 - A new interface language needs a new entry in `UI_LANGUAGES` and its label, then the type checker points to every text that needs it: `src/i18n/translations.ts`, the feature texts, and the region and story data.
@@ -1093,7 +1074,7 @@ Layout:
 - In portrait both cards use smaller keycaps, a smaller hands diagram and full width buttons. Each result shows its label and value on one line. When the rank, the XP and the coins do not fit in one row of the result, the XP and the coins move to a second row.
 - In landscape the learn card puts the hands diagram next to the keycaps. The result card puts the stars next to the title, the four results in one row, the XP bar in one row with the level and the rewards, and the buttons side by side. It hides the stars hint and shows the level up banner on one line. Overlays keep an 8 px margin above and below. The pause card puts the key heatmap next to the title and the resume button.
 - Menus and overlays fit without a page scroll at 1280 by 720 and larger, at 1024 by 768, on a tablet in portrait and on phones in both orientations, also after a level up with every treasure chip. Only the journey map, the shop list and the trophy list scroll. On screens up to 900 px tall the result card is wider, with the four results in one row, the buttons side by side and smaller chips. On screens up to 800 px tall the learn card and the pause card are smaller too.
-- On phones the characters of the create panel are one row that scrolls sideways. In landscape the "Kto gra?" title and the field labels are hidden, and the logo hides while the create panel is open.
+- On phones the characters of the create panel are one row that scrolls sideways. The "Kto gra?" title is hidden on phones. In landscape the level, the stars and the field labels are hidden too, and the logo hides while a panel is open.
 - Touch targets are at least 44 px on touch screens, except the 36 px wide HUD buttons on phones. Hover effects apply only on devices that can hover.
 - The app is `100dvh` tall. The HUD, the keyboard hint, the map header and overlays stay inside the safe area insets.
 - The camera has two poses (`src/game/board.ts`): a low one that shows the landscape up to the sky, and a high one for upright phones and tablets, where the view is less than 1.2 times as wide as it is tall. Both widen the view on narrow screens so the whole spawn arc stays in frame.
@@ -1116,7 +1097,7 @@ Touch input:
 Performance:
 
 - In auto quality, touch screens get at most the medium preset: pixel ratio at most 1.5, dynamic resolution down to 0.75, 2x MSAA, bloom and a 1024 px shadow map (`src/game/quality.ts`).
-- On touch screens and with reduced motion, the 3D hero in the shop is a still frame (`src/ui/LivePreview.ts`). Until the model loads, the portrait shows. The scene of the profile screen moves on touch screens too, with the same adaptive resolution as a level.
+- The scene of the home screen moves on touch screens too, with the same adaptive resolution as a level.
 - On touch screens and in the low preset the map layers stand still (`src/ui/menuMotion.ts`).
 - Reduced motion means the system asks for it or the "Mniej animacji" / "Менше анімації" setting is on Zawsze (`prefersReducedMotion` in `src/ui/motionPreference.ts`). When it is forced, the page gets the `data-reduced-motion` attribute and every CSS animation and transition is cut to 1 ms, as with the system setting.
 
@@ -1158,10 +1139,10 @@ Owners: `src/app/devShortcut.ts`, `src/app/App.ts`.
 
 - In development only, `?level=<id>` starts a level directly, for example `http://localhost:5173/?level=jaskinia-24` for the cave boss. Every level id is in the table under [Regions and levels](#regions-and-levels).
 - It uses a temporary profile named Test. It takes the word language, the character, the inventory and the equipped pet and hat of the active profile, or the first character with Polish words and without items when there is none. Story and learn cards are skipped. Results are not saved.
-- In development only, `?arena=<key set>-<difficulty>` starts an endless arena run directly, for example `http://localhost:5173/?arena=las-2` for Las on Normalnie. The key set is a region id and the difficulty is the preset level from 1 to 4, see [Arena](#arena). It uses the same temporary profile, so the arena does not need to be open and results are not saved. A key set that the word language of the active profile does not have, such as Wyspa Ogonków with English words, opens the profile screen.
+- In development only, `?arena=<key set>-<difficulty>` starts an endless arena run directly, for example `http://localhost:5173/?arena=las-2` for Las on Normalnie. The key set is a region id and the difficulty is the preset level from 1 to 4, see [Arena](#arena). It uses the same temporary profile, so the arena does not need to be open and results are not saved. A key set that the word language of the active profile does not have, such as Wyspa Ogonków with English words, opens the home screen.
 - In development only, `?daily=<key set>` starts today's [Daily challenge](#daily-challenge) directly, for example `http://localhost:5173/?daily=las`, and `&weekday=<0..6>` forces the format of a weekday, 0 for Monday, for example `?daily=las&weekday=1` for Dwie minuty. It uses the same temporary profile, so results are not saved.
-- In development only, `?placement=1` starts the [Placement test](#placement-test) directly with the same temporary profile, without the intro card. Results are not saved.
-- An unknown id, arena value or daily key set opens the profile screen. Production builds ignore the parameters.
+- In development only, `?placement=1` starts the [Placement test](#placement-test) directly with the same temporary profile. Results are not saved.
+- An unknown id, arena value or daily key set opens the home screen. Production builds ignore the parameters.
 
 ## Planned
 

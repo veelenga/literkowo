@@ -193,17 +193,7 @@ svg.stat-icon {
   filter: drop-shadow(0 0 6px var(--accent-glow));
 }
 
-.header-button {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 42px;
-  padding: 0 16px 0 11px;
-  font-weight: 900;
-}
-
-.header-button,
+.map-header .shop-button,
 .map-header .sound-toggle {
   border: 0;
   border-radius: var(--radius-pill);
@@ -215,36 +205,17 @@ svg.stat-icon {
 }
 
 @media (hover: hover) {
-  .header-button:hover,
+  .map-header .shop-button:hover,
   .map-header .sound-toggle:hover {
     background: var(--glass-hover);
   }
 }
 
-.header-button:active,
+.map-header .shop-button:active,
 .map-header .sound-toggle:active {
   scale: 0.95;
   transform: none;
   box-shadow: none;
-}
-
-.header-button-icon {
-  width: 22px;
-  height: 22px;
-  fill: var(--accent);
-}
-
-.header-button-dot {
-  position: absolute;
-  top: -5px;
-  right: -5px;
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
-  border: 2px solid var(--bg-deep);
-  background: var(--success);
-  box-shadow: 0 0 10px var(--success-glow);
-  animation: shop-dot-pulse 1.6s ease-in-out infinite;
 }
 
 .map-journey {
@@ -1108,12 +1079,6 @@ svg.stat-icon {
   translate: -50% 1px;
 }
 
-@keyframes shop-dot-pulse {
-  50% {
-    scale: 1.25;
-  }
-}
-
 @keyframes node-ring {
   from {
     opacity: 0.9;
@@ -1235,17 +1200,6 @@ svg.stat-icon {
     height: 17px;
   }
 
-  .header-button {
-    justify-content: center;
-    width: var(--touch-target);
-    height: var(--touch-target);
-    padding: 0;
-  }
-
-  .header-button-label {
-    display: none;
-  }
-
   .region-header,
   .region-header.is-end {
     top: calc(12 * var(--unit));
@@ -1329,12 +1283,5 @@ svg.stat-icon {
   .map-xp,
   .profile-chip-rank {
     display: none;
-  }
-}
-
-@media (pointer: coarse) {
-  .header-button {
-    min-width: var(--touch-target);
-    height: var(--touch-target);
   }
 }

@@ -3,7 +3,7 @@ import { AVATARS, type Equipped } from '../profiles/Profile';
 import { characterAvatar } from './CharacterAvatar';
 import { PortraitCache, type PortraitRenderer } from './CharacterPortraits';
 import { el } from './dom';
-import { outfitOf } from './LivePreview';
+import { outfitOf } from './outfitOf';
 import { portraitImage, revealWhenRendered } from './portraitImage';
 import type { Outfit } from './portraits/outfitStage';
 import './outfitAvatar.css';

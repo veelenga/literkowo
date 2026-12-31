@@ -17,7 +17,7 @@ import { learnCard } from '../ui/LearnCard';
 import { levelResult } from '../ui/LevelResult';
 import { storyCard } from '../ui/StoryCard';
 import { earnedOf } from './earned';
-import { visitShopFromMap, type FlowHost, type Leave } from './flowHost';
+import { visitShop, type FlowHost, type Leave } from './flowHost';
 import { runCoinsOf, runTotalsOf } from './runTotals';
 
 export interface CourseHost extends FlowHost {
@@ -67,7 +67,8 @@ export class CourseFlow {
         onNext: next ? leave((current) => this.open(current, next)) : undefined,
         onRetry: this.host.dismissThen(() => this.open(updated, level)),
         onMap: leave((current) => this.host.showMap(current)),
-        onShop: (tab) => leave((current) => visitShopFromMap(this.host, current, tab))(),
+        onShop: (tab) =>
+          leave(() => visitShop(this.host, (current) => this.host.showMap(current), tab))(),
       }),
     );
   }

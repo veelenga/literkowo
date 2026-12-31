@@ -1,11 +1,13 @@
 const pl = {
   title: 'Arena',
-  open: 'Arena',
-  back: 'Mapa',
-  mode: 'Tryb',
+  modes: 'Tryby gry',
+  back: 'Wróć',
+  rule: 'Fala za falą, każda trochę szybsza. Ile wytrzymasz?',
+  best: 'Rekord: fala {wave}',
+  noBest: 'Jeszcze bez rekordu',
   wave: 'Fala {wave}',
   bossShield: 'Tarcza za bossa!',
-  keySets: 'Klawisze',
+  world: 'Kraina',
   difficulty: 'Poziom',
   difficulties: {
     calm: 'Spokojnie',
@@ -13,13 +15,7 @@ const pl = {
     fast: 'Szybko',
     frenzy: 'Szaleństwo',
   },
-  difficultyLocked: 'Srebro na poziomie {level} otworzy {next}',
-  endless: {
-    name: 'Bez końca',
-    rule: 'Fala za falą, każda trochę szybsza. Ile wytrzymasz?',
-    best: 'Rekord: fala {wave}',
-    noBest: 'Jeszcze bez rekordu',
-  },
+  locked: 'Srebro: {level}',
   medals: {
     none: 'Bez medalu',
     bronze: 'Brąz',
@@ -37,12 +33,14 @@ const pl = {
 
 const uk: typeof pl = {
   title: 'Арена',
-  open: 'Арена',
-  back: 'Мапа',
-  mode: 'Режим',
+  modes: 'Режими гри',
+  back: 'Назад',
+  rule: 'Хвиля за хвилею, кожна трохи швидша. Скільки витримаєш?',
+  best: 'Рекорд: хвиля {wave}',
+  noBest: 'Ще без рекорду',
   wave: 'Хвиля {wave}',
   bossShield: 'Щит за боса!',
-  keySets: 'Клавіші',
+  world: 'Край',
   difficulty: 'Рівень',
   difficulties: {
     calm: 'Спокійно',
@@ -50,13 +48,7 @@ const uk: typeof pl = {
     fast: 'Швидко',
     frenzy: 'Шаленство',
   },
-  difficultyLocked: 'Срібло на рівні {level} відкриє {next}',
-  endless: {
-    name: 'Без кінця',
-    rule: 'Хвиля за хвилею, кожна трохи швидша. Скільки витримаєш?',
-    best: 'Рекорд: хвиля {wave}',
-    noBest: 'Ще без рекорду',
-  },
+  locked: 'Срібло: {level}',
   medals: {
     none: 'Без медалі',
     bronze: 'Бронза',

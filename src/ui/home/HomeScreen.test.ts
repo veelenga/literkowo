@@ -1,14 +1,20 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { regionsFor } from '../course/catalog';
-import { createProfile, type Profile } from '../profiles/Profile';
-import { PROFILES_KEY, ProfileStore } from '../profiles/ProfileStore';
-import { removeStorage } from '../storage';
-import type { HomeLook } from './home/HomeScene';
-import { ProfileScreen } from './ProfileScreen';
+import type { ArenaChoice } from '../../arena/endlessPlan';
+import { regionsFor } from '../../course/catalog';
+import { createProfile, type Profile } from '../../profiles/Profile';
+import { PROFILES_KEY, ProfileStore } from '../../profiles/ProfileStore';
+import { removeStorage } from '../../storage';
+import type { HomeLook } from './HomeScene';
+import { HomeScreen, type HomeOpening } from './HomeScreen';
 
 const show = vi.hoisted(() => vi.fn<(look: HomeLook) => void>());
 
-vi.mock('./home/HomeStage', () => ({
+vi.mock('../ItemPreviews', () => ({
+  itemPreview: () => document.createElement('span'),
+  releaseItemPreviews: () => undefined,
+}));
+
+vi.mock('./HomeStage', () => ({
   HomeStage: class {
     readonly element = document.createElement('div');
     readonly slot = document.createElement('div');
@@ -19,21 +25,24 @@ vi.mock('./home/HomeStage', () => ({
 
 const ACTIVE_KEY = 'literkowo.activeProfile';
 const NAMES = ['Ola', 'Kuba', 'Zosia'];
+const backup = { onExport: () => undefined, onImport: () => Promise.resolve() };
 
-function setup(profiles: Profile[] = []) {
+function setup(profiles: Profile[], opening?: HomeOpening) {
   const store = new ProfileStore();
   profiles.forEach((profile) => store.add(profile));
   if (profiles[0]) store.setActive(profiles[0]);
   const actions = {
     onPlay: vi.fn<(profile: Profile) => void>(),
-    onSettings: vi.fn(),
-    onPlacement: vi.fn<(profile: Profile) => void>(),
+    onEndless: vi.fn<(profile: Profile, choice: ArenaChoice) => void>(),
+    onDaily: vi.fn<(profile: Profile, choice: ArenaChoice) => void>(),
+    onTest: vi.fn<(profile: Profile) => void>(),
+    onDailyOpen: vi.fn((profile: Profile) => profile),
   };
-  const screen = new ProfileScreen(store, actions);
+  const screen = new HomeScreen(store, { ...actions, backup }, opening);
   return { store, screen, ...actions };
 }
 
-describe('ProfileScreen', () => {
+describe('HomeScreen', () => {
   let dispose: (() => void) | undefined;
 
   beforeAll(() => {
@@ -49,10 +58,14 @@ describe('ProfileScreen', () => {
     removeStorage(ACTIVE_KEY);
   });
 
-  function open(profiles: Profile[] = []) {
-    const parts = setup(profiles);
+  function open(profiles: Profile[] = [], opening?: HomeOpening) {
+    const parts = setup(profiles, opening);
     dispose = () => parts.screen.dispose();
-    return parts;
+    const click = (selector: string) =>
+      parts.screen.element.querySelector<HTMLButtonElement>(selector)?.click();
+    const panel = () => parts.screen.element.querySelector('.home-panel');
+    const panelTitle = () => panel()?.querySelector('.section-title')?.textContent;
+    return { ...parts, click, panel, panelTitle };
   }
 
   function openWithKeys() {
@@ -69,14 +82,73 @@ describe('ProfileScreen', () => {
     return { ...parts, press, selectedName, nameField, openCreatePanel };
   }
 
-  it('opens the settings from the gear next to the language switch', () => {
-    const { screen, onSettings } = open();
-    const corner = screen.element.querySelector('.profile-corner');
-    expect(corner?.querySelector('.language-switch')).not.toBeNull();
-    const gear = corner?.querySelector<HTMLButtonElement>('.settings-gear');
-    expect(gear?.getAttribute('aria-label')).toBe('Ustawienia');
-    gear?.click();
-    expect(onSettings).toHaveBeenCalledOnce();
+  it('keeps the language switch in the corner until there is a player', () => {
+    const languages = ({ element }: HomeScreen) => element.querySelector('.language-switch');
+    expect(languages(open().screen)).not.toBeNull();
+    dispose?.();
+    expect(languages(open([createProfile('Ola', 'a')]).screen)).toBeNull();
+  });
+
+  it('opens the settings from the gear and deletes the selected player there', () => {
+    vi.stubGlobal('confirm', () => true);
+    const { store, click, panel, panelTitle, screen } = open([
+      createProfile('Ola', 'a'),
+      createProfile('Kuba', 'b'),
+    ]);
+    click('.settings-gear');
+    expect(panelTitle()).toBe('Ustawienia');
+    click('.delete-profile');
+    expect(panel()).toBeNull();
+    expect(store.all().map(({ name }) => name)).toEqual(['Kuba']);
+    expect(screen.element.querySelector('.is-selected .profile-name')?.textContent).toBe('Kuba');
+  });
+
+  it('opens every mode by its name next to the hero', () => {
+    const { screen, click, panelTitle } = open([createProfile('Ola', 'a')]);
+    const tiles = [...screen.element.querySelectorAll('.mode-tile')];
+    expect(tiles.map((tile) => tile.textContent)).toEqual(['Arena', 'Wyzwanie dnia', 'Sprawdzian']);
+    ['endless', 'daily', 'test'].forEach((mode, index) => {
+      click(`.mode-tile[data-mode='${mode}']`);
+      expect(panelTitle()).toBe(tiles[index].textContent);
+      click('.close-button');
+    });
+    expect(screen.element.querySelectorAll('.mode-tile')).toHaveLength(tiles.length);
+  });
+
+  it('starts each mode with its Play button', () => {
+    const ola = createProfile('Ola', 'a');
+    const { click, onEndless, onDaily, onTest } = open([ola]);
+    const play = (mode: string) => {
+      click(`.mode-tile[data-mode='${mode}']`);
+      click('.mode-play');
+      click('.close-button');
+    };
+    ['endless', 'daily', 'test'].forEach(play);
+    expect(onEndless.mock.lastCall?.[1]).toMatchObject({ difficulty: { id: 'normal' } });
+    expect(onDaily.mock.lastCall?.[1].keySet.id).toBe('polana');
+    expect(onTest).toHaveBeenCalledWith(ola);
+  });
+
+  it('dresses the same hero in the shop and saves the purchase', () => {
+    const { store, click, screen } = open([{ ...createProfile('Ola', 'a'), coins: 200 }]);
+    click('.shop-button');
+    click('[data-item="pet:cube-cat"] .shop-action');
+    expect(show.mock.lastCall?.[0].outfit.pet?.id).toBe('cube-cat');
+    expect(store.all()[0].coins).toBe(40);
+    click('.close-button');
+    expect(screen.element.querySelector('.shop-button .fact')?.textContent).toBe('40');
+  });
+
+  it('goes back to where the shop was opened from', () => {
+    const onClose = vi.fn<(profile: Profile) => void>();
+    const { click, panelTitle } = open([createProfile('Ola', 'a')], {
+      panel: 'shop',
+      tab: 'trophy',
+      onClose,
+    });
+    expect(panelTitle()).toBe('Sklep');
+    click('.close-button');
+    expect(onClose.mock.lastCall?.[0].name).toBe('Ola');
   });
 
   it('plays the selected player with the Play button', () => {
@@ -97,7 +169,6 @@ describe('ProfileScreen', () => {
       outfit: { character: 'b' },
     });
     expect(screen.element.dataset.theme).toBe('forest');
-    expect(screen.element.querySelector('.player-place')?.textContent).toContain('Las');
   });
 
   it('welcomes a new device with one button that opens the create panel', () => {
@@ -108,7 +179,7 @@ describe('ProfileScreen', () => {
   });
 
   it('tags the players with the language of their words only when it differs', () => {
-    const tags = (screen: ProfileScreen) =>
+    const tags = (screen: HomeScreen) =>
       [...screen.element.querySelectorAll('.words-tag')].map((tag) => tag.textContent);
     const ola = createProfile('Ola', 'a');
     expect(tags(open([ola]).screen)).toEqual([]);
@@ -140,7 +211,7 @@ describe('ProfileScreen', () => {
   });
 
   it('creates a profile and starts learning or the placement test', () => {
-    const { screen, store, onPlacement } = open();
+    const { screen, store, panelTitle } = open();
     const panel = () => screen.element.querySelector('.create-panel');
     screen.element.querySelector<HTMLButtonElement>('.profile-card-new')?.click();
     const buttons = [
@@ -155,7 +226,7 @@ describe('ProfileScreen', () => {
     buttons[0].click();
     const [created] = store.all();
     expect(created.name).toBe('Ola');
-    expect(onPlacement).toHaveBeenCalledWith(created);
+    expect(panelTitle()).toBe('Sprawdzian');
   });
 
   describe('with another tab', () => {
@@ -163,7 +234,7 @@ describe('ProfileScreen', () => {
       change(new ProfileStore());
       window.dispatchEvent(new StorageEvent('storage', { key: PROFILES_KEY }));
     };
-    const names = (screen: ProfileScreen) =>
+    const names = (screen: HomeScreen) =>
       [
         ...screen.element.querySelectorAll('.profile-card:not(.profile-card-new) .profile-name'),
       ].map((name) => name.textContent);
@@ -237,6 +308,16 @@ describe('ProfileScreen', () => {
       press('Enter', field);
       expect(nameField()).not.toBeNull();
       expect(onPlay).not.toHaveBeenCalled();
+    });
+
+    it('plays the open mode with Enter and closes it with Escape', () => {
+      const { screen, press, onPlay, onEndless } = openWithKeys();
+      screen.element.querySelector<HTMLButtonElement>(".mode-tile[data-mode='endless']")?.click();
+      press('Enter');
+      expect(onEndless).toHaveBeenCalledOnce();
+      expect(onPlay).not.toHaveBeenCalled();
+      press('Escape');
+      expect(screen.element.querySelector('.home-panel')).toBeNull();
     });
 
     it('stops listening once the screen is gone', () => {

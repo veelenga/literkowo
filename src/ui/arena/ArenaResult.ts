@@ -16,7 +16,7 @@ export interface ArenaRunSummary {
 }
 
 interface ArenaResultActions {
-  onArena: () => void;
+  onBack: () => void;
   onRetry: () => void;
   onShop: OpenShop;
 }
@@ -40,7 +40,7 @@ export function arenaResult(summary: ArenaRunSummary, actions: ArenaResultAction
     earned,
     celebrate: newRecord,
     actions: {
-      buttons: [{ label: t.features.arena.title, run: actions.onArena }, again],
+      buttons: [{ label: t.features.arena.back, run: actions.onBack }, again],
       primary: again,
     },
     onShop: actions.onShop,

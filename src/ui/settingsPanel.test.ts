@@ -9,19 +9,21 @@ import type { ProgressBackupActions } from './backupControls';
 import { ON_SCREEN_KEYBOARD_KEY, readOnScreenKeyboard } from './formFactor';
 import { readReducedMotion, REDUCED_MOTION_KEY } from './motionPreference';
 import { onWindowKey } from './overlay';
-import { SettingsScreen, settingsOverlay } from './SettingsScreen';
+import { settingsOverlay, settingsPanel } from './settingsPanel';
 
 const QUALITY_KEY = 'literkowo.quality';
 
 function setup(profile?: Profile, backup?: ProgressBackupActions) {
-  const onBack = vi.fn();
+  const onClose = vi.fn();
+  const onLanguage = vi.fn();
   const onDelete = vi.fn();
-  const screen = new SettingsScreen({
-    onBack,
+  const element = settingsPanel({
+    onClose,
+    onLanguage,
     profile: profile && { profile, onDelete },
     backup,
   });
-  const rows = () => [...screen.element.querySelectorAll<HTMLElement>('.settings-row')];
+  const rows = () => [...element.querySelectorAll<HTMLElement>('.settings-row')];
   const row = (title: string) => {
     const found = rows().find(
       (item) => item.querySelector('.settings-label')?.textContent === title,
@@ -44,23 +46,19 @@ function setup(profile?: Profile, backup?: ProgressBackupActions) {
     chips(title)
       .filter((item) => item.classList.contains('is-active'))
       .map((item) => item.textContent);
-  return { screen, onBack, onDelete, rows, row, chips, chip, toggle, active };
+  return { element, onClose, onLanguage, onDelete, rows, row, chips, chip, toggle, active };
 }
 
 function pressEscape(): void {
   window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
 }
 
-describe('SettingsScreen', () => {
-  let dispose: (() => void) | undefined;
-
+describe('settingsPanel', () => {
   beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
   });
 
   afterEach(() => {
-    dispose?.();
-    dispose = undefined;
     [QUALITY_KEY, ON_SCREEN_KEYBOARD_KEY, REDUCED_MOTION_KEY].forEach(removeStorage);
     document.documentElement.removeAttribute('data-reduced-motion');
     sfx.setEnabled(true);
@@ -69,16 +67,9 @@ describe('SettingsScreen', () => {
     vi.unstubAllGlobals();
   });
 
-  function open(profile?: Profile, backup?: ProgressBackupActions) {
-    const parts = setup(profile, backup);
-    dispose = () => parts.screen.dispose();
-    return parts;
-  }
-
-  it('lists every setting under a titled header without coins', () => {
-    const { screen, rows } = open();
-    expect(screen.element.querySelector('.shop-title')?.textContent).toBe('Ustawienia');
-    expect(screen.element.querySelector('.shop-coins')).toBeNull();
+  it('lists every setting under a title', () => {
+    const { element, rows } = setup();
+    expect(element.querySelector('.section-title')?.textContent).toBe('Ustawienia');
     expect(rows().map((item) => item.querySelector('.settings-label')?.textContent)).toEqual([
       'Jakość grafiki',
       'Efekty dźwiękowe',
@@ -90,7 +81,7 @@ describe('SettingsScreen', () => {
   });
 
   it('offers the quality presets with auto active and the next level note', () => {
-    const { row, chips, active } = open();
+    const { row, chips, active } = setup();
     expect(chips('Jakość grafiki').map((item) => item.textContent)).toEqual([
       'Auto',
       'Wysoka',
@@ -104,7 +95,7 @@ describe('SettingsScreen', () => {
   });
 
   it('saves the picked quality and moves the highlight', () => {
-    const { chip, active } = open();
+    const { chip, active } = setup();
     const low = chip('Jakość grafiki', 'Niska');
     low.click();
     expect(readQualityChoice()).toBe('low');
@@ -114,7 +105,7 @@ describe('SettingsScreen', () => {
   });
 
   it('switches sound effects and music on their own', () => {
-    const { toggle } = open();
+    const { toggle } = setup();
     const effects = toggle('Efekty dźwiękowe');
     expect(effects.getAttribute('aria-checked')).toBe('true');
     effects.click();
@@ -125,30 +116,29 @@ describe('SettingsScreen', () => {
     expect(music.enabled).toBe(false);
   });
 
-  it('switches the interface language and redraws in it', () => {
-    const { screen, chip } = open();
+  it('switches the interface language and asks for a redraw in it', () => {
+    const { chip, onLanguage } = setup();
     chip('Język gry', 'Українська').click();
     expect(i18n.current).toBe('uk');
-    expect(screen.element.querySelector('.shop-title')?.textContent).toBe('Налаштування');
-    expect(screen.element.querySelector('.chip.is-active')?.textContent).toBe('Авто');
+    expect(onLanguage).toHaveBeenCalledOnce();
   });
 
   it('saves the on screen keyboard choice', () => {
-    const { chip, active } = open();
+    const { chip, active } = setup();
     expect(active('Klawiatura na ekranie')).toEqual(['Auto']);
     chip('Klawiatura na ekranie', 'Nigdy').click();
     expect(readOnScreenKeyboard()).toBe('never');
   });
 
   it('forces reduced motion on', () => {
-    const { chip } = open();
+    const { chip } = setup();
     chip('Mniej animacji', 'Zawsze').click();
     expect(readReducedMotion()).toBe('always');
     expect(document.documentElement.hasAttribute('data-reduced-motion')).toBe(true);
   });
 
   it('deletes the profile it was opened for, after a confirmation', () => {
-    const { row, rows, onDelete } = open(createProfile('Ola', 'a'));
+    const { row, rows, onDelete } = setup(createProfile('Ola', 'a'));
     expect(rows().at(-1)?.querySelector('.settings-label')?.textContent).toBe('Profil');
     expect(row('Profil').querySelector('.settings-hint')?.textContent).toBe(
       'Ola. Usunięcie kasuje cały postęp na tym urządzeniu',
@@ -165,7 +155,7 @@ describe('SettingsScreen', () => {
 
   it('offers a quiet progress backup before the profile row', () => {
     const backup = { onExport: vi.fn(), onImport: vi.fn() };
-    const { row, rows } = open(createProfile('Ola', 'a'), backup);
+    const { row, rows } = setup(createProfile('Ola', 'a'), backup);
     const labels = rows().map((item) => item.querySelector('.settings-label')?.textContent);
     expect(labels.slice(-2)).toEqual(['Kopia postępu', 'Profil']);
     expect(row('Kopia postępu').querySelector('.settings-hint')?.textContent).toBe(
@@ -183,7 +173,7 @@ describe('SettingsScreen', () => {
 
   it('imports the JSON file picked from the import button', () => {
     const backup = { onExport: vi.fn(), onImport: vi.fn() };
-    const { row } = open(undefined, backup);
+    const { row } = setup(undefined, backup);
     const picker = row('Kopia postępu').querySelector<HTMLInputElement>('input[type="file"]');
     if (!picker) throw new Error('Missing file picker');
     expect(picker.hidden).toBe(true);
@@ -197,50 +187,48 @@ describe('SettingsScreen', () => {
     expect(backup.onImport).toHaveBeenCalledWith(file);
   });
 
-  it('has no progress backup when opened from the pause card', () => {
-    const { screen } = open();
-    expect(screen.element.querySelector('.backup-actions')).toBeNull();
+  it('has no backup and no profile row when opened from the pause card', () => {
+    const { element } = setup();
+    expect(element.querySelector('.backup-actions')).toBeNull();
+    expect(element.querySelector('.delete-profile')).toBeNull();
   });
 
-  it('has no profile row when opened without a profile', () => {
-    const { screen } = open();
-    expect(screen.element.querySelector('.delete-profile')).toBeNull();
-  });
-
-  it('goes back from the back button', () => {
-    const { screen, onBack } = open();
-    screen.element.querySelector<HTMLButtonElement>('.shop-back')?.click();
-    expect(onBack).toHaveBeenCalledOnce();
-  });
-
-  it('goes back on Escape before a paused level can see the key', () => {
-    const level = vi.fn();
-    const stopLevel = onWindowKey(level);
-    const { onBack } = open();
-    pressEscape();
-    stopLevel();
-    expect(onBack).toHaveBeenCalledOnce();
-    expect(level).not.toHaveBeenCalled();
-  });
-
-  it('stops listening for Escape once disposed', () => {
-    const { screen, onBack } = setup();
-    screen.dispose();
-    pressEscape();
-    expect(onBack).not.toHaveBeenCalled();
+  it('closes from the close button', () => {
+    const { element, onClose } = setup();
+    element.querySelector<HTMLButtonElement>('.close-button')?.click();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });
 
 describe('settingsOverlay', () => {
-  it('shows the settings screen on its own layer and releases Escape on dispose', () => {
+  beforeEach(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    const onBack = vi.fn();
-    const overlay = settingsOverlay({ onBack });
-    expect(overlay.element.classList).toContain('settings-layer');
-    expect(overlay.element.querySelector('.settings-screen')).not.toBeNull();
+  });
+
+  afterEach(() => {
+    i18n.set('pl');
+    vi.unstubAllGlobals();
+  });
+
+  it('switches its own language', () => {
+    const { element, dispose } = settingsOverlay(vi.fn());
+    const chips = [...element.querySelectorAll<HTMLButtonElement>('.chip')];
+    chips.find((chip) => chip.textContent === 'Українська')?.click();
+    expect(element.querySelector('.section-title')?.textContent).toBe('Налаштування');
+    dispose();
+  });
+
+  it('closes on Escape before a paused level can see the key, until it is disposed', () => {
+    const level = vi.fn();
+    const onClose = vi.fn();
+    const stopLevel = onWindowKey(level);
+    const overlay = settingsOverlay(onClose);
+    pressEscape();
+    expect(onClose).toHaveBeenCalledOnce();
+    expect(level).not.toHaveBeenCalled();
     overlay.dispose();
     pressEscape();
-    expect(onBack).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
+    stopLevel();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 });

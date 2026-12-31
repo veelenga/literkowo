@@ -14,88 +14,61 @@ import {
 } from './formFactor';
 import { REDUCED_MOTION_CHOICES, readReducedMotion, saveReducedMotion } from './motionPreference';
 import { claimEscapeKey, createOverlay, type Overlay } from './overlay';
+import { homePanel } from './home/homePanel';
 import { choiceChips, switchToggle, type ChoiceChipsOptions } from './settingsControls';
 import './settings.css';
-import { screenHeader } from './shopParts';
 
 interface ProfileSettings {
   readonly profile: Profile;
   readonly onDelete: () => void;
 }
 
-export interface SettingsActions {
-  readonly onBack: () => void;
+interface SettingsActions {
+  readonly onClose: () => void;
+  readonly onLanguage: () => void;
   readonly profile?: ProfileSettings;
   readonly backup?: ProgressBackupActions;
 }
 
-export class SettingsScreen {
-  readonly element = el('div', { class: 'screen settings-screen' });
-  private readonly stopEscape: () => void;
+export function settingsPanel(actions: SettingsActions): HTMLElement {
+  const copy = i18n.t.features.settings;
+  const { onClose, onLanguage, profile, backup } = actions;
+  return homePanel(
+    { title: copy.title, className: 'settings-panel', onClose },
+    el(
+      'div',
+      { class: 'settings-list' },
+      qualityRow(),
+      soundRow(copy.effects, sfx),
+      soundRow(copy.music, music),
+      languageRow(onLanguage),
+      keyboardRow(),
+      motionRow(),
+      backup ? backupRow(backup) : null,
+      profile ? profileRow(profile) : null,
+    ),
+  );
+}
 
-  constructor(private readonly actions: SettingsActions) {
-    this.stopEscape = claimEscapeKey(actions.onBack);
-    this.render();
-  }
+export function settingsOverlay(onClose: () => void): Overlay {
+  const layer = el('div', { class: 'overlay settings-overlay' });
+  const render = () => layer.replaceChildren(settingsPanel({ onClose, onLanguage: render }));
+  render();
+  return createOverlay(layer, claimEscapeKey(onClose));
+}
 
-  dispose(): void {
-    this.stopEscape();
-  }
-
-  private render(): void {
-    const copy = i18n.t.features.settings;
-    this.element.replaceChildren(
-      this.header(),
-      el(
-        'main',
-        { class: 'settings-layout' },
-        el(
-          'section',
-          { class: 'panel settings-panel' },
-          qualityRow(),
-          soundRow(copy.effects, sfx),
-          soundRow(copy.music, music),
-          this.languageRow(),
-          keyboardRow(),
-          motionRow(),
-          this.backupRow(),
-          this.profileRow(),
-        ),
-      ),
-    );
-  }
-
-  private header(): HTMLElement {
-    const copy = i18n.t.features.settings;
-    return screenHeader({
-      backLabel: copy.back,
-      onBack: this.actions.onBack,
-      title: copy.title,
-      className: 'settings-header',
-    });
-  }
-
-  private backupRow(): HTMLElement | null {
-    return this.actions.backup ? backupRow(this.actions.backup) : null;
-  }
-
-  private profileRow(): HTMLElement | null {
-    return this.actions.profile ? profileRow(this.actions.profile) : null;
-  }
-
-  private languageRow(): HTMLElement {
-    const copy = i18n.t.features.settings;
-    return choiceRow({
-      label: copy.language,
-      choices: UI_LANGUAGES,
-      current: i18n.current,
-      names: copy.languages,
-      onPick: (language) => {
-        i18n.set(language);
-        this.render();
-      },
-    });
-  }
+function languageRow(onLanguage: () => void): HTMLElement {
+  const copy = i18n.t.features.settings;
+  return choiceRow({
+    label: copy.language,
+    choices: UI_LANGUAGES,
+    current: i18n.current,
+    names: copy.languages,
+    onPick: (language) => {
+      i18n.set(language);
+      onLanguage();
+    },
+  });
 }
 
 function backupRow(actions: ProgressBackupActions): HTMLElement {
@@ -117,13 +90,6 @@ function profileRow(settings: ProfileSettings): HTMLElement {
       onClick: remove,
     }),
     format(copy.profileHint, { name: settings.profile.name }),
-  );
-}
-
-export function settingsOverlay(actions: SettingsActions): Overlay {
-  const screen = new SettingsScreen(actions);
-  return createOverlay(el('div', { class: 'settings-layer' }, screen.element), () =>
-    screen.dispose(),
   );
 }
 

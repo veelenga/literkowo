@@ -55,9 +55,9 @@ async function advanceToStage(page: Page): Promise<void> {
 test('plays the first level with a new profile', async ({ page }) => {
   const consoleErrors = collectConsoleErrors(page);
 
-  await test.step('shows the profile screen', async () => {
+  await test.step('shows the home screen', async () => {
     await page.goto('/');
-    await expect(page.locator('.profile-screen')).toBeVisible();
+    await expect(page.locator('.home-screen')).toBeVisible();
     await expect(page.locator('.profile-card-new')).toBeVisible();
   });
 
@@ -162,13 +162,12 @@ test('starts the placement test from the create form', async ({ page }) => {
     const panel = page.locator('.create-panel');
     await panel.getByRole('textbox').fill(PROFILE_NAME);
     await panel.locator('.knows-typing').click();
-    await expect(page.locator('.placement-intro .stage-chip')).toHaveCount(PLACEMENT_STAGES);
+    await expect(page.locator('.mode-panel .stage-chip')).toHaveCount(PLACEMENT_STAGES);
   });
 
   await test.step(
     'runs the first stage with real words',
     async () => {
-      await page.waitForTimeout(CARD_KEY_READY_MS);
       await page.keyboard.press('Enter');
       await expect(stageCanvas(page)).toBeVisible({ timeout: LEVEL_START_TIMEOUT_MS });
       await expect(page.locator('.progress-label')).toHaveText(FIRST_STAGE_LABEL);

@@ -1,29 +1,21 @@
 @import './screenSizes.css';
 
-.daily-card {
-  --stamp-size: 36px;
-  align-items: center;
+.daily-format {
+  display: grid;
+  gap: 4px;
 }
 
-.daily-card .arena-keys-field {
-  align-self: stretch;
-}
-
-.daily-card .daily-title {
-  font-size: 1.3rem;
-}
-
-.daily-card .daily-tag {
-  min-height: 0;
-  padding: 3px 11px;
-  font-size: 0.82rem;
-  font-weight: 800;
+.daily-title {
+  color: var(--accent-light);
+  font-size: 1.2rem;
+  font-weight: 900;
 }
 
 .stamp-row {
+  --stamp-size: 36px;
   display: flex;
   gap: 6px;
-  margin: 2px 0 0;
+  margin: 0;
   padding: 0;
   list-style: none;
 }
@@ -89,15 +81,16 @@
 .daily-info {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 4px 8px;
-  font-size: 0.9rem;
+  gap: 6px;
+  margin: 0;
+  font-size: 0.86rem;
   font-weight: 800;
 }
 
-.daily-streak {
-  color: var(--accent-light);
+.daily-info span {
+  padding: 5px 11px;
+  border-radius: var(--radius-pill);
+  background: rgb(255 255 255 / 0.12);
 }
 
 .daily-board {
@@ -132,9 +125,9 @@
 }
 
 .daily-tomorrow {
-  align-self: stretch;
-  margin: 4px 0 0;
+  margin: 0;
   padding: 12px 14px;
+  text-align: center;
   border-radius: var(--radius-pill);
   border: 2px dashed var(--border-strong);
   color: var(--muted);
@@ -174,119 +167,15 @@
   font-weight: 900;
 }
 
-@media (--low-screen) {
-  .daily-card .daily-title {
-    font-size: 1.15rem;
-  }
-}
-
 @media (--phone) {
-  .daily-card {
-    --stamp-size: 32px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas:
-      'keys keys'
-      'title title'
-      'rule rule'
-      'stamps stamps'
-      'info info'
-      'board board'
-      'family family'
-      'play play';
-    align-items: center;
-    gap: 6px 8px;
-    text-align: left;
-  }
-
-  .daily-card .arena-keys-field {
-    grid-area: keys;
-  }
-
-  .daily-card .daily-title {
-    grid-area: title;
-    font-size: 1.05rem;
-  }
-
-  .daily-rule {
-    grid-area: rule;
-    font-size: 0.8rem;
-  }
-
   .stamp-row {
-    grid-area: stamps;
-    gap: 2px;
-    margin: 0;
-  }
-
-  .stamp-day {
-    font-size: 0.66rem;
-  }
-
-  .daily-info {
-    grid-area: info;
-    justify-content: flex-start;
-    font-size: 0.8rem;
-  }
-
-  .daily-card .daily-tag {
-    padding: 2px 8px;
-    font-size: 0.74rem;
-  }
-
-  .daily-board {
-    grid-area: board;
-    font-size: 0.76rem;
-  }
-
-  .daily-family {
-    grid-area: family;
-    font-size: 0.72rem;
-  }
-
-  .daily-play,
-  .daily-tomorrow {
-    grid-area: play;
-    margin: 0;
-  }
-
-  .daily-tomorrow {
-    grid-area: auto;
-    grid-column: 1 / -1;
-    padding: 4px 10px;
-    font-size: 0.78rem;
-    text-align: center;
+    --stamp-size: 32px;
   }
 }
 
 @media (--phone-landscape) {
-  .daily-card {
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-      'keys keys keys'
-      'title stamps play'
-      'rule stamps play'
-      'info stamps play';
-    gap: 2px 12px;
-  }
-
-  .daily-card .daily-tag {
-    padding: 1px 8px;
-  }
-
-  .daily-card .daily-title {
-    font-size: 0.98rem;
-  }
-
-  .daily-rule {
-    font-size: 0.76rem;
-    line-height: 1.25;
-  }
-
-  .stamp-row,
-  .daily-play,
-  .daily-tomorrow {
-    align-self: center;
+  .stamp-row {
+    --stamp-size: 26px;
   }
 
   .daily-board,

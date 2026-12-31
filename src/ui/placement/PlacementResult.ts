@@ -19,7 +19,6 @@ export interface PlacementSummary {
 
 export interface PlacementResultActions {
   readonly onMap: () => void;
-  readonly onArena?: () => void;
   readonly onShop: OpenShop;
 }
 
@@ -54,8 +53,7 @@ function headline(start: Region | undefined): string {
   return format(copy.startsHere, { region: start.name[i18n.current] });
 }
 
-function resultActions({ onMap, onArena }: PlacementResultActions): ResultActions {
+function resultActions({ onMap }: PlacementResultActions): ResultActions {
   const map = { label: i18n.t.features.placement.toMap, run: onMap };
-  const arena = onArena ? [{ label: i18n.t.features.arena.title, run: onArena }] : [];
-  return { buttons: [...arena, map], primary: map, onClose: onMap };
+  return { buttons: [map], primary: map, onClose: onMap };
 }
