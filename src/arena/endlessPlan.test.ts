@@ -18,7 +18,6 @@ import { realShare, scriptedWords } from '../testing/runWords';
 const PRECISION = 6;
 const FAR_WAVE_INDEX = 500;
 const WAVES = 9;
-const FIRST_ALL_REAL_POLANA_WAVE = 4;
 const ALL_REAL = 1;
 
 function requireKeySet(id: string): KeySet {
@@ -115,23 +114,13 @@ describe('endlessPlan', () => {
     expect(waveOf(2).calmSeconds).toBe(CALM_SECONDS);
   });
 
-  it('fills every wave with real words once the key set has enough of them', () => {
+  it('fills every wave with real words in every key set', () => {
     for (const language of WORD_LANGUAGES) {
-      for (const keySet of keySetsFor(language).slice(1)) {
+      for (const keySet of keySetsFor(language)) {
         const words = scriptedWords(endlessPlan({ keySet, difficulty: NORMAL }), language, WAVES);
         expect(realShare(words.flat(), language)).toBe(ALL_REAL);
       }
     }
-  });
-
-  it('mixes generated strings into the short first waves of Polana only', () => {
-    const plan = endlessPlan({ keySet: POLANA, difficulty: NORMAL });
-    const waves = scriptedWords(plan, 'pl', WAVES);
-    const early = waves.slice(0, FIRST_ALL_REAL_POLANA_WAVE - 1).flat();
-    const later = waves.slice(FIRST_ALL_REAL_POLANA_WAVE - 1).flat();
-    expect(realShare(early, 'pl')).toBeGreaterThan(0);
-    expect(realShare(early, 'pl')).toBeLessThan(ALL_REAL);
-    expect(realShare(later, 'pl')).toBe(ALL_REAL);
   });
 
   it('never runs out of waves', () => {
