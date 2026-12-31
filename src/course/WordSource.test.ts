@@ -54,7 +54,7 @@ const PHASE_RULES: WordRules = {
   generatedLengths: { min: 3, max: 3 },
 };
 const LAS_KEYS = 'fjdksla;gheiru';
-const POLANA_KEYS = 'fjdksla;';
+const FEW_WORDS_KEYS = 'kota';
 const SHORT_WORDS = { min: 2, max: 3 };
 const ALL_KEYS_RULES: WordRules = {
   allowedKeys: LAS_KEYS,
@@ -64,18 +64,19 @@ const ALL_KEYS_RULES: WordRules = {
 };
 const FEW_WORDS_RULES: WordRules = {
   ...ALL_KEYS_RULES,
-  allowedKeys: POLANA_KEYS,
-  focusKeys: POLANA_KEYS,
+  allowedKeys: FEW_WORDS_KEYS,
+  focusKeys: FEW_WORDS_KEYS,
 };
 const SMALL_POOL_RULES: WordRules = {
-  allowedKeys: 'kot',
-  focusKeys: 'k',
+  allowedKeys: 'lod',
+  focusKeys: 'l',
   lengths: { min: 2, max: 4 },
   generatedLengths: { min: 2, max: 2 },
 };
 const MIXED_SHARE = { min: 0.4, max: 0.9 };
 const TAUGHT_SHARE = 0.6;
 const FIRST_DRAWS = 50;
+const REVIEW_KEY_SHARE = 0.2;
 
 function weakKey(key: string): KeyWeights {
   return { weightOf: (char) => (char === key ? WEAK_WEIGHT : 1) };
@@ -321,7 +322,7 @@ describe('WordSource', () => {
   });
 
   it('picks generated words where no finger presses twice in a row', () => {
-    for (const id of ['las-11', 'las-12', 'gory-1', 'gory-2']) {
+    for (const id of ['polana-11', 'polana-12', 'gory-11', 'gory-12']) {
       const source = levelWords(requireLevel(id), 'pl');
       for (const progress of [0, EARLY_WORDS, LAST_SPAWN]) {
         const words = Array.from({ length: COMBO_SAMPLES }, () => source.stagedWord(progress));
@@ -413,6 +414,32 @@ describe('WordSource', () => {
     const generated = words.filter((word) => !isListed(word));
     expect(generated.length).toBeGreaterThan(0);
     expect(share(generated, (word) => word.includes('g'))).toBeGreaterThan(TAUGHT_SHARE);
+  });
+
+  it('ends real words with a mark when the mark is the focus key', () => {
+    const source = levelWords(requireLevel('jaskinia-19'), 'pl');
+    const words = Array.from({ length: SAMPLES }, () => source.stagedWord(LAST_SPAWN));
+    for (const word of words) {
+      expect(word.endsWith(',')).toBe(true);
+      expect(isListed(word.slice(0, -1))).toBe(true);
+      expect(word.length).toBeLessThanOrEqual(PRACTICE_LENGTHS.max);
+    }
+  });
+
+  it.each([
+    ['polana-18', 'pl'],
+    ['gory-15', 'pl'],
+    ['jaskinia-5', 'pl'],
+    ['jaskinia-15', 'pl'],
+    ['jaskinia-20', 'en'],
+    ['wyspa-15', 'pl'],
+  ] as const)('gives every focus key of the review %s its share in %s', (id, language) => {
+    const level = requireLevel(id);
+    const source = levelWords(level, language, EVEN_WEIGHTS);
+    const words = Array.from({ length: WEIGHTED_SAMPLES }, () => source.stagedWord(LAST_SPAWN));
+    for (const key of level.focusKeys) {
+      expect(share(words, (word) => word.includes(key))).toBeGreaterThan(REVIEW_KEY_SHARE);
+    }
   });
 
   it('picks more real words with a weak key when every key is in focus', () => {
