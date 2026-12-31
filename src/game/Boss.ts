@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { BOSS_SPAWN_RADIUS } from './board';
 import type { BossDesign } from './bosses/design';
 import { bossBodyGeometry, BossModel, bossPlateGeometry, type Debris } from './bosses/BossModel';
 import { Enemy, type EnemyBody, type EnemyLook } from './Enemy';
@@ -54,6 +55,7 @@ export class Boss extends Enemy {
   private readonly armor: BossArmor;
   private readonly aura: BossAura;
   private recoilLeft = 0;
+  private pushedPastView = 0;
 
   constructor(
     label: HTMLElement,
@@ -95,7 +97,9 @@ export class Boss extends Enemy {
     super.update(delta, elapsed, viewer);
     this.keepFeetDown();
     this.applyRecoil(delta);
-    this.model.update(delta, this.currentSpeed, !this.isFrozen);
+    this.stayInView();
+    const pace = this.pushedPastView > 0 ? 0 : this.currentSpeed;
+    this.model.update(delta, pace, !this.isFrozen);
     this.armor.update(delta, this.health);
     this.aura.update(delta);
   }
@@ -132,6 +136,13 @@ export class Boss extends Enemy {
 
   private keepFeetDown(): void {
     this.rig.position.y *= this.rig.scale.y / this.scale;
+  }
+
+  private stayInView(): void {
+    const distance = this.distanceToCenter + this.pushedPastView;
+    const shown = Math.min(distance, BOSS_SPAWN_RADIUS);
+    this.pushedPastView = distance - shown;
+    this.object.position.setLength(shown);
   }
 
   private applyRecoil(delta: number): void {
