@@ -1,42 +1,31 @@
+import type { ThemeId } from '../course/catalog';
 import { i18n } from '../i18n/i18n';
 import { UI_LANGUAGE_LABELS, UI_LANGUAGES, type UiLanguage } from '../i18n/languages';
-import {
-  AVATARS,
-  createProfile,
-  DEFAULT_WORD_LANGUAGE,
-  STARTER_SKINS,
-  totalStars,
-  WORD_LANGUAGES,
-  type Profile,
-} from '../profiles/Profile';
+import { AVATARS, totalStars, type Profile } from '../profiles/Profile';
 import type { ProfileStore } from '../profiles/ProfileStore';
 import { dailyMedalDot } from './arena/arenaParts';
-import { avatarPicker } from './AvatarPicker';
-import { characterAvatar } from './CharacterAvatar';
 import { releasePortraits } from './CharacterPortraits';
 import { el, toggleChip } from './dom';
+import { createPanel } from './home/createPanel';
+import { HomeStage } from './home/HomeStage';
+import { regionOfPlayer } from './home/homeWorld';
+import { playerPicker } from './home/playerPicker';
+import { wordmark } from './home/wordmark';
 import { icon } from './icons';
-import { keepDockBelowRow, type StopDock } from './landing/dockRow';
-import { LandingBackdrop } from './landing/LandingBackdrop';
-import { livePreview, outfitOf } from './LivePreview';
-import { hasAmbientMotion } from './menuMotion';
-import { scrollBehavior } from './motionPreference';
+import { outfitOf } from './LivePreview';
 import { onShortcutKeys } from './overlay';
 import { coinPill, levelBadge } from './progression';
-import { choiceChips } from './settingsControls';
 import { settingsGearButton } from './settingsParts';
-import { primaryHint } from './shortcutHint';
+import { primaryButton, primaryHint } from './shortcutHint';
 import './profileScreen.css';
 
-const MAX_NAME_LENGTH = 16;
-const CARD_STAGGER_MS = 80;
-const CREATE_PANEL_KEY = 'create';
+const FIRST_THEME: ThemeId = 'meadow';
+const WELCOME_BLOCKS = 'Liter kowo';
 const CREATING_CLASS = 'is-creating';
-const SELECTED_CARD_SELECTOR = '.profile-card.is-selected';
-const TILE_SELECTOR = ':scope > .profile-card';
-const NOT_FOUND = -1;
+const WELCOME_CLASS = 'is-welcome';
 const PREVIOUS = -1;
 const NEXT = 1;
+
 interface Actions {
   onPlay: (profile: Profile) => void;
   onSettings: () => void;
@@ -44,14 +33,11 @@ interface Actions {
 }
 
 export class ProfileScreen {
-  readonly element = el('div', { class: 'screen profile-screen is-intro' });
-  private readonly backdrop = new LandingBackdrop(hasAmbientMotion());
-  private readonly view = el('div', { class: 'profile-view' });
+  readonly element = el('div', { class: 'screen profile-screen' });
+  private readonly stage = new HomeStage();
+  private readonly view = el('main', { class: 'home-view' });
   private selected: Profile | undefined;
   private creating = false;
-  private rendered = false;
-  private panelKey: string | undefined;
-  private stopDock: StopDock = noDock;
   private readonly stopKeys: () => void;
   private readonly stopSync: () => void;
 
@@ -59,14 +45,13 @@ export class ProfileScreen {
     private readonly store: ProfileStore,
     private readonly actions: Actions,
   ) {
-    this.selected = store.active();
-    this.element.append(this.backdrop.element, this.view);
-    this.backdrop.followPointer(this.element);
+    this.selected = store.active() ?? store.all()[0];
+    this.element.append(this.stage.element, this.view);
     this.stopKeys = onShortcutKeys(this.element, {
       ArrowLeft: () => this.step(PREVIOUS),
       ArrowRight: () => this.step(NEXT),
-      Enter: () => this.playSelected(),
-      Escape: () => this.closeCreatePanel(),
+      Enter: () => this.proceed(),
+      Escape: () => this.setCreating(false),
     });
     this.stopSync = store.onExternalChange(() => this.refresh());
     this.render();
@@ -75,164 +60,152 @@ export class ProfileScreen {
   dispose(): void {
     this.stopKeys();
     this.stopSync();
-    this.stopDock();
-    livePreview.stop();
+    this.stage.dispose();
     releasePortraits();
-    this.backdrop.dispose();
   }
 
   private render(): void {
-    const t = i18n.t;
-    if (this.rendered) this.element.classList.remove('is-intro');
     this.element.classList.toggle(CREATING_CLASS, this.creating);
-    this.rendered = true;
-    livePreview.hide();
-    const grid = el('div', { class: 'profile-grid' }, ...this.gridItems());
-    this.view.replaceChildren(
+    this.element.classList.toggle(WELCOME_CLASS, !this.creating && !this.selected);
+    this.view.replaceChildren(this.topBar(), this.stage.slot, ...this.controls());
+  }
+
+  private refresh(): void {
+    const profiles = this.store.all();
+    this.selected = profiles.find(({ id }) => id === this.selected?.id) ?? profiles[0];
+    if (!this.creating) this.render();
+  }
+
+  private controls(): HTMLElement[] {
+    if (this.creating) return [this.createPanel()];
+    return this.selected ? this.playerControls(this.selected) : this.welcome();
+  }
+
+  private topBar(): HTMLElement {
+    return el(
+      'header',
+      { class: 'home-bar' },
+      wordmark(),
       el(
         'div',
         { class: 'profile-corner' },
         this.languageSwitch(),
         settingsGearButton(this.actions.onSettings),
       ),
-      el(
-        'main',
-        { class: 'landing' },
-        el(
-          'header',
-          { class: 'landing-hero' },
-          el('h1', { class: 'landing-logo', text: t.appName }),
-          el('p', { class: 'tagline', text: t.tagline }),
-        ),
-        el('h2', { class: 'section-title', text: t.whoPlays }),
-        grid,
-      ),
     );
-    this.dockBelowSelectedRow(grid);
-  }
-
-  private refresh(): void {
-    this.selected = this.selected && this.store.find(this.selected.id);
-    if (!this.creating) this.render();
-  }
-
-  private dockBelowSelectedRow(grid: HTMLElement): void {
-    this.stopDock();
-    const selected = grid.querySelector<HTMLElement>(SELECTED_CARD_SELECTOR);
-    const tiles = [...grid.querySelectorAll<HTMLElement>(TILE_SELECTOR)];
-    this.stopDock = selected ? keepDockBelowRow(grid, selected, tiles) : noDock;
-  }
-
-  private gridItems(): HTMLElement[] {
-    const key = this.creating ? CREATE_PANEL_KEY : this.selected?.id;
-    const isFresh = key !== this.panelKey;
-    this.panelKey = key;
-    const profiles = this.store.all();
-    const cards = profiles.flatMap((profile, index) => {
-      const card = this.card(profile, index);
-      if (!this.isSelected(profile)) return [card];
-      return [card, dock(this.playPanel(profile), isFresh)];
-    });
-    const last = this.creating ? dock(this.createPanel(), isFresh) : this.newCard(profiles.length);
-    return [...cards, last];
-  }
-
-  private isSelected(profile: Profile): boolean {
-    return !this.creating && this.selected?.id === profile.id;
   }
 
   private languageSwitch(): HTMLElement {
-    const option = (language: UiLanguage, label: string) =>
-      toggleChip(label, i18n.current === language, () => {
+    const option = (language: UiLanguage) =>
+      toggleChip(UI_LANGUAGE_LABELS[language], i18n.current === language, () => {
         i18n.set(language);
         this.render();
       });
-    return el(
-      'div',
-      { class: 'language-switch segmented' },
-      ...UI_LANGUAGES.map((language) => option(language, UI_LANGUAGE_LABELS[language])),
-    );
+    return el('div', { class: 'language-switch segmented' }, ...UI_LANGUAGES.map(option));
   }
 
-  private card(profile: Profile, index: number): HTMLElement {
+  private welcome(): HTMLElement[] {
     const t = i18n.t;
-    const isSelected = this.isSelected(profile);
-    const avatar = characterAvatar(profile.avatar);
-    if (isSelected) livePreview.show(avatar, outfitOf(profile.avatar, profile.equipped));
-    const stars = totalStars(profile);
-    return el(
-      'button',
-      {
-        class: isSelected ? 'profile-card is-selected' : 'profile-card',
-        style: staggerStyle(index),
-        'aria-pressed': String(isSelected),
-        onClick: () => this.select(profile),
-      },
-      heroStage(avatar, wordsTag(profile)),
+    this.setLook(FIRST_THEME, AVATARS[0], WELCOME_BLOCKS);
+    return [
       el(
-        'span',
-        { class: 'profile-info' },
-        el('strong', { class: 'profile-name', text: profile.name }),
-        levelBadge(profile.xp, 'level-badge profile-level'),
+        'section',
+        { class: 'welcome' },
+        el('p', { class: 'tagline', text: t.tagline }),
+        primaryButton(t.letsGo, () => this.setCreating(true), 'profile-card-new'),
+      ),
+    ];
+  }
+
+  private playerControls(profile: Profile): HTMLElement[] {
+    const t = i18n.t;
+    const region = regionOfPlayer(profile);
+    const stars = totalStars(profile);
+    this.element.dataset.theme = region.theme;
+    void this.stage.show({
+      theme: region.theme,
+      outfit: outfitOf(profile.avatar, profile.equipped),
+      name: profile.name,
+    });
+    return [
+      el(
+        'section',
+        { class: 'player-facts' },
+        levelBadge(profile.xp),
         el(
           'span',
-          { class: 'profile-meta' },
-          el(
-            'span',
-            { class: 'meta-pill meta-stars', title: t.stars, 'aria-label': `${t.stars}: ${stars}` },
-            icon('star', 'meta-star'),
-            el('strong', { text: String(stars) }),
-          ),
-          coinPill(String(profile.coins), 'meta-pill meta-coins'),
-          dailyMedalDot(profile),
+          { class: 'fact', title: t.stars, 'aria-label': `${t.stars}: ${stars}` },
+          icon('star', 'fact-star'),
+          el('strong', { text: String(stars) }),
+        ),
+        coinPill(String(profile.coins), 'fact'),
+        dailyMedalDot(profile),
+        el(
+          'p',
+          { class: 'player-place' },
+          el('strong', { text: region.name[i18n.current] }),
+          el('span', { text: t.wordsIn[profile.wordLanguage] }),
         ),
       ),
-    );
+      playerPicker({
+        profiles: this.store.all(),
+        selected: profile,
+        onSelect: (picked) => this.select(picked),
+        onCreate: () => this.setCreating(true),
+      }),
+      el(
+        'button',
+        {
+          class: 'button button-primary button-large play-button',
+          type: 'button',
+          onClick: () => this.actions.onPlay(profile),
+        },
+        icon('play', 'play-icon'),
+        t.play,
+        primaryHint(),
+      ),
+    ];
   }
 
-  private newCard(index: number): HTMLElement {
-    return el(
-      'button',
-      {
-        class: 'profile-card profile-card-new',
-        style: staggerStyle(index),
-        onClick: () => {
-          this.creating = true;
-          this.render();
-        },
+  private createPanel(): HTMLElement {
+    return createPanel({
+      onPreview: (avatar, name) => this.setLook(FIRST_THEME, avatar, name),
+      onCreate: (profile) => this.create(profile),
+      onPlacement: (profile) => {
+        this.create(profile);
+        this.actions.onPlacement(profile);
       },
-      el(
-        'span',
-        { class: 'hero-stage new-stage' },
-        el('span', { class: 'new-plus', 'aria-hidden': 'true', text: '+' }),
-      ),
-      el(
-        'span',
-        { class: 'profile-info' },
-        el('strong', { class: 'profile-name', text: i18n.t.newProfile }),
-      ),
-    );
+      onCancel: () => this.setCreating(false),
+    });
+  }
+
+  private setLook(theme: ThemeId, avatar: string, name: string): void {
+    this.element.dataset.theme = theme;
+    void this.stage.show({ theme, outfit: outfitOf(avatar), name });
   }
 
   private step(direction: number): void {
     const profiles = this.store.all();
     if (this.creating || profiles.length === 0) return;
     const current = profiles.findIndex((profile) => profile.id === this.selected?.id);
-    const next =
-      current === NOT_FOUND
-        ? edgeIndex(direction, profiles.length)
-        : wrapIndex(current + direction, profiles.length);
-    this.select(profiles[next]);
+    this.select(profiles[(current + direction + profiles.length) % profiles.length]);
   }
 
-  private playSelected(): void {
-    if (!this.creating && this.selected) this.actions.onPlay(this.selected);
+  private proceed(): void {
+    if (this.creating) return;
+    if (this.selected) this.actions.onPlay(this.selected);
+    else this.setCreating(true);
   }
 
-  private closeCreatePanel(): void {
-    if (!this.creating) return;
-    this.creating = false;
+  private setCreating(creating: boolean): void {
+    if (this.creating === creating) return;
+    this.creating = creating;
     this.render();
+  }
+
+  private create(profile: Profile): void {
+    this.store.add(profile);
+    this.select(profile);
   }
 
   private select(profile: Profile): void {
@@ -241,153 +214,4 @@ export class ProfileScreen {
     this.store.setActive(profile);
     this.render();
   }
-
-  private playPanel(profile: Profile): HTMLElement {
-    const t = i18n.t;
-    return el(
-      'section',
-      { class: 'panel profile-panel play-panel' },
-      el(
-        'div',
-        { class: 'play-panel-text' },
-        el('h3', { class: 'panel-title', text: profile.name }),
-        el('p', { class: 'play-panel-words', text: t.wordsIn[profile.wordLanguage] }),
-      ),
-      el(
-        'button',
-        {
-          class: 'button button-primary button-large play-button',
-          onClick: () => this.actions.onPlay(profile),
-        },
-        icon('play', 'play-icon'),
-        t.play,
-        primaryHint(),
-      ),
-    );
-  }
-
-  private createPanel(): HTMLElement {
-    const t = i18n.t;
-    let avatar = AVATARS[0];
-    let wordLanguage = DEFAULT_WORD_LANGUAGE;
-    const preview = el('span', { class: 'hero-stage create-preview' });
-    const input = el('input', {
-      class: 'input',
-      type: 'text',
-      placeholder: t.profileName,
-      maxlength: MAX_NAME_LENGTH,
-      autocomplete: 'off',
-      'data-1p-ignore': 'true',
-      'aria-label': t.profileName,
-    });
-    const create = (): Profile | undefined => {
-      const name = input.value.trim();
-      if (!name) {
-        input.focus();
-        return undefined;
-      }
-      const profile = createProfile(name, avatar, wordLanguage);
-      this.store.add(profile);
-      this.select(profile);
-      return profile;
-    };
-    const submit = () => void create();
-    const submitForTest = () => {
-      const profile = create();
-      if (profile) this.actions.onPlacement(profile);
-    };
-    input.addEventListener('keydown', (event) => event.key === 'Enter' && submit());
-    const picker = avatarPicker(avatar, STARTER_SKINS, (picked) => {
-      avatar = picked;
-      showOnStage(preview, picked);
-    });
-    const panel = el(
-      'section',
-      { class: 'panel profile-panel create-panel' },
-      el('h3', { class: 'panel-title', text: t.newProfile }),
-      el(
-        'div',
-        { class: 'create-layout' },
-        preview,
-        el(
-          'div',
-          { class: 'create-fields' },
-          input,
-          el('p', { class: 'field-label', text: t.wordLanguage }),
-          choiceChips({
-            label: t.wordLanguage,
-            choices: WORD_LANGUAGES,
-            current: wordLanguage,
-            names: { pl: t.polish, en: t.english },
-            onPick: (picked) => {
-              wordLanguage = picked;
-            },
-          }),
-          el('p', { class: 'field-label', text: t.chooseAvatar }),
-          picker,
-        ),
-      ),
-      el(
-        'div',
-        { class: 'actions create-actions' },
-        el('button', {
-          class: 'button button-ghost',
-          text: t.cancel,
-          onClick: () => this.closeCreatePanel(),
-        }),
-        el('button', {
-          class: 'button knows-typing',
-          text: t.features.placement.knowsTyping,
-          onClick: submitForTest,
-        }),
-        el('button', {
-          class: 'button button-primary button-large',
-          text: t.create,
-          onClick: submit,
-        }),
-      ),
-    );
-    queueMicrotask(() => {
-      input.focus({ preventScroll: true });
-      panel.scrollIntoView({ block: 'nearest', behavior: scrollBehavior() });
-    });
-    return panel;
-  }
-}
-
-function noDock(): void {}
-
-function wrapIndex(index: number, length: number): number {
-  return (index + length) % length;
-}
-
-function edgeIndex(direction: number, length: number): number {
-  return direction === NEXT ? 0 : length - 1;
-}
-
-function dock(panel: HTMLElement, isFresh: boolean): HTMLElement {
-  panel.classList.toggle('is-fresh', isFresh);
-  return el('div', { class: 'profile-dock' }, panel);
-}
-
-function staggerStyle(index: number): string {
-  return `--delay: ${index * CARD_STAGGER_MS}ms`;
-}
-
-function heroStage(avatar: HTMLElement, tag: HTMLElement): HTMLElement {
-  return el('span', { class: 'hero-stage' }, ...stageLights(), avatar, tag);
-}
-
-function wordsTag({ wordLanguage }: Profile): HTMLElement {
-  return el('span', { class: 'words-tag', text: i18n.t.wordsIn[wordLanguage] });
-}
-
-function stageLights(): HTMLElement[] {
-  return [el('span', { class: 'hero-spotlight' }), el('span', { class: 'hero-floor' })];
-}
-
-function showOnStage(stage: HTMLElement, character: string): void {
-  const avatar = characterAvatar(character);
-  stage.replaceChildren(...stageLights(), avatar);
-  livePreview.show(avatar, outfitOf(character));
 }

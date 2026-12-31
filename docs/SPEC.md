@@ -256,7 +256,7 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 | `wyspa-4`    | `wyspa-24`    | `wyspa-23`                     |
 
 - Entries that cannot be read are dropped, and the raw value is copied to `literkowo.profiles.backup` first.
-- Fields: id, name (up to 16 characters, `src/ui/ProfileScreen.ts`), avatar, word language, total score, letters freed, XP, coins, seen stories, the best result per level, the key statistics, the inventory, the equipped items, the arena record (see [Arena](#arena)) and the counters (see [Trophies](#trophies)).
+- Fields: id, name (up to 16 characters, `src/ui/home/createPanel.ts`), avatar, word language, total score, letters freed, XP, coins, seen stories, the best result per level, the key statistics, the inventory, the equipped items, the arena record (see [Arena](#arena)) and the counters (see [Trophies](#trophies)).
 - Inventory: owned pets, hats, skins and earned trophies, as id lists. Unknown ids are dropped on load. Every profile owns the 6 starter skins and its current avatar.
 - Equipped: at most one pet and one hat. An id the inventory does not own is dropped on load.
 - Word language is set per profile. Today the choices are Polish (default) and English (`WORD_LANGUAGES` in `src/profiles/Profile.ts`).
@@ -498,14 +498,13 @@ Owners: `src/course/shop.ts` (catalogue, prices, powers and trophies), `src/cour
 
 The shop opens from several places, and its back button returns to where it was opened from and names it (`ShopExit` in `src/ui/ShopScreen.ts`):
 
-| Opened from                                                                      | Back button         | Opens on      |
-| -------------------------------------------------------------------------------- | ------------------- | ------------- |
-| the bag button "Sklep" / "Крамниця" in the map header                            | "Mapa" / "Мапа"     | the first tab |
-| the quiet "Sklep" / "Крамниця" link next to Play on the profile screen           | "Gracze" / "Гравці" | the first tab |
-| the shop link next to the coins in the arena screen header                       | "Arena" / "Арена"   | the first tab |
-| a trophy chip on the result card of a level                                      | "Mapa" / "Мапа"     | the trophies  |
-| the "Nowość w sklepie" / "Новинка в крамниці" chip on the result card of a level | "Mapa" / "Мапа"     | the first tab |
-| a trophy chip or the news chip on the arena result card                          | "Arena" / "Арена"   | as above      |
+| Opened from                                                                      | Back button       | Opens on      |
+| -------------------------------------------------------------------------------- | ----------------- | ------------- |
+| the bag button "Sklep" / "Крамниця" in the map header                            | "Mapa" / "Мапа"   | the first tab |
+| the shop link next to the coins in the arena screen header                       | "Arena" / "Арена" | the first tab |
+| a trophy chip on the result card of a level                                      | "Mapa" / "Мапа"   | the trophies  |
+| the "Nowość w sklepie" / "Новинка в крамниці" chip on the result card of a level | "Mapa" / "Мапа"   | the first tab |
+| a trophy chip or the news chip on the arena result card                          | "Arena" / "Арена" | as above      |
 
 A green dot on the map header button means something can be bought or claimed right now. Leaving a level result for the shop still plays the after scene of a beaten boss first. Coming back to the arena screen keeps the chosen key set and preset.
 
@@ -800,7 +799,7 @@ Result card (`src/ui/arena/DailyResult.ts`), the arena result card with a daily 
 Signals:
 
 - The map arena button shows a small green dot, without the pulse of the shop dot, while the arena is open and today's daily has no finished try. Its label adds "Wyzwanie dnia czeka" / "Виклик дня чекає".
-- The profile card shows a 22 px medal in its top right corner once today's daily is done, with "Wyzwanie dnia: Złoto" / "Виклик дня: Золото" as its label.
+- The profile screen shows a 22 px medal next to the stars and coins of the selected player once today's daily is done, with "Wyzwanie dnia: Złoto" / "Виклик дня: Золото" as its label.
 
 Record (`DailyRecord` in `src/arena/record.ts`):
 
@@ -958,17 +957,20 @@ Look:
 
 ## Menus
 
-Owners: `src/ui/ProfileScreen.ts`, `src/ui/LivePreview.ts`, `src/ui/landing/LandingBackdrop.ts`, `src/ui/landing/dockRow.ts`, `src/ui/WorldMap.ts`, `src/ui/OutfitAvatar.ts`, `src/ui/map/journeyLayout.ts`, `src/ui/map/regionArt.ts`.
+Owners: `src/ui/ProfileScreen.ts`, `src/ui/home`, `src/ui/WorldMap.ts`, `src/ui/OutfitAvatar.ts`, `src/ui/map/journeyLayout.ts`, `src/ui/map/regionArt.ts`.
 
 Profile screen:
 
-- Layered hills drift slowly behind the logo, and glowing letters float and twinkle over them. On devices that can hover, the hills lean a little toward the pointer.
-- On touch screens, with reduced motion or with the low quality preset the hills stand still and there are no letters (`src/ui/menuMotion.ts`).
-- Each profile is a card with the rendered portrait under a spotlight, a small tag in the top left corner with the language of its words ("Słowa po polsku" / "Слова польською" or "Słowa po angielsku" / "Слова англійською"), the name, the level, the rank, a thin XP bar, pills for stars and coins, and the medal of today's [Daily challenge](#daily-challenge) once it is done. The tag hides on phones.
-- The selected card lifts, glows and shows the hero in 3D with the equipped hat and pet, swaying slowly. It uses the same outfit view as the shop (`src/ui/portraits/OutfitView.ts`). The play panel opens right under the row of the selected card, and cards from later rows move below it. The panel holds only the name, the line "Słowa po polsku" / "Слова польською" or "Słowa po angielsku" / "Слова англійською" under it, and the big Play button. Enter plays.
-- The narrow dashed new profile card opens the create panel, which takes the place of the cards until the profile is created or the panel is cancelled: a large live preview of the chosen character that switches with every pick, the name field, the word language chips "Język słów" / "Мова слів" with "Polski" / "Польська" and "Angielski" / "Англійська", the 18 characters, the main button "Zacznij naukę" / "Почни навчання" and next to it "Umiem już pisać" / "Я вже вмію друкувати", which also creates the profile and opens the [Placement test](#placement-test). On narrow phones the cancel button moves to the top right corner of the panel.
-- With four profiles the cards fit in one row, and the screen fits without scrolling from 1280 by 720 up. Screens up to 900 px tall get a smaller logo and tighter spacing, and screens up to 800 px tall also smaller cards, a smaller create panel and 9 characters per row.
-- Long names and rank names end with an ellipsis on the cards.
+- The background is the real 3D world of the region the selected player has reached, the same one the levels use (`src/ui/home/HomeScene.ts`). The colours of the panels and the text shade follow the world.
+- The hero stands in the middle on letter blocks that spell the name of the player, with the equipped hat and pet. Each block has the colour of the finger that types its letter, and letters without a key get a colour from the same set. Names over 8 letters put each word in its own row, the first word on top (`src/ui/home/blockRows.ts`). A tap on the hero makes it hop.
+- When another player is picked, the blocks pop out of the ground, the hero drops onto them, and the scene fades when the world changes.
+- With reduced motion or the low quality preset the scene is a still picture. When WebGL is missing, a plain sky and ground in the colours of the world stay.
+- "Kto gra?" / "Хто грає?" is a row of faces with names, each on the sky of its own world, and a "Nowy profil" / "Новий профіль" tile at the end. The selected face has a white ring. The row scrolls sideways when it is full. When the players on the device type words in different languages, every face has a tag "PL" or "EN".
+- Next to the big Play button are the level, the rank, the XP bar, the stars and the coins of the selected player, the medal of today's [Daily challenge](#daily-challenge) once it is done, the name of the region, and "Słowa po polsku" / "Слова польською" or "Słowa po angielsku" / "Слова англійською". Enter plays.
+- The last played profile is selected, or the first one when there is none.
+- A device without profiles shows the blocks "Liter kowo", the tagline and the button "Zaczynamy" / "Починаємо", which opens the create panel.
+- The create panel takes the place of the players. The scene shows the picked character, and every typed letter of the name becomes a block. The panel holds the name field, the word language chips "Język słów" / "Мова слів" with "Polski" / "Польська" and "Angielski" / "Англійська", the 18 characters, the main button "Zacznij naukę" / "Почни навчання", next to it "Umiem już pisać" / "Я вже вмію друкувати", which also creates the profile and opens the [Placement test](#placement-test), and a close button. The name field has focus at once, except on touch screens, where the keyboard would cover the panel.
+- On wide screens the players are in the bottom left corner, Play in the bottom right corner, and the create panel is on the right. In portrait everything is in one column under the hero. On phones in landscape the hero is on the left and the controls are on the right. The screen fits without scrolling from 360 by 640 up.
 - The top right corner holds the interface language switch "PL" / "UA" and a round gear button that opens the [Settings](#settings).
 - The word language belongs to a profile for good: it is chosen when the profile is created, and a child who wants the other words makes another profile. The shop, the placement test and the deletion live inside the profile: the shop and the [Arena](#arena) in the map header, the delete button in the [Settings](#settings) opened from the map.
 
@@ -982,7 +984,7 @@ Map:
 - Each band starts with a sign: the chapter number with the stars earned out of the total and the mastery meter in one row, the region name, and a short mood line (`src/i18n/features/worldMap.ts`). Phones show the badges under the name and no mood line. The sign sits on the side away from where the road enters the band.
 - Levels are round badges with their focus keys. Learn levels carry a ✨ badge and review levels a 👑 badge for their mini boss, and the title names the kind and the keys, for example "Trening D" / "Тренування D" (`src/ui/levelKind.ts`). Unlocked learn, practice and review levels show the key dots under the keys, see [Key mastery](#key-mastery). Bosses have a crown. Locked levels show a lock, and their title says what to win first: "Wygraj poziomy przed powtórką" / "Виграй рівні перед повторенням" on a review whose practice levels are not all won, "Wygraj powtórkę przed bossem" / "Виграй повторення перед босом" on a boss whose review is not won, and "Najpierw ukończ wcześniejsze poziomy" / "Спочатку пройди попередні рівні" on any other level outside the open window (`lockReason` in `src/course/course.ts`). Levels with stars glow in the region colour and show their stars on a pill across their lower edge. The open levels pulse. Levels a placement skipped have a dashed ring, see [Placement test](#placement-test). The current level also has a Play tag, and the hero stands on it.
 - The hero on the current level wears the equipped hat and has the equipped pet in front of its hip, a little larger than in the game. The hero is framed like the plain portrait, so it keeps the same size, and a hat rises above the marker. It is a rendered image, not a live 3D view, so the map stays light on phones (`src/ui/OutfitAvatar.ts`, `src/ui/portraits/OutfitStudio.ts`). Until the image is ready, and when it cannot be rendered, the plain portrait shows. Each outfit is rendered once per session and kept in memory, so reopening the map shows it at once. With nothing equipped the hero is the plain portrait.
-- The header stays at the top: the avatar with the level number, the name, the rank and a thin XP bar, then stars, coins, the arena button, the shop button, the settings gear and the sound toggle. A tap on the avatar goes back to the profiles. The settings gear has the label "Ustawienia" / "Налаштування" only on screens wider than 1100 px, so the player name keeps its room on tablets. The shop button has the bag and the label "Sklep" / "Крамниця", only the bag on phones, and the green dot when something can be bought or claimed.
+- The header floats over the map: the avatar with the level number, the name, the rank and a thin XP bar, then stars, coins, the arena button, the shop button, the settings gear and the sound toggle. A tap on the avatar goes back to the profiles. The settings gear has the label "Ustawienia" / "Налаштування" only on screens wider than 1100 px, so the player name keeps its room on tablets. The shop button has the bag and the label "Sklep" / "Крамниця", only the bag on phones, and the green dot when something can be bought or claimed.
 - On open the map scrolls smoothly to the current level, or to the last open level when all levels have stars. Levels pop in as they scroll into view, at most 12 steps of 70 ms apart. With reduced motion the scroll is instant and nothing pops in.
 - Tab moves through the levels in course order, learn satellites included.
 - The silhouettes of each band move at different speeds while scrolling, except on touch screens and in the low quality preset.
@@ -1091,7 +1093,7 @@ Layout:
 - In portrait both cards use smaller keycaps, a smaller hands diagram and full width buttons. Each result shows its label and value on one line. When the rank, the XP and the coins do not fit in one row of the result, the XP and the coins move to a second row.
 - In landscape the learn card puts the hands diagram next to the keycaps. The result card puts the stars next to the title, the four results in one row, the XP bar in one row with the level and the rewards, and the buttons side by side. It hides the stars hint and shows the level up banner on one line. Overlays keep an 8 px margin above and below. The pause card puts the key heatmap next to the title and the resume button.
 - Menus and overlays fit without a page scroll at 1280 by 720 and larger, at 1024 by 768, on a tablet in portrait and on phones in both orientations, also after a level up with every treasure chip. Only the journey map, the shop list and the trophy list scroll. On screens up to 900 px tall the result card is wider, with the four results in one row, the buttons side by side and smaller chips. On screens up to 800 px tall the learn card and the pause card are smaller too.
-- On phones the profile screen shows a smaller logo and no tagline. The profile cards sit three in a row in portrait and five in a row in landscape, with the level and the stars under the name. The play panel keeps the name, the word language line and Play in one row. In landscape the section title is hidden, and the logo hides while the create panel is open.
+- On phones the characters of the create panel are one row that scrolls sideways. In landscape the "Kto gra?" title and the field labels are hidden, and the logo hides while the create panel is open.
 - Touch targets are at least 44 px on touch screens, except the 36 px wide HUD buttons on phones. Hover effects apply only on devices that can hover.
 - The app is `100dvh` tall. The HUD, the keyboard hint, the map header and overlays stay inside the safe area insets.
 - The camera has two poses (`src/game/board.ts`): a low one that shows the landscape up to the sky, and a high one for upright phones and tablets, where the view is less than 1.2 times as wide as it is tall. Both widen the view on narrow screens so the whole spawn arc stays in frame.
@@ -1114,8 +1116,8 @@ Touch input:
 Performance:
 
 - In auto quality, touch screens get at most the medium preset: pixel ratio at most 1.5, dynamic resolution down to 0.75, 2x MSAA, bloom and a 1024 px shadow map (`src/game/quality.ts`).
-- On touch screens and with reduced motion, the 3D hero on the profile screen is a still frame (`src/ui/LivePreview.ts`). Until the model loads, the portrait shows.
-- On touch screens and in the low preset the profile screen backdrop and the map layers stand still (`src/ui/menuMotion.ts`).
+- On touch screens and with reduced motion, the 3D hero in the shop is a still frame (`src/ui/LivePreview.ts`). Until the model loads, the portrait shows. The scene of the profile screen moves on touch screens too, with the same adaptive resolution as a level.
+- On touch screens and in the low preset the map layers stand still (`src/ui/menuMotion.ts`).
 - Reduced motion means the system asks for it or the "Mniej animacji" / "Менше анімації" setting is on Zawsze (`prefersReducedMotion` in `src/ui/motionPreference.ts`). When it is forced, the page gets the `data-reduced-motion` attribute and every CSS animation and transition is cut to 1 ms, as with the system setting.
 
 Install and offline:

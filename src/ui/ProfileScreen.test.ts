@@ -1,16 +1,20 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { regionsFor } from '../course/catalog';
 import { createProfile, type Profile } from '../profiles/Profile';
 import { PROFILES_KEY, ProfileStore } from '../profiles/ProfileStore';
 import { removeStorage } from '../storage';
+import type { HomeLook } from './home/HomeScene';
 import { ProfileScreen } from './ProfileScreen';
 
-vi.mock('./LivePreview', () => ({
-  livePreview: { show: () => undefined, hide: () => undefined, stop: () => undefined },
-  outfitOf: () => ({}),
-}));
+const show = vi.hoisted(() => vi.fn<(look: HomeLook) => void>());
 
-vi.mock('./menuMotion', () => ({
-  hasAmbientMotion: () => false,
+vi.mock('./home/HomeStage', () => ({
+  HomeStage: class {
+    readonly element = document.createElement('div');
+    readonly slot = document.createElement('div');
+    readonly show = show;
+    dispose(): void {}
+  },
 }));
 
 const ACTIVE_KEY = 'literkowo.activeProfile';
@@ -34,13 +38,6 @@ describe('ProfileScreen', () => {
 
   beforeAll(() => {
     vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener: () => undefined }));
-    vi.stubGlobal(
-      'ResizeObserver',
-      class {
-        observe(): void {}
-        disconnect(): void {}
-      },
-    );
     Element.prototype.scrollIntoView = () => undefined;
   });
 
@@ -82,27 +79,51 @@ describe('ProfileScreen', () => {
     expect(onSettings).toHaveBeenCalledOnce();
   });
 
-  it('keeps Play as the main button of the selected profile', () => {
+  it('plays the selected player with the Play button', () => {
     const ola = createProfile('Ola', 'a');
     const { screen, onPlay } = open([ola]);
-    screen.element.querySelector<HTMLButtonElement>('.play-panel .button-primary')?.click();
+    screen.element.querySelector<HTMLButtonElement>('.play-button')?.click();
     expect(onPlay).toHaveBeenCalledWith(ola);
   });
 
-  it('keeps the play panel to the name, the word language and Play', () => {
-    const ola = createProfile('Ola', 'a', 'en');
-    const { screen } = open([ola]);
-    const panel = screen.element.querySelector('.play-panel');
-    expect(panel?.querySelector('.panel-title')?.textContent).toBe('Ola');
-    expect(panel?.querySelector('.play-panel-words')?.textContent).toBe('Słowa po angielsku');
-    expect(panel?.querySelectorAll('.button')).toHaveLength(1);
-    expect(panel?.querySelector('.shop-link, .placement-link, .button-danger')).toBeNull();
+  it('puts the hero of the selected player in the world they reached', () => {
+    const levelResults = Object.fromEntries(
+      regionsFor('pl')[0].levels.map(({ id }) => [id, { stars: 3, score: 1, accuracy: 1, wpm: 9 }]),
+    );
+    const { screen } = open([{ ...createProfile('Ola', 'b'), levelResults }]);
+    expect(show.mock.lastCall?.[0]).toMatchObject({
+      theme: 'forest',
+      name: 'Ola',
+      outfit: { character: 'b' },
+    });
+    expect(screen.element.dataset.theme).toBe('forest');
+    expect(screen.element.querySelector('.player-place')?.textContent).toContain('Las');
   });
 
-  it('tags every card with the language of its words', () => {
-    const { screen } = open([createProfile('Ola', 'a'), createProfile('Kuba', 'b', 'en')]);
-    const tags = [...screen.element.querySelectorAll('.profile-card .words-tag')];
-    expect(tags.map((tag) => tag.textContent)).toEqual(['Słowa po polsku', 'Słowa po angielsku']);
+  it('welcomes a new device with one button that opens the create panel', () => {
+    const { screen } = open();
+    expect(screen.element.querySelector('.player-picker')).toBeNull();
+    screen.element.querySelector<HTMLButtonElement>('.welcome .button')?.click();
+    expect(screen.element.querySelector('.create-panel')).not.toBeNull();
+  });
+
+  it('tags the players with the language of their words only when it differs', () => {
+    const tags = (screen: ProfileScreen) =>
+      [...screen.element.querySelectorAll('.words-tag')].map((tag) => tag.textContent);
+    const ola = createProfile('Ola', 'a');
+    expect(tags(open([ola]).screen)).toEqual([]);
+    dispose?.();
+    removeStorage(PROFILES_KEY);
+    expect(tags(open([ola, createProfile('Kuba', 'b', 'en')]).screen)).toEqual(['PL', 'EN']);
+  });
+
+  it('spells the typed name in the world while a profile is created', () => {
+    const { nameField, openCreatePanel } = openWithKeys();
+    openCreatePanel();
+    const field = nameField();
+    if (field) field.value = 'Ada ';
+    field?.dispatchEvent(new Event('input'));
+    expect(show.mock.lastCall?.[0]).toMatchObject({ theme: 'meadow', name: 'Ada' });
   });
 
   it('creates a profile with the chosen word language', () => {
@@ -126,13 +147,12 @@ describe('ProfileScreen', () => {
       ...(panel()?.querySelectorAll<HTMLButtonElement>('.create-actions .button') ?? []),
     ];
     expect(buttons.map((button) => button.textContent)).toEqual([
-      'Anuluj',
       'Umiem już pisać',
       'Zacznij naukę',
     ]);
     const input = panel()?.querySelector('input');
     if (input) input.value = 'Ola';
-    buttons[1].click();
+    buttons[0].click();
     const [created] = store.all();
     expect(created.name).toBe('Ola');
     expect(onPlacement).toHaveBeenCalledWith(created);
@@ -158,16 +178,16 @@ describe('ProfileScreen', () => {
       const ola = createProfile('Ola', 'a');
       const { screen, onPlay } = open([ola]);
       otherTabSaves((other) => other.update({ ...ola, coins: 50 }));
-      screen.element.querySelector<HTMLButtonElement>('.play-panel .button-primary')?.click();
+      screen.element.querySelector<HTMLButtonElement>('.play-button')?.click();
       expect(onPlay.mock.lastCall?.[0].coins).toBe(50);
     });
 
-    it('drops the play panel of a profile removed in the other tab', () => {
+    it('moves on to the first player when the selected one is removed in the other tab', () => {
       const ola = createProfile('Ola', 'a');
       const { screen } = open([ola, createProfile('Kuba', 'b')]);
       otherTabSaves((other) => other.remove(ola.id));
       expect(names(screen)).toEqual(['Kuba']);
-      expect(screen.element.querySelector('.play-panel')).toBeNull();
+      expect(screen.element.querySelector('.is-selected .profile-name')?.textContent).toBe('Kuba');
     });
 
     it('keeps the name being typed in the create panel', () => {
