@@ -75,7 +75,11 @@ export class LabelLayer {
       this.anchor.copy(target.object.position).setY(target.labelHeight).project(camera);
       return {
         x: THREE.MathUtils.clamp(((this.anchor.x + 1) / 2) * width, SAFE_SIDE, width - SAFE_SIDE),
-        bottom: THREE.MathUtils.clamp(((1 - this.anchor.y) / 2) * height, top, bottom),
+        bottom: THREE.MathUtils.clamp(
+          ((1 - this.anchor.y) / 2) * height,
+          Math.max(top, top - LABEL_CLEARANCE + target.label.offsetHeight),
+          bottom,
+        ),
         width: target.label.offsetWidth,
         height: target.label.offsetHeight,
       };
