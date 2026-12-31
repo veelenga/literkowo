@@ -1,12 +1,8 @@
 import * as THREE from 'three';
 import { FULL_TURN, QUARTER_TURN } from '../../angles';
-import { createAssetCache } from '../assetCache';
-import { chunkyBlock } from './chunkyGeometry';
-import { setEmissiveLuminance } from './luminance';
 
 const CHUNK_COUNT = 8;
-const CHUNK = { width: 0.3, height: 0.24, depth: 0.16 };
-const ORBIT_RADIUS = 1.05;
+const ORBIT_RADIUS = 1.35;
 const ORBIT_TILT = 0.22;
 const ORBIT_SPEED = 0.5;
 const ORBIT_SPEED_GAIN = 2.5;
@@ -19,10 +15,6 @@ const SHED_OUTWARD_SPEED = 1.4;
 const SHED_LIFT = 1.2;
 const SHED_SPIN = 8;
 const SHED_SHRINK_START = 0.45;
-const CHUNK_SHADE = 0.3;
-const CHUNK_GLOW = 0.22;
-const CHUNK_ROUGHNESS = 0.3;
-const CHUNK_METALNESS = 0.55;
 
 interface Chunk {
   mesh: THREE.Mesh;
@@ -33,28 +25,16 @@ interface Chunk {
   shedAge: number;
 }
 
-const geometries = createAssetCache<THREE.BufferGeometry>();
-
-function chunkGeometry(): THREE.BufferGeometry {
-  return geometries.get('armor-chunk', () => chunkyBlock(CHUNK.width, CHUNK.height, CHUNK.depth));
-}
-
 export class BossArmor {
   readonly group = new THREE.Group();
-  private readonly material: THREE.MeshStandardMaterial;
   private readonly chunks: Chunk[] = [];
   private orbitAngle = 0;
   private time = 0;
 
-  constructor(color: THREE.Color) {
-    this.material = new THREE.MeshStandardMaterial({
-      color: color.clone().multiplyScalar(CHUNK_SHADE),
-      emissive: color,
-      roughness: CHUNK_ROUGHNESS,
-      metalness: CHUNK_METALNESS,
-      flatShading: true,
-    });
-    setEmissiveLuminance(this.material, CHUNK_GLOW);
+  constructor(
+    private readonly plate: THREE.BufferGeometry,
+    private readonly skin: THREE.Material,
+  ) {
     for (let slot = 0; slot < CHUNK_COUNT; slot += 1) {
       const chunk = this.createChunk(slot);
       this.chunks.push(chunk);
@@ -126,7 +106,7 @@ export class BossArmor {
   }
 
   private createChunk(slot: number): Chunk {
-    const mesh = new THREE.Mesh(chunkGeometry(), this.material);
+    const mesh = new THREE.Mesh(this.plate, this.skin);
     mesh.rotation.order = 'YXZ';
     mesh.castShadow = true;
     return {

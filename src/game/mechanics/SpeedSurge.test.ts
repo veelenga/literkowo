@@ -4,6 +4,7 @@ import { fakeClaims } from '../../testing/claims';
 import { fakeBoard } from '../../testing/enemyBoard';
 import { requireLevel } from '../../testing/levels';
 import { Boss } from '../Boss';
+import { bossDesign } from '../bosses';
 import type { Phase } from '../RunPlan';
 import type { MechanicContext } from './Mechanic';
 import {
@@ -127,7 +128,7 @@ describe('SpeedSurge', () => {
     const boss = new Boss(
       board.context.createLabel(),
       1,
-      { shape: 'crystal', colors: [1] },
+      bossDesign('meadow'),
       () => 'boss',
       BOSS_WORDS,
     );
@@ -147,7 +148,7 @@ describe('SpeedSurge', () => {
     const boss = new Boss(
       board.context.createLabel(),
       1,
-      { shape: 'crystal', colors: [1] },
+      bossDesign('meadow'),
       () => 'boss',
       BOSS_WORDS,
     );

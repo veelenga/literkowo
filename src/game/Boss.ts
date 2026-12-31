@@ -1,47 +1,56 @@
 import * as THREE from 'three';
-import { Enemy, type EnemyBody, type EnemyLook, type EnemyMotion } from './Enemy';
+import type { BossDesign } from './bosses/design';
+import { bossBodyGeometry, BossModel, bossPlateGeometry, type Debris } from './bosses/BossModel';
+import { Enemy, type EnemyBody, type EnemyLook } from './Enemy';
 import { BossArmor } from './effects/BossArmor';
 import { BossAura } from './effects/BossAura';
-import { BOSS_FACE, bossBodyGeometry, bossCoreGeometry } from './effects/bossParts';
-import { SHAPE_STYLES } from './effects/enemyStyles';
+import { chunkyGem } from './effects/chunkyGeometry';
+import { STILL } from './effects/enemyStyles';
+import { createAssetCache } from './assetCache';
 import type { EnemyShape } from './themes';
 
 export const BOSS_SCALE = 2.4;
 export const MINI_BOSS_SCALE = 1.7;
-const BOSS_HEIGHT = 2.4;
-const LABEL_GAP = 2.2;
+const LABEL_GAP = 0.3;
 const KNOCKBACK = 2.6;
 const RESET_DISTANCE = 9;
 const SPEED_GROWTH = 1.12;
-const BOSS_MOTION: EnemyMotion = {
-  hoverHeight: BOSS_HEIGHT,
-  bob: { speed: 1.4, height: 0.2, ripple: 0.15 },
-  facesViewer: true,
-};
-const SHELL_SHADE = 0.45;
-const SHELL_OPACITY = 0.78;
+const HEART_SHAPE: EnemyShape = 'crystal';
+const HEART = { radius: 0.15, height: 0.3 };
+const SKIN_GLOW = 0.05;
 const HIT_FLASH_COLOR = new THREE.Color(0xffffff);
 const HIT_FLASH_DURATION = 0.28;
 const RECOIL_RATE = 9;
 const RECOIL_LEAN = 0.35;
 
-function bossBody(shape: EnemyShape): EnemyBody {
-  const style = SHAPE_STYLES[shape];
+const geometries = createAssetCache<THREE.BufferGeometry>();
+
+function heartGeometry(): THREE.BufferGeometry {
+  return geometries.get('heart', () => chunkyGem(HEART.radius, HEART.height));
+}
+
+function bossBody(design: BossDesign, scale: number): EnemyBody {
   return {
-    shell: bossBodyGeometry(),
-    core: bossCoreGeometry(),
-    shellShade: style.shellShade * SHELL_SHADE,
-    shellOpacity: SHELL_OPACITY,
-    motion: BOSS_MOTION,
-    sparkCount: style.sparkCount,
-    hasTrail: style.hasTrail,
-    face: BOSS_FACE,
+    shell: bossBodyGeometry(design),
+    core: heartGeometry(),
+    shellShade: SKIN_GLOW,
+    shellOpacity: 1,
+    shellRoughness: design.roughness,
+    shellPainted: true,
+    motion: { hoverHeight: design.waist * scale, bob: STILL, facesViewer: true },
+    labelHeight: design.height * scale + LABEL_GAP,
+    sparkCount: 0,
+    hasTrail: false,
   };
+}
+
+function bossLook({ accent }: BossDesign, scale: number): EnemyLook {
+  return { shape: HEART_SHAPE, colors: [accent], scale };
 }
 
 export class Boss extends Enemy {
   private wordsLeft: number;
-  private readonly hitsNeeded: number;
+  private readonly model: BossModel;
   private readonly armor: BossArmor;
   private readonly aura: BossAura;
   private recoilLeft = 0;
@@ -49,16 +58,18 @@ export class Boss extends Enemy {
   constructor(
     label: HTMLElement,
     speed: number,
-    look: EnemyLook,
+    private readonly design: BossDesign,
     private readonly nextWord: () => string,
-    hitsNeeded: number,
-    scale = BOSS_SCALE,
+    private readonly hitsNeeded: number,
+    private readonly scale = BOSS_SCALE,
   ) {
-    super(nextWord(), label, speed, { ...look, scale }, bossBody(look.shape));
-    this.hitsNeeded = hitsNeeded;
+    super(nextWord(), label, speed, bossLook(design, scale), bossBody(design, scale));
     this.wordsLeft = hitsNeeded;
-    this.armor = new BossArmor(this.color);
+    this.model = new BossModel(design, this.body.material);
+    this.armor = new BossArmor(bossPlateGeometry(design), this.body.material);
     this.aura = new BossAura(this.color);
+    this.core.position.set(...design.heart);
+    this.body.add(this.core, this.model.group);
     this.rig.add(this.armor.group);
     this.object.add(this.aura.points);
     this.label.classList.add('is-boss');
@@ -76,13 +87,15 @@ export class Boss extends Enemy {
     return this.wordsLeft <= 0;
   }
 
-  override get labelHeight(): number {
-    return BOSS_HEIGHT + LABEL_GAP;
+  override get burstPosition(): THREE.Vector3 {
+    return this.object.position.clone().setY(this.design.waist * this.scale);
   }
 
   override update(delta: number, elapsed: number, viewer: THREE.Vector3Like): void {
     super.update(delta, elapsed, viewer);
+    this.keepFeetDown();
     this.applyRecoil(delta);
+    this.model.update(delta, this.currentSpeed, !this.isFrozen);
     this.armor.update(delta, this.health);
     this.aura.update(delta);
   }
@@ -93,8 +106,16 @@ export class Boss extends Enemy {
     this.recoilLeft += KNOCKBACK;
     this.startFlash(HIT_FLASH_COLOR, HIT_FLASH_DURATION);
     this.armor.shed(this.health);
-    this.face?.flare();
+    this.model.face.flare();
     this.startWord();
+  }
+
+  windUp(seconds: number): void {
+    this.model.windUp(seconds);
+  }
+
+  debris(): Debris[] {
+    return this.model.debris();
   }
 
   reset(): void {
@@ -107,6 +128,10 @@ export class Boss extends Enemy {
   private startWord(): void {
     if (this.isDefeated) return;
     this.setWord(this.nextWord());
+  }
+
+  private keepFeetDown(): void {
+    this.rig.position.y *= this.rig.scale.y / this.scale;
   }
 
   private applyRecoil(delta: number): void {

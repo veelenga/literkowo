@@ -4,6 +4,7 @@ import { trackDisposal } from '../../../../testing/disposal';
 import { fakeBoard } from '../../../../testing/enemyBoard';
 import { groundRingsIn } from '../../../../testing/groundRings';
 import { Boss } from '../../../Boss';
+import { bossDesign } from '../../../bosses';
 import type { MechanicContext } from '../../Mechanic';
 import { PowerEnemy } from '../PowerEnemy';
 import { FREEZE_SECONDS, FreezeSpell } from './Freeze';
@@ -64,13 +65,7 @@ describe('StormSpell', () => {
   it('strikes the three nearest enemies and spares the boss and the caster', () => {
     const burst = vi.fn<MechanicContext['particles']['burst']>();
     const { context, enemies, enemyAt, caster } = withCaster({ particles: { burst } });
-    const boss = new Boss(
-      context.createLabel(),
-      1,
-      { shape: 'crystal', colors: [1] },
-      () => 'boss',
-      3,
-    );
+    const boss = new Boss(context.createLabel(), 1, bossDesign('meadow'), () => 'boss', 3);
     boss.object.position.set(0, 0, -2);
     enemies.push(boss);
     const struck = [enemyAt(3), enemyAt(4), enemyAt(5)];

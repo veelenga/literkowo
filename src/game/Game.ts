@@ -20,6 +20,7 @@ import {
   type StageInsets,
 } from './board';
 import { BOSS_SCALE, Boss, MINI_BOSS_SCALE } from './Boss';
+import { bossDesign } from './bosses';
 import { CAMERA_INTRO_SECONDS, CameraRig } from './CameraRig';
 import { PageClasses } from './claims/PageClasses';
 import { TimeScale } from './claims/TimeScale';
@@ -432,7 +433,7 @@ export class Game {
     const boss = new Boss(
       this.labels.createLabel(),
       this.phase.speed,
-      themedLook(this.config.theme),
+      bossDesign(this.config.theme.id),
       isMini ? () => this.words.next() : () => this.words.bossWord(),
       this.phase.count,
       isMini ? MINI_BOSS_SCALE : BOSS_SCALE,
