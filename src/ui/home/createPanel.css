@@ -119,6 +119,16 @@
   }
 }
 
+@media (min-width: 601px) and (min-height: 481px) and (max-height: 680px) {
+  .create-panel {
+    gap: 8px;
+  }
+
+  .avatar-option {
+    aspect-ratio: 4 / 3;
+  }
+}
+
 @media (--narrow-portrait) {
   .avatar-options {
     grid-template-columns: repeat(9, minmax(0, 1fr));
