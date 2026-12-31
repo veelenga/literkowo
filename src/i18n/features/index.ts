@@ -2,6 +2,7 @@ import type { UiLanguage } from '../languages';
 import { bombers, speedSurge, twins } from './actionEvents';
 import { arena } from './arena';
 import { bossPhases } from './bossPhases';
+import { bossVictory } from './bossVictory';
 import { course } from './course';
 import { daily } from './daily';
 import { enemyTypes } from './enemyTypes';
@@ -26,6 +27,7 @@ export function featureTexts(language: UiLanguage) {
     powerWords: powerWords[language],
     mergeEnemies: mergeEnemies[language],
     bossPhases: bossPhases[language],
+    bossVictory: bossVictory[language],
     enemyTypes: enemyTypes[language],
     speedSurge: speedSurge[language],
     bombers: bombers[language],
