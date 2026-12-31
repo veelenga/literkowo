@@ -22,35 +22,3 @@ export function loadOutfitView(): Promise<OutfitView | undefined> {
       return undefined;
     });
 }
-
-class LivePreview {
-  private view: Promise<OutfitView | undefined> | undefined;
-  private host: HTMLElement | undefined;
-  private request = 0;
-
-  show(host: HTMLElement, outfit: Outfit): void {
-    this.hide();
-    const request = this.request;
-    this.host = host;
-    this.view ??= loadOutfitView();
-    void this.view.then((view) => {
-      if (request !== this.request) return;
-      view?.show(host, outfit, () => host.classList.add(LIVE_CLASS));
-    });
-  }
-
-  hide(): void {
-    this.request += 1;
-    this.host?.classList.remove(LIVE_CLASS);
-    this.host = undefined;
-    void this.view?.then((view) => view?.hide());
-  }
-
-  stop(): void {
-    this.hide();
-    void this.view?.then((view) => view?.dispose());
-    this.view = undefined;
-  }
-}
-
-export const livePreview = new LivePreview();

@@ -34,12 +34,12 @@ function hudScore(page: Page): Locator {
 
 async function createProfile(page: Page, name: string): Promise<void> {
   await page.locator('.profile-card-new').click();
-  const panel = page.locator('.profile-panel');
+  const panel = page.locator('.create-panel');
   await panel.getByRole('textbox').fill(name);
   await expect(panel.locator('.avatar-option.is-active')).toHaveCount(1);
   await panel.locator('.button-primary').click();
-  await expect(panel.locator('.panel-title')).toHaveText(name);
-  await panel.locator('.button-primary').click();
+  await expect(page.locator('.profile-card.is-selected .profile-name')).toHaveText(name);
+  await page.locator('.play-button').click();
 }
 
 async function advanceToStage(page: Page): Promise<void> {
@@ -113,7 +113,7 @@ test('walks from the profiles into a level and back from pause with the keyboard
 
   await test.step('plays the selected profile with Enter', async () => {
     await page.goto('/');
-    await expect(page.locator('.play-panel')).toBeVisible();
+    await expect(page.locator('.play-button')).toBeVisible();
     await page.keyboard.press('Enter');
     await expect(page.locator('.map-screen')).toBeVisible();
   });

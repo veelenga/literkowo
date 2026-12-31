@@ -240,7 +240,7 @@ async function captureBattle(browser, profile) {
 async function captureScreens(browser, profile) {
   const page = await openPage(browser, profile, SCREEN_VIEWPORT, 1);
   await page.goto(DEV_ORIGIN);
-  await page.locator('.play-panel').waitFor();
+  await page.locator('.play-button').waitFor();
   await page.keyboard.press('Enter');
   await page.locator('.map-screen').waitFor();
   await page.waitForTimeout(SCREEN_SETTLE_MS);

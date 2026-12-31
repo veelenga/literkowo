@@ -4,6 +4,7 @@ import { totalStars, type Profile } from '../../profiles/Profile';
 import { arenaButton } from '../arena/arenaParts';
 import { characterAvatar } from '../CharacterAvatar';
 import { el } from '../dom';
+import { wordmark } from '../home/wordmark';
 import { icon } from '../icons';
 import { coinIcon, levelDisc, rankName, xpBar } from '../progression';
 import { settingsHeaderButton } from '../settingsParts';
@@ -23,7 +24,7 @@ export function mapHeader(profile: Profile, actions: HeaderActions): HTMLElement
     'header',
     { class: 'map-header' },
     playerChip(profile, actions.onSwitchPlayer),
-    el('h1', { class: 'map-logo', text: t.appName }),
+    wordmark(),
     el(
       'div',
       { class: 'map-stats' },

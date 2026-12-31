@@ -96,12 +96,6 @@
   box-shadow: 0 2px 0 var(--medal-edge);
 }
 
-.profile-meta .daily-medal-dot {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-}
-
 .arena-records {
   display: grid;
   gap: 6px;
