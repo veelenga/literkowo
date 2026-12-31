@@ -3,6 +3,7 @@ import { Callouts } from './Callouts';
 
 const CALLOUT_LIFETIME_MS = 900;
 const BANNER_LIFETIME_MS = 1400;
+const VICTORY_LIFETIME_MS = 3200;
 const EARLY_EXIT_MS = 200;
 const QUICK_SUCCESSION_MS = 100;
 
@@ -70,6 +71,15 @@ describe('Callouts', () => {
     callouts.show('Uwaga!', 'warning');
 
     expect(offsetOf(callouts, 'Uwaga!')).toBeLessThan(offsetOf(callouts, 'Gorączka!'));
+  });
+
+  it('keeps a victory title on screen longer than a banner', () => {
+    callouts.show('Strażnik pokonany!', 'victory');
+    vi.advanceTimersByTime(BANNER_LIFETIME_MS);
+    expect(settled(callouts)).toEqual(['Strażnik pokonany!']);
+
+    vi.advanceTimersByTime(VICTORY_LIFETIME_MS);
+    expect(callouts.element.children).toHaveLength(0);
   });
 
   it('moves callouts back up once the banner is gone', () => {

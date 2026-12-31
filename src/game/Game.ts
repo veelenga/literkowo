@@ -11,6 +11,7 @@ import { EVEN_WEIGHTS, WordSource, type KeyWeights } from '../course/WordSource'
 import type { Equipped, WordLanguage } from '../profiles/Profile';
 import { seededRandom, systemRandom, type RandomSource } from '../random';
 import { xpPop } from '../ui/progression';
+import { MS_PER_SECOND } from '../units';
 import {
   BOSS_SPAWN_RADIUS,
   NO_INSETS,
@@ -131,6 +132,7 @@ export class Game {
   private suspended = false;
   private finished = false;
   private running = false;
+  private resultDelayMs = FINISH_DELAY_MS;
   private frame = 0;
 
   constructor(
@@ -297,7 +299,9 @@ export class Game {
       claimTimeScale: (scale) => this.timeScale.claim(scale),
       claimPageClass: (name) => this.pageClasses.claim(name),
       shakeCamera: (strength, seconds) => this.rig.shake(strength, seconds),
+      zoomToHero: (seconds) => this.rig.zoomToHero(seconds),
       announce: (text, style, accent) => this.events.onAnnounce(text, style, accent),
+      holdResult: (seconds) => this.holdResult(seconds),
       loseLife: () => this.hitHero(),
       absorbNextHit: () => this.health.addShield(),
       guardNextHit: () => this.health.addGuard(),
@@ -520,7 +524,7 @@ export class Game {
   }
 
   private clearEnemy(enemy: Enemy): void {
-    if (!this.remove(enemy)) return;
+    if (!this.remove(enemy) || this.finished) return;
     this.phases.refillBoard();
     this.reportProgress();
     if (this.phases.isCleared(this.enemies.length)) this.advancePhase();
@@ -551,7 +555,12 @@ export class Game {
     this.finished = true;
     this.stats.freeze();
     this.events.onNextKey(undefined);
-    window.setTimeout(() => this.reportResult(won), FINISH_DELAY_MS);
+    this.mechanics.onRunEnd(won);
+    window.setTimeout(() => this.reportResult(won), this.resultDelayMs);
+  }
+
+  private holdResult(seconds: number): void {
+    this.resultDelayMs = Math.max(this.resultDelayMs, seconds * MS_PER_SECOND);
   }
 
   private reportResult(won: boolean): void {

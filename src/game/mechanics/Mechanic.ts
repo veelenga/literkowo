@@ -13,7 +13,7 @@ import type { SessionStats } from '../SessionStats';
 import type { Theme } from '../themes';
 import type { Release } from '../claims/Claims';
 
-export type AnnounceStyle = 'callout' | 'banner' | 'warning';
+export type AnnounceStyle = 'callout' | 'banner' | 'warning' | 'victory';
 
 export interface Mechanic {
   update?(delta: number, elapsed: number): void;
@@ -23,12 +23,13 @@ export interface Mechanic {
   onWordComplete?(enemy: Enemy): void;
   onEnemyReached?(enemy: Enemy): void;
   onPhaseChange?(phase: Phase): void;
+  onRunEnd?(won: boolean): void;
   dispose(): void;
 }
 
 export interface MechanicContext {
   readonly enemies: readonly Enemy[];
-  readonly player: Pick<Player, 'object' | 'jump' | 'hurt'>;
+  readonly player: Pick<Player, 'object' | 'jump' | 'hurt' | 'cheer'>;
   readonly scene: THREE.Scene;
   readonly particles: Pick<Particles, 'burst'>;
   readonly stats: SessionStats;
@@ -53,7 +54,9 @@ export interface MechanicContext {
   claimTimeScale(scale: number): Release;
   claimPageClass(name: string): Release;
   shakeCamera(strength: number, seconds: number): void;
+  zoomToHero(seconds: number): void;
   announce(text: string, style: AnnounceStyle, accent?: string): void;
+  holdResult(seconds: number): void;
   loseLife(): void;
   absorbNextHit(): void;
   guardNextHit(): void;

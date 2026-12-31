@@ -85,6 +85,7 @@ const CHARACTER = 'a';
 const LANGUAGE = 'pl';
 const KEY_GAP_MS = 300;
 const FINISH_DELAY_MS = 1100;
+const HOLD_SECONDS = 3;
 const SLOWER_KEY_GAP_MS = 900;
 
 function typistEvents(onNextKey: (char: string | undefined) => void): GameEvents {
@@ -183,6 +184,33 @@ describe('Game ending a run', () => {
     expect(events.onPause.mock.calls).toEqual([[true], [false]]);
     expect(events.onFinished).toHaveBeenCalledOnce();
     expect(events.onFinished.mock.calls[0][0]).toMatchObject({ won: false, phasesCleared: 0 });
+    game.destroy();
+  });
+
+  it('shows the result later when a mechanic holds it', () => {
+    const events = { ...typistEvents(() => undefined), onFinished: vi.fn() };
+    const game = createGame(SEED, events);
+    game.start();
+    gameContext().holdResult(HOLD_SECONDS);
+    game.endRun();
+    vi.advanceTimersByTime(FINISH_DELAY_MS);
+    expect(events.onFinished).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(HOLD_SECONDS * 1000 - FINISH_DELAY_MS);
+    expect(events.onFinished).toHaveBeenCalledOnce();
+    game.destroy();
+  });
+
+  it('keeps the final progress when the board is cleared after the end', () => {
+    const events = { ...typistEvents(() => undefined), onProgress: vi.fn() };
+    const game = createGame(SEED, events);
+    game.start();
+    vi.advanceTimersByTime(SLOWER_KEY_GAP_MS);
+    game.endRun();
+    const reports = events.onProgress.mock.calls.length;
+    const { enemies, removeEnemy } = gameContext();
+    [...enemies].forEach(removeEnemy);
+    expect(enemies).toHaveLength(0);
+    expect(events.onProgress).toHaveBeenCalledTimes(reports);
     game.destroy();
   });
 

@@ -53,6 +53,20 @@
     0 0 40px rgba(255, 40, 40, 0.85);
 }
 
+.callout-victory {
+  --callout-motion: victory-rise 3.2s ease-out both;
+  align-self: end;
+  margin: 0 24px max(7vh, 24px);
+  font-size: clamp(2.4rem, min(6.4vw, 11vh), 5.5rem);
+  line-height: 1.05;
+  text-align: center;
+  text-wrap: balance;
+  text-shadow: 0 6px 0 rgba(0, 0, 0, 0.4);
+  -webkit-text-stroke: 0.16em #2a1650;
+  paint-order: stroke fill;
+  translate: none;
+}
+
 .callout.is-leaving {
   animation:
     var(--callout-motion),
@@ -129,6 +143,27 @@
   }
 }
 
+@keyframes victory-rise {
+  0% {
+    opacity: 0;
+    scale: 0.5;
+    translate: 0 60px;
+  }
+  12% {
+    opacity: 1;
+    scale: 1.08;
+    translate: none;
+  }
+  18%,
+  92% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
 @keyframes callout-leave {
   to {
     opacity: 0;
@@ -161,12 +196,12 @@
 }
 
 @media (--phone) {
-  .callout {
+  .callout:not(.callout-victory) {
     font-size: 2.6rem;
     translate: 0 -80px;
   }
 
-  .callout-banner {
+  .callout.callout-banner {
     font-size: 3.6rem;
   }
 }

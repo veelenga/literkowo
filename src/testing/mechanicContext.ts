@@ -22,7 +22,7 @@ function noop(): void {}
 export function fakeMechanicContext(overrides: Partial<MechanicContext> = {}): MechanicContext {
   return {
     enemies: [],
-    player: { object: new THREE.Group(), jump: noop, hurt: noop },
+    player: { object: new THREE.Group(), jump: noop, hurt: noop, cheer: noop },
     scene: new THREE.Scene(),
     particles: { burst: noop },
     stats: new SessionStats(),
@@ -47,7 +47,9 @@ export function fakeMechanicContext(overrides: Partial<MechanicContext> = {}): M
     claimTimeScale: () => noop,
     claimPageClass: () => noop,
     shakeCamera: noop,
+    zoomToHero: noop,
     announce: noop,
+    holdResult: noop,
     loseLife: noop,
     absorbNextHit: noop,
     guardNextHit: noop,
