@@ -989,7 +989,7 @@ Home screen:
 - With reduced motion or the low quality preset the scene is a still picture. When WebGL is missing, a plain sky and ground in the colours of the world stay.
 - "Kto gra?" / "Хто грає?" is a row of faces with names, each on the sky of its own world, and a "Nowy profil" / "Новий профіль" tile at the end. The selected face has a white ring. The row scrolls sideways when it is full. When the players on the device type words in different languages, every face has a tag "PL" or "EN".
 - Over the big Play button are three buttons with an icon and a name: "Arena" / "Арена" for the [Arena](#arena), "Wyzwanie dnia" / "Виклик дня" for the [Daily challenge](#daily-challenge) and "Sprawdzian" / "Перевірка" for the [Placement test](#placement-test). Above them are the level, the rank, the XP bar and the stars of the selected player.
-- The top right corner holds the shop button with the coins, which opens the [Shop](#shop), and the gear, which opens the [Settings](#settings).
+- The top right corner holds the shop button with the coins, which opens the [Shop](#shop), the gear, which opens the [Settings](#settings), and the GitHub mark, "Kod gry na GitHubie" / "Код гри на GitHub", which opens the source code in a new tab, so the game stays open (`src/ui/home/sourceLink.ts`). On phones the GitHub button sits under the gear.
 - A panel (`src/ui/home/homePanel.ts`) has a title, a ✕ button and, for a mode, one Play button. While it is open the players, the buttons and the corner hide, and only the logo and the hero stay.
 - The last played profile is selected, or the first one when there is none.
 - A device without profiles shows the blocks "Liter kowo", the tagline and the button "Zaczynamy" / "Починаємо", which opens the create panel.

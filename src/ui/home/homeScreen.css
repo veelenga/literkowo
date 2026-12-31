@@ -129,7 +129,8 @@
 }
 
 .language-switch,
-.home-corner button {
+.home-corner button,
+.corner-button {
   border: 0;
   background: var(--glass);
   backdrop-filter: blur(14px);
@@ -150,13 +151,25 @@
   backdrop-filter: none;
 }
 
-.settings-gear {
+.corner-button {
   display: grid;
+  flex: none;
   place-items: center;
   width: var(--touch-target);
   height: var(--touch-target);
   border-radius: 50%;
   color: var(--text);
+}
+
+.corner-button:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.corner-icon {
+  width: 22px;
+  height: 22px;
+  fill: currentColor;
 }
 
 .player-facts {
@@ -408,6 +421,18 @@
   }
 }
 
+@media (--phone) {
+  .home-corner {
+    position: relative;
+  }
+
+  .source-link {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+  }
+}
+
 @media (--phone-narrow) {
   .home-screen {
     --gutter: 16px;
@@ -497,7 +522,7 @@
   }
 
   .home-bar .wordmark {
-    --wordmark-size: 0.95rem;
+    --wordmark-size: min(0.95rem, 1.8vw);
   }
 
   .home-bar {

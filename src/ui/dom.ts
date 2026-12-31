@@ -20,6 +20,9 @@ type AttributeProps = {
   text?: string;
   title?: string;
   type?: string;
+  href?: string;
+  target?: string;
+  rel?: string;
   placeholder?: string;
   style?: string;
   src?: string;

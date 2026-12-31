@@ -3,6 +3,7 @@ import type { ArenaChoice } from '../../arena/endlessPlan';
 import { regionsFor } from '../../course/catalog';
 import { createProfile, type Profile } from '../../profiles/Profile';
 import { PROFILES_KEY, ProfileStore } from '../../profiles/ProfileStore';
+import { SOURCE_URL } from '../../seo/site';
 import { removeStorage } from '../../storage';
 import type { HomeLook } from './HomeScene';
 import { HomeScreen, type HomeOpening } from './HomeScreen';
@@ -87,6 +88,18 @@ describe('HomeScreen', () => {
     expect(languages(open().screen)).not.toBeNull();
     dispose?.();
     expect(languages(open([createProfile('Ola', 'a')]).screen)).toBeNull();
+  });
+
+  it('links to the source code in a new tab, with and without a player', () => {
+    const link = ({ element }: HomeScreen) =>
+      element.querySelector<HTMLAnchorElement>('.home-corner .source-link');
+    [[], [createProfile('Ola', 'a')]].forEach((profiles) => {
+      const found = link(open(profiles).screen);
+      expect(found?.href).toBe(SOURCE_URL);
+      expect(found?.target).toBe('_blank');
+      expect(found?.getAttribute('aria-label')).toBe('Kod gry na GitHubie');
+      dispose?.();
+    });
   });
 
   it('opens the settings from the gear and deletes the selected player there', () => {

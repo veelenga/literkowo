@@ -32,3 +32,4 @@ Contribution rules are in [CLAUDE.md](CLAUDE.md).
 
 - Characters: "Blocky Characters" by Kenney (kenney.nl), CC0
 - Fonts: Nunito and JetBrains Mono via Fontsource, OFL
+- GitHub icon: Simple Icons (simpleicons.org), CC0

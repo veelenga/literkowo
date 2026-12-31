@@ -157,10 +157,11 @@ All music and sound effects are generated live in the browser with Web Audio. Th
 
 ## Licence and credits
 
-The source code is public on GitHub. The repository has no licence file, so reusing the code needs the author's permission. Made by Vitalii Elenhaupt (https://github.com/veelenga).
+The source code is public on GitHub, and the home screen links to it. The repository has no licence file, so reusing the code needs the author's permission. Made by Vitalii Elenhaupt (https://github.com/veelenga).
 
 - Characters: "Blocky Characters" by Kenney (kenney.nl), CC0.
 - Fonts: Nunito and JetBrains Mono through Fontsource, OFL.
+- GitHub icon: Simple Icons (simpleicons.org), CC0.
 
 ## Links
 
