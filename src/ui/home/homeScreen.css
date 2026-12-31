@@ -1,6 +1,6 @@
-@import './screenSizes.css';
+@import '../screenSizes.css';
 
-.profile-screen,
+.home-screen,
 .profile-face {
   --world-ink: 9 44 40;
   --world-sky: #59b4ff;
@@ -36,7 +36,7 @@
   --world-ground: #eab46a;
 }
 
-.profile-screen {
+.home-screen {
   --gutter: 28px;
   --foot: 26px;
   --tile: 84px;
@@ -79,6 +79,7 @@
     'bar bar' auto
     'slot slot' minmax(0, 1fr)
     'picker facts' auto
+    'picker modes' auto
     'picker play' auto
     / minmax(0, 1fr) minmax(0, 360px);
   gap: 14px 32px;
@@ -101,7 +102,7 @@
   );
 }
 
-.is-creating .home-view::before {
+.has-panel .home-view::before {
   display: none;
 }
 
@@ -121,14 +122,14 @@
   grid-area: slot;
 }
 
-.profile-corner {
+.home-corner {
   display: flex;
   align-items: center;
   gap: 8px;
 }
 
-.profile-screen .segmented,
-.profile-screen .settings-gear {
+.language-switch,
+.home-corner button {
   border: 0;
   background: var(--glass);
   backdrop-filter: blur(14px);
@@ -144,22 +145,18 @@
   font-size: 0.85rem;
 }
 
-.profile-screen .settings-gear {
+.language-switch button {
+  background: none;
+  backdrop-filter: none;
+}
+
+.settings-gear {
+  display: grid;
+  place-items: center;
+  width: var(--touch-target);
+  height: var(--touch-target);
+  border-radius: 50%;
   color: var(--text);
-}
-
-.profile-screen .chip {
-  color: rgb(255 255 255 / 0.78);
-}
-
-.profile-screen .chip.is-active {
-  background: #ffffff;
-  box-shadow: none;
-  color: rgb(var(--world-ink));
-}
-
-.section-title {
-  font-size: 1.25rem;
 }
 
 .player-facts {
@@ -178,36 +175,10 @@
   flex: 1;
 }
 
-.fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 1.05rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.fact strong {
-  font-weight: 900;
-}
-
 .fact-star {
   width: 21px;
   height: 21px;
   fill: var(--accent);
-}
-
-.player-place {
-  display: flex;
-  flex: 1 0 100%;
-  gap: 10px;
-  margin: 0;
-  color: rgb(255 255 255 / 0.8);
-  font-size: 0.95rem;
-}
-
-.player-place strong {
-  color: #ffffff;
-  font-weight: 900;
 }
 
 .player-picker {
@@ -320,20 +291,20 @@
   font-weight: 900;
 }
 
-.profile-screen .button-primary {
+.home-screen .button-primary {
   border: 0;
   background: #ffc632;
   box-shadow: 0 6px 0 #c97a00;
 }
 
 @media (hover: hover) {
-  .profile-screen .button-primary:hover {
+  .home-screen .button-primary:hover {
     background: #ffd35c;
     box-shadow: 0 8px 0 #c97a00;
   }
 }
 
-.profile-screen .button-primary:active {
+.home-screen .button-primary:active {
   box-shadow: 0 1px 0 #c97a00;
 }
 
@@ -377,31 +348,26 @@
   text-wrap: balance;
 }
 
-.is-creating .home-view {
+.has-panel .home-view {
   grid-template:
     'bar bar' auto
-    'slot create' minmax(0, 1fr)
+    'slot panel' minmax(0, 1fr)
     / minmax(0, 1fr) minmax(0, 480px);
 }
 
 @media (--low-screen) {
-  .profile-screen {
+  .home-screen {
     --tile: 76px;
   }
 }
 
 @media (--narrow-portrait) {
-  .profile-screen {
+  .home-screen {
     --gutter: 48px;
     --tile: 96px;
   }
 
-  .section-title {
-    font-size: 1.5rem;
-  }
-
   .player-facts .level-badge-rank,
-  .player-place,
   .fact {
     font-size: 1.2rem;
   }
@@ -423,16 +389,17 @@
       'slot' minmax(0, 1fr)
       'facts' auto
       'picker' auto
+      'modes' auto
       'play' auto
       / minmax(0, 1fr);
     gap: 22px;
   }
 
-  .is-creating .home-view {
+  .has-panel .home-view {
     grid-template:
       'bar' auto
       'slot' minmax(0, 1fr)
-      'create' auto
+      'panel' auto
       / minmax(0, 1fr);
   }
 
@@ -442,7 +409,7 @@
 }
 
 @media (--phone-narrow) {
-  .profile-screen {
+  .home-screen {
     --gutter: 16px;
     --foot: 16px;
     --tile: 68px;
@@ -453,8 +420,13 @@
     padding-top: calc(12px + var(--safe-top));
   }
 
+  .home-bar,
+  .home-corner {
+    gap: 6px;
+  }
+
   .home-bar .wordmark {
-    --wordmark-size: min(1.12rem, 4.25vw);
+    --wordmark-size: min(1.12rem, 3.7vw);
   }
 
   .language-switch {
@@ -466,8 +438,8 @@
     font-size: 0.8rem;
   }
 
-  .section-title {
-    font-size: 1.05rem;
+  .player-picker .section-title {
+    display: none;
   }
 
   .player-row {
@@ -483,7 +455,6 @@
   }
 
   .player-facts .level-badge-rank,
-  .player-place,
   .fact {
     font-size: 0.95rem;
   }
@@ -501,7 +472,7 @@
 }
 
 @media (--phone-landscape) {
-  .profile-screen {
+  .home-screen {
     --gutter: 16px;
     --foot: 14px;
     --tile: 60px;
@@ -509,9 +480,9 @@
 
   .home-view {
     grid-template:
-      'slot bar' auto
-      'slot facts' minmax(0, 1fr)
+      'slot bar' minmax(0, 1fr)
       'slot picker' auto
+      'slot modes' auto
       'slot play' auto
       / minmax(0, 1fr) minmax(0, 1.15fr);
     gap: 8px 16px;
@@ -529,12 +500,24 @@
     --wordmark-size: 0.95rem;
   }
 
-  .player-facts {
-    align-content: center;
+  .home-bar {
+    align-self: start;
   }
 
+  .player-facts,
   .player-picker .section-title {
     display: none;
+  }
+
+  .is-welcome .home-view {
+    grid-template:
+      'slot bar' auto
+      'slot play' minmax(0, 1fr)
+      / minmax(0, 1fr) minmax(0, 1.15fr);
+  }
+
+  .welcome {
+    grid-area: play;
   }
 
   .player-row {
@@ -552,11 +535,11 @@
     font-size: 1.25rem;
   }
 
-  .is-creating .home-view {
-    grid-template: 'slot create' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.6fr);
+  .has-panel .home-view {
+    grid-template: 'slot panel' minmax(0, 1fr) / minmax(0, 1fr) minmax(0, 1.6fr);
   }
 
-  .is-creating .home-bar {
+  .has-panel .home-bar {
     display: none;
   }
 }

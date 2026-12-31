@@ -1,0 +1,93 @@
+@import '../screenSizes.css';
+
+.home-panel {
+  --panel-ink: var(--world-ink, 14 22 58);
+  grid-area: panel;
+  align-self: center;
+  position: relative;
+  display: grid;
+  gap: 16px;
+  max-height: 100%;
+  padding: 22px 24px 28px;
+  overflow-y: auto;
+  border-radius: 32px;
+  background: rgb(var(--panel-ink) / 0.82);
+  backdrop-filter: blur(18px);
+}
+
+.section-title {
+  font-size: 1.25rem;
+}
+
+.home-panel > .section-title {
+  margin-right: 44px;
+}
+
+.panel-field {
+  display: grid;
+  gap: 8px;
+}
+
+.field-label {
+  margin: 0;
+  color: rgb(255 255 255 / 0.8);
+  font-size: 0.92rem;
+  font-weight: 800;
+}
+
+.home-panel .segmented {
+  border: 0;
+  background: rgb(0 0 0 / 0.24);
+}
+
+.home-panel .chip,
+.language-switch .chip {
+  color: rgb(255 255 255 / 0.78);
+}
+
+.home-panel .chip.is-active,
+.language-switch .chip.is-active {
+  background: #ffffff;
+  box-shadow: none;
+  color: rgb(var(--world-ink, 14 22 58));
+}
+
+@media (--low-screen) {
+  .home-panel {
+    gap: 12px;
+    padding: 18px 20px 24px;
+  }
+}
+
+@media (--narrow-portrait) {
+  .section-title {
+    font-size: 1.5rem;
+  }
+}
+
+@media (--phone-narrow) {
+  .home-view > .home-panel {
+    align-self: end;
+    gap: 10px;
+    max-height: calc(100% + var(--foot) + var(--safe-bottom));
+    margin: 0 calc(-1 * var(--gutter)) calc(-1 * var(--foot) - var(--safe-bottom));
+    padding: 14px var(--gutter) calc(32px + var(--safe-bottom));
+    border-radius: 28px 28px 0 0;
+  }
+
+  .section-title {
+    font-size: 1.05rem;
+  }
+}
+
+@media (--phone-landscape) {
+  .home-panel {
+    gap: 8px;
+    padding: 10px 14px 16px;
+    border-radius: 24px;
+  }
+
+  .home-view .field-label {
+    display: none;
+  }
+}

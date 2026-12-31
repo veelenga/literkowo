@@ -19,28 +19,13 @@ import { markStorySeen } from '../course/progress';
 import type { GameResult } from '../game/Game';
 import type { Profile } from '../profiles/Profile';
 import { fingersCard } from '../ui/placement/FingersCard';
-import { placementIntro } from '../ui/placement/PlacementIntro';
 import { placementResult } from '../ui/placement/PlacementResult';
 import { earnedOf } from './earned';
-import { visitShopFromMap, type FlowHost, type Leave } from './flowHost';
+import { visitShop, type FlowHost, type Leave } from './flowHost';
 import { runCoinsOf, runTotalsOf } from './runTotals';
 
-export interface PlacementHost extends FlowHost {
-  showArena(profile: Profile): void;
-}
-
 export class PlacementFlow {
-  constructor(private readonly host: PlacementHost) {}
-
-  offer(profile: Profile, onClose: () => void): void {
-    const stages = placementStages(profile.wordLanguage);
-    this.host.openOverlay(
-      placementIntro(regionsOf(stages), {
-        onStart: this.host.dismissThen(() => this.start(profile)),
-        onClose: this.host.dismissThen(onClose),
-      }),
-    );
-  }
+  constructor(private readonly host: FlowHost) {}
 
   start(profile: Profile): void {
     const stages = placementStages(profile.wordLanguage);
@@ -66,8 +51,10 @@ export class PlacementFlow {
         { outcome, regions: regionsOf(stages), start, earned },
         {
           onMap: leave((current) => this.host.showMap(current)),
-          onArena: start ? leave((current) => this.host.showArena(current)) : undefined,
-          onShop: (tab) => this.host.dismissThen(() => visitShopFromMap(this.host, updated, tab))(),
+          onShop: (tab) =>
+            this.host.dismissThen(() =>
+              visitShop(this.host, (current) => this.host.showMap(current), tab),
+            )(),
         },
       ),
     );

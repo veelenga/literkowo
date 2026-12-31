@@ -1,8 +1,5 @@
 const pl = {
   title: 'Sklep',
-  open: 'Sklep',
-  back: 'Mapa',
-  hero: 'Twój bohater',
   newInShop: 'Nowość w sklepie',
   tabs: {
     pet: 'Zwierzaki',
@@ -161,9 +158,6 @@ const pl = {
 
 const uk: typeof pl = {
   title: 'Крамниця',
-  open: 'Крамниця',
-  back: 'Мапа',
-  hero: 'Твій герой',
   newInShop: 'Новинка в крамниці',
   tabs: {
     pet: 'Улюбленці',

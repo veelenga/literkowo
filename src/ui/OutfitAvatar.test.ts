@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
-import { outfitOf } from './LivePreview';
+import { outfitOf } from './outfitOf';
 import { outfitAvatar, outfitKey } from './OutfitAvatar';
 import type { Outfit } from './portraits/outfitStage';
 

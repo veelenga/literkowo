@@ -1,46 +1,32 @@
-.settings-layer {
-  position: fixed;
-  inset: 0;
-  z-index: var(--z-overlay);
-  background:
-    radial-gradient(1100px 700px at 12% -10%, var(--bg-glow-blue), transparent 60%),
-    radial-gradient(900px 640px at 100% 110%, var(--bg-glow-violet), transparent 60%),
-    linear-gradient(180deg, var(--bg) 0%, var(--bg-deep) 100%);
+@import './screenSizes.css';
+
+.settings-overlay .home-panel {
+  grid-area: auto;
+  width: min(560px, 100%);
 }
 
-.settings-screen {
-  padding-bottom: calc(48px + var(--safe-bottom));
-}
-
-.shop-header.settings-header {
-  grid-template-columns: 1fr auto 1fr;
-}
-
-.settings-layout {
-  width: min(720px, calc(100% - 48px));
-  margin: 28px auto 0;
-}
-
-.settings-panel {
-  padding: 6px 28px;
-  animation: rise-in var(--duration-slow) var(--ease-out) backwards;
+.settings-list {
+  margin-top: -10px;
 }
 
 .settings-row {
   display: grid;
+  gap: 10px 24px;
+  padding: 14px 0;
+}
+
+.settings-row.is-inline {
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 10px 24px;
-  padding: 20px 0;
 }
 
 .settings-row + .settings-row {
-  border-top: 1px solid var(--border);
+  border-top: 1px solid rgb(255 255 255 / 0.14);
 }
 
 .settings-label {
   margin: 0;
-  font-size: 1.12rem;
+  font-size: 1.05rem;
   font-weight: 900;
 }
 
@@ -93,31 +79,6 @@
   background: #ffffff;
 }
 
-.settings-gear {
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  border-radius: 50%;
-  border: 2px solid var(--border);
-  background: rgba(6, 10, 30, 0.6);
-  backdrop-filter: blur(8px);
-  color: var(--muted);
-  transition:
-    color var(--duration-fast) ease,
-    border-color var(--duration-fast) ease,
-    rotate var(--duration-slow) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .settings-gear:hover {
-    color: var(--text);
-    border-color: var(--border-strong);
-    rotate: 45deg;
-  }
-}
-
 .settings-gear-icon,
 .settings-text-icon {
   width: 22px;
@@ -125,37 +86,9 @@
   fill: currentColor;
 }
 
-@media (max-width: 1100px) {
-  .settings-button {
-    justify-content: center;
-    width: 42px;
-    padding: 0;
-  }
-
-  .settings-button .header-button-label {
-    display: none;
-  }
-}
-
-@media (max-width: 600px) {
-  .settings-row:not(.is-inline) {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
-@media (max-width: 600px), (max-height: 480px) {
-  .settings-layout {
-    width: calc(100% - 24px);
-    margin-top: 14px;
-  }
-
-  .settings-panel {
-    padding: 2px 16px;
-    border-radius: var(--radius-lg);
-  }
-
+@media (--phone) {
   .settings-row {
-    padding: 14px 0;
+    padding: 11px 0;
   }
 
   .settings-label {
@@ -168,9 +101,8 @@
   }
 }
 
-@media (pointer: coarse) {
-  .settings-gear {
-    width: var(--touch-target);
-    height: var(--touch-target);
+@media (--narrow-portrait) {
+  .home-view > .settings-panel {
+    max-height: 64dvh;
   }
 }

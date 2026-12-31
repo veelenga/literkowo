@@ -4,7 +4,7 @@ import { i18n } from '../i18n/i18n';
 import { el } from './dom';
 import { icon } from './icons';
 import './resultTreasures.css';
-import type { ShopTab } from './ShopScreen';
+import type { ShopTab } from './ShopPanel';
 import { trophyCopy } from './shopCopy';
 
 const TROPHY_TAB: ShopTab = 'trophy';
@@ -63,7 +63,7 @@ function shopChip(chip: ShopChip, onClick: () => void): HTMLButtonElement {
     {
       class: `${chip.className} is-link`,
       type: 'button',
-      title: i18n.t.features.shop.open,
+      title: i18n.t.features.shop.title,
       style: chip.style,
       onClick,
     },

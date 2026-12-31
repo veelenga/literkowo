@@ -55,13 +55,6 @@
   background: rgba(255, 255, 255, 0.05);
 }
 
-.placement-rule {
-  margin: 14px auto 0;
-  max-width: 44ch;
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-
 .placement-result .result-stats {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -155,11 +148,6 @@
     font-size: 0.76rem;
   }
 
-  .placement-rule {
-    margin-top: 10px;
-    font-size: 1rem;
-  }
-
   .finger-keys {
     --key-size: clamp(24px, 7.4vw, 30px);
     --key-gap: 4px;
@@ -200,7 +188,6 @@
     margin-left: 20px;
   }
 
-  .placement-intro .learn-hint,
   .fingers-panel .learn-hint {
     margin-top: 4px;
     font-size: 0.8rem;

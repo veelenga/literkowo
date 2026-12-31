@@ -9,9 +9,9 @@ import {
   type Profile,
 } from '../../profiles/Profile';
 import { avatarPicker } from '../AvatarPicker';
-import { closeButton } from '../closeButton';
 import { el } from '../dom';
 import { choiceChips } from '../settingsControls';
+import { homePanel, panelField } from './homePanel';
 import './createPanel.css';
 
 const MAX_NAME_LENGTH = 16;
@@ -46,13 +46,10 @@ export function createPanel(actions: CreatePanelActions): HTMLElement {
   input.addEventListener('input', preview);
   input.addEventListener('keydown', (event) => event.key === 'Enter' && submit());
   if (!hasCoarsePointer()) queueMicrotask(() => input.focus({ preventScroll: true }));
-  return el(
-    'section',
-    { class: 'create-panel' },
-    closeButton(t.cancel, actions.onCancel),
-    el('h2', { class: 'section-title', text: t.newProfile }),
+  return homePanel(
+    { title: t.newProfile, className: 'create-panel', onClose: actions.onCancel },
     input,
-    field(
+    panelField(
       t.wordLanguage,
       choiceChips({
         label: t.wordLanguage,
@@ -64,7 +61,7 @@ export function createPanel(actions: CreatePanelActions): HTMLElement {
         },
       }),
     ),
-    field(
+    panelField(
       t.chooseAvatar,
       avatarPicker(avatar, STARTER_SKINS, (picked) => {
         avatar = picked;
@@ -87,14 +84,5 @@ export function createPanel(actions: CreatePanelActions): HTMLElement {
         onClick: submit,
       }),
     ),
-  );
-}
-
-function field(label: string, control: HTMLElement): HTMLElement {
-  return el(
-    'div',
-    { class: 'create-field' },
-    el('p', { class: 'field-label', text: label }),
-    control,
   );
 }

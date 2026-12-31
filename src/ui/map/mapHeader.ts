@@ -1,25 +1,20 @@
 import { levelProgress } from '../../course/xp';
 import { i18n } from '../../i18n/i18n';
 import { totalStars, type Profile } from '../../profiles/Profile';
-import { arenaButton } from '../arena/arenaParts';
 import { characterAvatar } from '../CharacterAvatar';
 import { el } from '../dom';
 import { wordmark } from '../home/wordmark';
 import { icon } from '../icons';
-import { coinIcon, levelDisc, rankName, xpBar } from '../progression';
-import { settingsHeaderButton } from '../settingsParts';
+import { levelDisc, rankName, xpBar } from '../progression';
 import { shopButton } from '../shopParts';
 import { soundToggle } from '../SoundToggle';
 
 interface HeaderActions {
   onSwitchPlayer: () => void;
   onShop: () => void;
-  onArena: () => void;
-  onSettings: () => void;
 }
 
 export function mapHeader(profile: Profile, actions: HeaderActions): HTMLElement {
-  const t = i18n.t;
   return el(
     'header',
     { class: 'map-header' },
@@ -28,11 +23,8 @@ export function mapHeader(profile: Profile, actions: HeaderActions): HTMLElement
     el(
       'div',
       { class: 'map-stats' },
-      statPill(icon('star', 'stat-icon stat-icon-star'), totalStars(profile), t.stars),
-      statPill(coinIcon('stat-icon coin-icon'), profile.coins, t.features.progression.coins),
-      arenaButton(profile, actions.onArena),
+      starPill(totalStars(profile)),
       shopButton(profile, actions.onShop),
-      settingsHeaderButton(actions.onSettings),
       soundToggle(),
     ),
   );
@@ -66,11 +58,12 @@ function playerChip(profile: Profile, onSwitchPlayer: () => void): HTMLElement {
   );
 }
 
-function statPill(symbol: SVGElement, value: number, label: string): HTMLElement {
+function starPill(stars: number): HTMLElement {
+  const label = i18n.t.stars;
   return el(
     'div',
-    { class: 'stat-pill', title: label, 'aria-label': `${label}: ${value}` },
-    symbol,
-    el('strong', { text: String(value) }),
+    { class: 'stat-pill', title: label, 'aria-label': `${label}: ${stars}` },
+    icon('star', 'stat-icon stat-icon-star'),
+    el('strong', { text: String(stars) }),
   );
 }

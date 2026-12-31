@@ -22,7 +22,7 @@ It is free, has no ads and needs no account.
 
 ## Who it is for
 
-Children from about 9 years old who are learning to type, and the parents and teachers who look for a free typing course in Polish. Several children can share one device, each with their own profile, character, stars, coins and items. The start screen shows the child's character in the 3D world they have reached, standing on letter blocks that spell their name. The course assumes a physical keyboard, so a computer or a tablet with a keyboard works best, and phones get a keyboard on the screen.
+Children from about 9 years old who are learning to type, and the parents and teachers who look for a free typing course in Polish. Several children can share one device, each with their own profile, character, stars, coins and items. The home screen shows the child's character in the 3D world they have reached, standing on letter blocks that spell their name. The course assumes a physical keyboard, so a computer or a tablet with a keyboard works best, and phones get a keyboard on the screen.
 
 ## How a level works
 
@@ -91,7 +91,7 @@ Every completed word gives XP, and XP never goes down, also not in a lost level.
 
 ## Arena
 
-The arena is open from the first day and holds three modes: Sprawdzian (the placement test, which a child can retake any time), Wyzwanie dnia (the daily challenge) and Bez końca (endless), which sends waves of words until the last heart is gone or until the child ends the run from the pause card, keeping the waves cleared so far. All three pay XP and coins.
+The home screen has four ways to play: the course on the map, Arena, Wyzwanie dnia (the daily challenge) and Sprawdzian (the placement test, which a child can retake any time). All of them are open from the first day and pay XP and coins. The arena sends waves of words until the last heart is gone or until the child ends the run from the pause card, keeping the waves cleared so far.
 
 - Key sets: the keys of the first region, and of every region the child has finished, so the arena never asks for keys the course has not taught.
 - Four difficulties: Spokojnie (calm), Normalnie (normal), Szybko (fast) and Szaleństwo (frenzy). Faster ones bring more special enemies and more events, and Szaleństwo leaves a single heart. The two fastest add a region boss every fifth wave.
@@ -100,7 +100,7 @@ The arena is open from the first day and holds three modes: Sprawdzian (the plac
 - Medals: bronze, silver and gold for 3, 6 and 10 waves cleared, each also needing 85%, 93% or 97% accuracy, so rushing never earns gold.
 - Medals and new records pay coins, and arena goals unlock special items in the shop.
 
-Wyzwanie dnia (daily challenge) is a short run on the arena screen with a new rule every day. It lasts 3 minutes, or 2 on Tuesday, uses the Normalnie pace, and everyone on the same keys gets the same real words that day.
+Wyzwanie dnia (daily challenge) is a short run with a new rule every day. It lasts 3 minutes, or 2 on Tuesday, uses the Normalnie pace, and everyone on the same keys gets the same real words that day.
 
 - Formats: Mgła (fog, only the next letter of each word shows) on Monday, Dwie minuty (a two minute time attack without hearts) on Tuesday, Ciemność (no keyboard hint) on Wednesday, Długie słowa (words of 5 to 8 letters, slower) on Thursday, Jedno serce (one heart, slower) on Friday, Bossowie (three short boss fights) on Saturday and Wielka fala (plain waves) on Sunday.
 - Three tries a day, and the best one counts. The medal is the lower of the time survived (or the pace on Tuesday) and the accuracy grade, so careful typing still wins.
@@ -131,7 +131,7 @@ The game fits phones, tablets and desktops. A tablet with a Bluetooth keyboard i
 
 ## Settings
 
-Graphics quality, sound effects and music, the interface language, the keyboard on the screen and reduced motion. Settings belong to the device and are shared by all profiles. Opened from the map or the profile screen, the settings can save the progress of every profile to a JSON file and load it back. Loading merges by profile, so a profile from the file replaces the same profile on the device. Opened from the map, the settings also hold the button that deletes the current profile.
+Graphics quality, sound effects and music, the interface language, the keyboard on the screen and reduced motion. Settings belong to the device and are shared by all profiles. Opened from the home screen, the settings can also save the progress of every profile to a JSON file and load it back. Loading merges by profile, so a profile from the file replaces the same profile on the device. They also hold the button that deletes the current profile.
 
 ## Audio
 
@@ -139,7 +139,7 @@ All music and sound effects are generated live in the browser with Web Audio. Th
 
 ## Languages
 
-- Interface: Polish (default) and Ukrainian, switched on the profile screen or in the settings.
+- Interface: Polish (default) and Ukrainian, switched on the home screen before the first profile or in the settings.
 - Typing words: Polish or English, chosen once when a profile is created. A child who wants the other words makes another profile.
 - Typing words: Polish or English, chosen per profile.
 - More interface and typing languages may come later.

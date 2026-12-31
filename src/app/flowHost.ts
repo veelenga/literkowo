@@ -1,11 +1,12 @@
 import type { Profile } from '../profiles/Profile';
 import type { Overlay } from '../ui/overlay';
-import type { ShopExit, ShopTab } from '../ui/ShopScreen';
+import type { HomeOpening } from '../ui/home/HomeScreen';
+import type { ShopTab } from '../ui/ShopPanel';
 import type { GameRun } from './GameRun';
 
 export interface FlowHost {
   showMap(profile: Profile): void;
-  showShop(profile: Profile, exit: ShopExit, tab?: ShopTab): void;
+  showHome(opening?: HomeOpening): void;
   startRun(profile: Profile, run: GameRun): void;
   openOverlay(overlay: Overlay): void;
   dismissThen(next: () => void): () => void;
@@ -14,10 +15,6 @@ export interface FlowHost {
 
 export type Leave = (profile: Profile) => void;
 
-export function visitShopFromMap(
-  host: Pick<FlowHost, 'showMap' | 'showShop'>,
-  profile: Profile,
-  tab?: ShopTab,
-): void {
-  host.showShop(profile, { onBack: (current) => host.showMap(current) }, tab);
+export function visitShop(host: Pick<FlowHost, 'showHome'>, onClose: Leave, tab?: ShopTab): void {
+  host.showHome({ panel: 'shop', tab, onClose });
 }

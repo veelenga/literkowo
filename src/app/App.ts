@@ -20,10 +20,9 @@ import { loadErrorOverlay } from '../ui/LoadErrorOverlay';
 import { Notice } from '../ui/Notice';
 import { OverlaySlot, type Overlay } from '../ui/overlay';
 import { pauseOverlay } from '../ui/PauseOverlay';
-import { ProfileScreen } from '../ui/ProfileScreen';
+import { HomeScreen, type HomeOpening } from '../ui/home/HomeScreen';
 import { rotateHint } from '../ui/RotateHint';
-import { SettingsScreen, settingsOverlay } from '../ui/SettingsScreen';
-import { ShopScreen, type ShopExit, type ShopTab } from '../ui/ShopScreen';
+import { settingsOverlay } from '../ui/settingsPanel';
 import { watchStageInsets } from '../ui/stageInsets';
 import { TouchTyping } from '../ui/TouchTyping';
 import { WorldMap } from '../ui/WorldMap';
@@ -35,9 +34,9 @@ import {
   devProfile,
   unlockAudioOnFirstInput,
 } from './devShortcut';
-import { ArenaFlow, type Screen } from './ArenaFlow';
+import { ArenaFlow } from './ArenaFlow';
 import { CourseFlow } from './CourseFlow';
-import { visitShopFromMap, type FlowHost } from './flowHost';
+import { visitShop, type FlowHost } from './flowHost';
 import type { GameRun } from './GameRun';
 import { loadGameModule, prefetchGameModule, type GameModule } from './gameModule';
 import { PageAttention } from './PageAttention';
@@ -47,6 +46,11 @@ import { saveWatch } from './saveWatch';
 
 const COMBO_FOR_FULL_INTENSITY = 20;
 const FULL_INTENSITY = 1;
+
+interface Screen {
+  readonly element: HTMLElement;
+  dispose(): void;
+}
 
 export class App {
   private readonly notice = new Notice();
@@ -59,14 +63,14 @@ export class App {
   private readonly backup = progressBackupActions({
     store: this.store,
     notify: (text) => this.notice.show(text),
-    onImported: () => this.showProfiles(),
+    onImported: () => this.showHome(),
   });
   private readonly screen = el('div', { class: 'app-screen' });
   private readonly overlays: OverlaySlot;
   private readonly attention = new PageAttention((away) => this.onAttentionChange(away));
   private readonly host: FlowHost = {
     showMap: (profile) => this.showMap(profile),
-    showShop: (profile, exit, tab) => this.showShop(profile, exit, tab),
+    showHome: (opening) => this.showHome(opening),
     startRun: (profile, run) => this.startRun(profile, run),
     openOverlay: (overlay) => this.overlays.open(overlay),
     dismissThen: (next) => this.dismissThen(next),
@@ -74,18 +78,13 @@ export class App {
   };
   private readonly arena = new ArenaFlow({
     ...this.host,
-    showMenu: (create) => this.showMenu(create),
     profiles: () => this.store.all(),
-    startTest: (profile) => this.placement.start(profile),
   });
   private readonly course = new CourseFlow({
     ...this.host,
     clearScreen: () => this.leaveScreen(),
   });
-  private readonly placement = new PlacementFlow({
-    ...this.host,
-    showArena: (profile) => this.showArena(profile),
-  });
+  private readonly placement = new PlacementFlow(this.host);
   private game: Game | undefined;
   private run: GameRun | undefined;
   private touch: TouchTyping | undefined;
@@ -101,7 +100,7 @@ export class App {
     document.documentElement.lang = i18n.current;
     this.root.replaceChildren(this.screen, this.notice.element);
     if (import.meta.env.DEV && this.startDevShortcut()) return;
-    this.showProfiles();
+    this.showHome();
   }
 
   private startDevShortcut(): boolean {
@@ -124,45 +123,42 @@ export class App {
     return undefined;
   }
 
-  private showProfiles(): void {
+  private showHome(opening?: HomeOpening): void {
+    const audible =
+      <Args extends unknown[]>(play: (...args: Args) => void) =>
+      (...args: Args) => {
+        sfx.unlock();
+        play(...args);
+      };
     this.openScreen(
       () =>
-        new ProfileScreen(this.store, {
-          onPlay: (profile) => {
-            sfx.unlock();
-            this.showMap(profile);
+        new HomeScreen(
+          this.store,
+          {
+            backup: this.backup,
+            onPlay: audible((profile) => this.showMap(profile)),
+            onEndless: audible((profile, choice) => this.arena.start(profile, choice)),
+            onDaily: audible((profile, choice) =>
+              this.arena.startDaily(profile, { keySet: choice.keySet, previous: choice }),
+            ),
+            onTest: audible((profile) => this.placement.start(profile)),
+            onDailyOpen: (profile) => this.arena.collectFamilyChest(profile),
           },
-          onSettings: () => this.showSettings(() => this.showProfiles()),
-          onPlacement: (profile) => {
-            sfx.unlock();
-            this.placement.offer(profile, () => undefined);
-          },
-        }),
+          opening,
+        ),
     );
   }
 
   private showMap(shown: Profile): void {
     const profile = this.latest(shown);
-    this.showMenu(
+    this.openScreen(
       () =>
         new WorldMap(profile, {
           onPlay: (level) => this.course.open(profile, level),
-          onSwitchPlayer: () => this.showProfiles(),
-          onShop: () => visitShopFromMap(this.host, profile),
-          onArena: () => this.showArena(profile),
-          onSettings: () => this.showSettings(() => this.showMap(profile), profile),
+          onSwitchPlayer: () => this.showHome(),
+          onShop: () => visitShop(this.host, (current) => this.showMap(current)),
         }),
     );
-  }
-
-  private showArena(profile: Profile): void {
-    this.arena.show(this.latest(profile));
-  }
-
-  private showMenu(create: () => Screen): void {
-    this.openScreen(create);
-    music.stop();
-    prefetchGameModule();
   }
 
   private openScreen(create: () => Screen): void {
@@ -170,23 +166,8 @@ export class App {
     const screen = create();
     this.showScreen(screen.element);
     this.disposeScreen = () => screen.dispose();
-  }
-
-  private showSettings(back: () => void, profile?: Profile): void {
-    const deletable = profile && { profile, onDelete: () => this.deleteProfile(profile) };
-    this.showMenu(
-      () => new SettingsScreen({ onBack: back, profile: deletable, backup: this.backup }),
-    );
-  }
-
-  private deleteProfile(profile: Profile): void {
-    this.store.remove(profile.id);
-    this.showProfiles();
-  }
-
-  private showShop(profile: Profile, exit: ShopExit, tab?: ShopTab): void {
-    const actions = { ...exit, onChange: (current: Profile) => this.save(current) };
-    this.openScreen(() => new ShopScreen(this.latest(profile), actions, tab));
+    music.stop();
+    prefetchGameModule();
   }
 
   private startRun(profile: Profile, run: GameRun): void {
@@ -291,8 +272,7 @@ export class App {
       pauseOverlay(
         {
           onResume: () => this.game?.togglePause(),
-          onSettings: () =>
-            this.openPauseLayer(settingsOverlay({ onBack: () => this.showPause() })),
+          onSettings: () => this.openPauseLayer(settingsOverlay(() => this.showPause())),
           onEnd,
         },
         this.game?.keyStats ?? {},

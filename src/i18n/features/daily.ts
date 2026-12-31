@@ -1,6 +1,5 @@
 const pl = {
   name: 'Wyzwanie dnia',
-  title: 'Wyzwanie dnia: {format}',
   formats: {
     fog: { name: 'Mgła', rule: 'Widać tylko następną literę słowa.' },
     twoMinutes: {
@@ -42,7 +41,6 @@ const pl = {
 
 const uk: typeof pl = {
   name: 'Виклик дня',
-  title: 'Виклик дня: {format}',
   formats: {
     fog: { name: 'Туман', rule: 'Видно лише наступну літеру слова.' },
     twoMinutes: {

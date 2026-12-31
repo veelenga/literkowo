@@ -5,8 +5,9 @@ import { el } from './dom';
 import { icon } from './icons';
 import { keyHeatmap } from './KeyHeatmap';
 import { createOverlay, onShortcutKeys, type Overlay } from './overlay';
-import { settingsTextButton } from './settingsParts';
-import { ESCAPE_LABEL, primaryButton } from './shortcutHint';
+import { primaryButton } from './shortcutHint';
+
+const ESCAPE_LABEL = 'Esc';
 
 export interface PauseActions {
   readonly onResume: () => void;
@@ -33,13 +34,22 @@ export function pauseOverlay(actions: PauseActions, keyStats: KeyStats): Overlay
           'div',
           { class: 'actions' },
           resume,
-          settingsTextButton(onSettings),
+          settingsButton(onSettings),
           onEnd ? endRunButton(onEnd) : undefined,
         ),
         keyHeatmap(keyStats),
       ),
     ),
     onShortcutKeys(resume, { Enter: onResume }),
+  );
+}
+
+function settingsButton(onOpen: () => void): HTMLElement {
+  return el(
+    'button',
+    { class: 'button button-ghost settings-text-button', type: 'button', onClick: onOpen },
+    icon('gear', 'settings-text-icon'),
+    i18n.t.features.settings.open,
   );
 }
 

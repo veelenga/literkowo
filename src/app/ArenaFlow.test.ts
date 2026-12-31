@@ -11,18 +11,10 @@ import type { GameResult } from '../game/Game';
 import { createProfile, type Profile } from '../profiles/Profile';
 import { required } from '../testing/required';
 import type { Overlay } from '../ui/overlay';
-import type { ShopExit, ShopTab } from '../ui/ShopScreen';
-import { ArenaFlow, type ArenaHost, type Screen } from './ArenaFlow';
+import type { HomeOpening } from '../ui/home/HomeScreen';
+import { ArenaFlow, type ArenaHost } from './ArenaFlow';
 import type { GameRun } from './GameRun';
 import { EMPTY_TALLY } from '../course/counters';
-
-vi.mock('../ui/ShopHero', () => ({
-  ShopHero: class {
-    readonly element = document.createElement('aside');
-    show(): void {}
-    dispose(): void {}
-  },
-}));
 
 const CHOICE = {
   keySet: required(keySetById('las', 'pl')),
@@ -67,13 +59,11 @@ const FRIDAY = new Date(2026, 9, 16, 17, 30);
 function setup(family: Profile[] = []) {
   const runs: GameRun[] = [];
   const overlays: Overlay[] = [];
-  const screens: Screen[] = [];
+  const homes: Array<HomeOpening | undefined> = [];
   const saved: Profile[] = [];
-  const shops: Array<{ profile: Profile; exit: ShopExit; tab?: ShopTab }> = [];
   const host: ArenaHost = {
-    showMenu: (create) => screens.push(create()),
     showMap: vi.fn(),
-    showShop: (profile, exit, tab) => shops.push({ profile, exit, tab }),
+    showHome: (opening) => homes.push(opening),
     startRun: (_, run) => runs.push(run),
     openOverlay: (overlay) => overlays.push(overlay),
     dismissThen: (next) => next,
@@ -82,10 +72,9 @@ function setup(family: Profile[] = []) {
       return profile;
     },
     profiles: () => family,
-    startTest: vi.fn(),
   };
   const flow = new ArenaFlow(host, () => FRIDAY);
-  return { flow, runs, overlays, screens, saved, shops, host };
+  return { flow, runs, overlays, homes, saved };
 }
 
 describe('ArenaFlow', () => {
@@ -121,40 +110,24 @@ describe('ArenaFlow', () => {
     overlays[0].dispose();
   });
 
-  it('goes back to the arena screen with the same choice', () => {
-    const { flow, runs, overlays, screens } = setup();
+  it('goes back to the arena panel with the same choice', () => {
+    const { flow, runs, overlays, homes } = setup();
     flow.start(lasPlayer(), CHOICE);
     runs[0].onFinished(RESULT);
     overlays[0].element.querySelector<HTMLButtonElement>('.button-ghost')?.click();
-    const active = screens[0].element.querySelectorAll('.chip.is-active');
-    expect([...active].map((chip) => chip.textContent)).toEqual(['Las', 'Szybko']);
+    expect(homes).toEqual([{ panel: 'endless', choice: CHOICE }]);
     overlays[0].dispose();
   });
 
-  it('opens the trophies from the result and comes back to the arena screen', () => {
-    const { flow, runs, overlays, shops, screens } = setup();
+  it('opens the trophies from the result and comes back to the arena panel', () => {
+    const { flow, runs, overlays, homes, saved } = setup();
     flow.start(lasPlayer(), CHOICE);
     runs[0].onFinished({ ...RESULT, phasesCleared: 10 });
     overlays[0].element.querySelector<HTMLButtonElement>('button.treasure-chip')?.click();
-    const [shop] = shops;
-    expect(shop.tab).toBe('trophy');
-    expect(shop.exit.backLabel).toBe('Arena');
-    shop.exit.onBack(shop.profile);
-    const active = screens[0].element.querySelectorAll('.chip.is-active');
-    expect([...active].map((item) => item.textContent)).toEqual(['Las', 'Szybko']);
+    expect(homes[0]).toMatchObject({ panel: 'shop', tab: 'trophy' });
+    homes[0]?.onClose?.(saved[0]);
+    expect(homes[1]).toEqual({ panel: 'endless', choice: CHOICE });
     overlays[0].dispose();
-  });
-
-  it('opens the shop from the arena screen and comes back to the same choice', () => {
-    const { flow, screens, shops } = setup();
-    flow.show(lasPlayer(), CHOICE);
-    screens[0].element.querySelector<HTMLButtonElement>('.shop-link')?.click();
-    const [shop] = shops;
-    expect(shop.tab).toBeUndefined();
-    expect(shop.exit.backLabel).toBe('Arena');
-    shop.exit.onBack(shop.profile);
-    const active = screens[1].element.querySelectorAll('.chip.is-active');
-    expect([...active].map((item) => item.textContent)).toEqual(['Las', 'Szybko']);
   });
 
   it('runs the daily of the day on the key set, seeded and capped in time', () => {
@@ -188,42 +161,27 @@ describe('ArenaFlow', () => {
     overlays[0].dispose();
   });
 
-  it('goes back to the arena screen with the same choice after a daily', () => {
-    const { flow, runs, overlays, screens } = setup();
+  it('goes back to the daily panel after a daily', () => {
+    const { flow, runs, overlays, homes } = setup();
     flow.startDaily(lasPlayer(), { keySet: CHOICE.keySet, previous: CHOICE });
     runs[0].onFinished(RESULT);
     overlays[0].element.querySelector<HTMLButtonElement>('.button-ghost')?.click();
-    const screen = screens[0].element;
-    expect(screen.querySelector('.arena-panel')?.classList).toContain('daily-card');
-    expect(screen.querySelector('.daily-tries')?.textContent).toBe('Próby: 1 z 3');
-    screen.querySelector<HTMLButtonElement>(".arena-mode-tab[data-mode='endless']")?.click();
-    const active = screen.querySelectorAll('.chip.is-active');
-    expect([...active].map((chip) => chip.textContent)).toEqual(['Las', 'Szybko']);
+    expect(homes).toEqual([{ panel: 'daily', choice: CHOICE }]);
     overlays[0].dispose();
   });
 
-  it('starts the daily from its card with the key set of the chip', () => {
-    const { flow, runs, screens } = setup();
-    flow.show(lasPlayer(), CHOICE, 'daily');
-    screens[0].element.querySelector<HTMLButtonElement>('.daily-play')?.click();
-    expect(runs[0].level.id).toBe('las-16');
-    expect(runs[0].plan.seconds).toBe(180);
-  });
-
-  it('opens the arena screen instead of a fourth try', () => {
-    const { flow, runs, screens } = setup();
+  it('opens the daily panel instead of a fourth try', () => {
+    const { flow, runs, homes } = setup();
     flow.startDaily(savedAfterTries(3), { keySet: CHOICE.keySet });
     expect(runs).toHaveLength(0);
-    expect(screens[0].element.querySelector('.daily-tomorrow')?.textContent).toBe(
-      'Nowe wyzwanie jutro',
-    );
+    expect(homes[0]?.panel).toBe('daily');
   });
 
-  it('pays the family chest when a profile opens the arena', () => {
+  it('pays the family chest once it is full', () => {
     const stas = withStamps(createProfile('Staś', 'b'), 5);
     const ola = withStamps(lasPlayer(), 5);
     const { flow, saved } = setup([ola, stas]);
-    flow.show(ola, CHOICE);
+    expect(flow.collectFamilyChest(ola).coins).toBe(ola.coins + FAMILY_CHEST.coins);
     expect(saved[0].coins).toBe(ola.coins + FAMILY_CHEST.coins);
     expect(saved[0].arena.daily?.chests).toContain('2026-W42/family');
   });

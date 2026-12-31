@@ -39,12 +39,12 @@ function summary(overrides: Partial<ArenaRunSummary> = {}): ArenaRunSummary {
 }
 
 function setup(overrides: Partial<ArenaRunSummary> = {}) {
-  const onArena = vi.fn();
+  const onBack = vi.fn();
   const onRetry = vi.fn();
-  const overlay = arenaResult(summary(overrides), { onArena, onRetry, onShop: vi.fn() });
+  const overlay = arenaResult(summary(overrides), { onBack, onRetry, onShop: vi.fn() });
   document.body.append(overlay.element);
   const text = (selector: string) => overlay.element.querySelector(selector)?.textContent;
-  return { overlay, onArena, onRetry, text };
+  return { overlay, onBack, onRetry, text };
 }
 
 function pressEnter(): void {
@@ -100,7 +100,7 @@ describe('arenaResult', () => {
   });
 
   it('plays again on Enter only after the card settles', () => {
-    const { overlay, onRetry, onArena } = setup();
+    const { overlay, onRetry, onBack } = setup();
     pressEnter();
     expect(onRetry).not.toHaveBeenCalled();
     vi.advanceTimersByTime(KEY_READY_MS);
@@ -108,7 +108,7 @@ describe('arenaResult', () => {
     pressEnter();
     expect(onRetry).toHaveBeenCalledOnce();
     overlay.element.querySelector<HTMLButtonElement>('.button-ghost')?.click();
-    expect(onArena).toHaveBeenCalledOnce();
+    expect(onBack).toHaveBeenCalledOnce();
     overlay.dispose();
   });
 });

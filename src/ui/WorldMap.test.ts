@@ -14,13 +14,9 @@ function track(map: WorldMap): WorldMap {
   return map;
 }
 
-function mapOf(
-  profile: Profile,
-  onArena: () => void = () => undefined,
-  onSettings: () => void = () => undefined,
-): HTMLElement {
+function mapOf(profile: Profile, onShop: () => void = () => undefined): HTMLElement {
   const noop = () => undefined;
-  const actions = { onPlay: noop, onSwitchPlayer: noop, onShop: noop, onArena, onSettings };
+  const actions = { onPlay: noop, onSwitchPlayer: noop, onShop };
   return track(new WorldMap(profile, actions)).element;
 }
 
@@ -146,24 +142,14 @@ describe('WorldMap', () => {
     expect(titles).toEqual(expected);
   });
 
-  it('opens the arena from the header for a fresh profile, with no gate on the map', () => {
-    const onArena = vi.fn();
-    const map = mapOf(createProfile('Ola', 'a'), onArena);
+  it('opens the shop from the coins in the header, with no gate on the map', () => {
+    const onShop = vi.fn();
+    const map = mapOf({ ...createProfile('Ola', 'a'), coins: 30 }, onShop);
     expect(map.querySelector('.journey-gate')).toBeNull();
-    const button = map.querySelector<HTMLButtonElement>('.arena-button');
-    expect(button?.classList).not.toContain('is-locked');
+    const button = map.querySelector<HTMLButtonElement>('.shop-button');
+    expect(button?.textContent).toBe('Sklep30');
     button?.click();
-    expect(onArena).toHaveBeenCalledOnce();
-  });
-
-  it('opens the settings from the gear next to the sound toggle', () => {
-    const onSettings = vi.fn();
-    const map = mapOf(createProfile('Ola', 'a'), undefined, onSettings);
-    const gear = map.querySelector<HTMLButtonElement>('.settings-button');
-    expect(gear?.nextElementSibling?.classList).toContain('sound-toggle');
-    expect(gear?.getAttribute('aria-label')).toBe('Ustawienia');
-    gear?.click();
-    expect(onSettings).toHaveBeenCalledOnce();
+    expect(onShop).toHaveBeenCalledOnce();
   });
 });
 
@@ -173,8 +159,6 @@ describe('WorldMap keys', () => {
       onPlay: vi.fn<(level: Level) => void>(),
       onSwitchPlayer: vi.fn(),
       onShop: vi.fn(),
-      onArena: vi.fn(),
-      onSettings: vi.fn(),
     };
     const map = track(new WorldMap(profile, actions));
     document.body.append(map.element);

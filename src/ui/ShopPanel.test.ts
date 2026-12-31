@@ -4,19 +4,11 @@ import { GOLD } from '../arena/medals';
 import { emptyArenaRecord } from '../arena/record';
 import { PETS, TROPHIES } from '../course/shop';
 import { xpForLevel } from '../testing/xp';
-import { ShopScreen } from './ShopScreen';
+import { ShopPanel } from './ShopPanel';
 
 vi.mock('./ItemPreviews', () => ({
   itemPreview: () => document.createElement('span'),
   releaseItemPreviews: () => undefined,
-}));
-
-vi.mock('./ShopHero', () => ({
-  ShopHero: class {
-    readonly element = document.createElement('aside');
-    show(): void {}
-    dispose(): void {}
-  },
 }));
 
 const APPRENTICE_LEVEL = 5;
@@ -25,17 +17,17 @@ function profileWith(changes: Partial<Profile> = {}): Profile {
   return { ...createProfile('Ola', 'a'), ...changes };
 }
 
-const shops: ShopScreen[] = [];
+const shops: ShopPanel[] = [];
 
-function track(shop: ShopScreen): ShopScreen {
+function track(shop: ShopPanel): ShopPanel {
   shops.push(shop);
   return shop;
 }
 
 function setup(profile: Profile) {
   const onChange = vi.fn<(profile: Profile) => void>();
-  const onBack = vi.fn<(profile: Profile) => void>();
-  const shop = track(new ShopScreen(profile, { onChange, onBack }));
+  const onClose = vi.fn();
+  const shop = track(new ShopPanel(profile, { onChange, onClose }));
   const card = (key: string) => {
     const found = shop.element.querySelector<HTMLElement>(`[data-item="${key}"]`);
     if (!found) throw new Error(`Missing card ${key}`);
@@ -44,10 +36,10 @@ function setup(profile: Profile) {
   const openTab = (index: number) =>
     shop.element.querySelectorAll<HTMLButtonElement>('.shop-tabs .chip')[index].click();
   const lastSaved = () => onChange.mock.lastCall?.[0];
-  return { shop, card, openTab, onChange, onBack, lastSaved };
+  return { shop, card, openTab, onChange, onClose, lastSaved };
 }
 
-describe('ShopScreen', () => {
+describe('ShopPanel', () => {
   afterEach(() => {
     shops.splice(0).forEach((shop) => shop.dispose());
   });
@@ -80,7 +72,7 @@ describe('ShopScreen', () => {
 
   it('animates the cards when a tab opens and only the bought card after a purchase', () => {
     const { shop, card, openTab } = setup(profileWith({ coins: 200 }));
-    const catalogue = shop.element.querySelector('.shop-catalogue');
+    const catalogue = shop.element.querySelector('.shop-catalogue-list');
     expect(catalogue?.classList.contains('is-entering')).toBe(true);
     card('pet:cube-cat').querySelector<HTMLButtonElement>('.shop-action')?.click();
     expect(catalogue?.classList.contains('is-entering')).toBe(false);
@@ -172,39 +164,19 @@ describe('ShopScreen', () => {
     expect(boss?.querySelector('.shop-note')?.textContent).toBe('Jeszcze przed tobą');
   });
 
-  it('goes back with the latest profile', () => {
-    const { shop, card, onBack } = setup(profileWith({ coins: 200 }));
+  it('shows the coins that are left and closes', () => {
+    const { shop, card, onClose } = setup(profileWith({ coins: 200 }));
     card('pet:cube-cat').querySelector<HTMLButtonElement>('.shop-action')?.click();
-    shop.element.querySelector<HTMLButtonElement>('.shop-back')?.click();
-    expect(onBack.mock.lastCall?.[0].coins).toBe(40);
-  });
-
-  it('names the map on the back button unless it was opened from elsewhere', () => {
-    const backOf = (backLabel?: string) => {
-      const shop = track(
-        new ShopScreen(profileWith(), { onChange: vi.fn(), onBack: vi.fn(), backLabel }),
-      );
-      const back = shop.element.querySelector('.shop-back');
-      back?.querySelector('.kbd-hint')?.remove();
-      return back?.textContent;
-    };
-    expect(backOf()).toBe('Mapa');
-    expect(backOf('Arena')).toBe('Arena');
+    expect(shop.element.querySelector('.shop-coins')?.textContent).toBe('40');
+    shop.element.querySelector<HTMLButtonElement>('.close-button')?.click();
+    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it('can open straight on the trophies', () => {
     const shop = track(
-      new ShopScreen(profileWith(), { onChange: vi.fn(), onBack: vi.fn() }, 'trophy'),
+      new ShopPanel(profileWith(), { onChange: vi.fn(), onClose: vi.fn() }, 'trophy'),
     );
     expect(shop.element.querySelector('.shop-tabs .chip.is-active')?.textContent).toBe('Trofea');
     expect(shop.element.querySelector('.shop-trophy-count')).not.toBeNull();
-  });
-
-  it('goes back with Escape until it is disposed', () => {
-    const { shop, onBack } = setup(profileWith());
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-    shop.dispose();
-    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', cancelable: true }));
-    expect(onBack).toHaveBeenCalledOnce();
   });
 });

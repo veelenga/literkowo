@@ -41,9 +41,9 @@ function summary(overrides: Partial<DailyRunSummary> = {}): DailyRunSummary {
 }
 
 function setup(overrides: Partial<DailyRunSummary> = {}) {
-  const onArena = vi.fn();
+  const onBack = vi.fn();
   const onRetry = vi.fn();
-  const overlay = dailyResult(summary(overrides), { onArena, onRetry, onShop: vi.fn() });
+  const overlay = dailyResult(summary(overrides), { onBack, onRetry, onShop: vi.fn() });
   document.body.append(overlay.element);
   const text = (selector: string) => overlay.element.querySelector(selector)?.textContent;
   const tiles = () =>
@@ -51,7 +51,7 @@ function setup(overrides: Partial<DailyRunSummary> = {}) {
       tile.querySelector('.result-stat-label')?.textContent,
       tile.querySelector('.result-stat-value')?.textContent,
     ]);
-  return { overlay, onArena, onRetry, text, tiles };
+  return { overlay, onBack, onRetry, text, tiles };
 }
 
 function pressEnter(): void {
@@ -114,25 +114,25 @@ describe('dailyResult', () => {
   });
 
   it('plays again on Enter while tries remain', () => {
-    const { overlay, onRetry, onArena } = setup();
+    const { overlay, onRetry, onBack } = setup();
     vi.advanceTimersByTime(KEY_READY_MS);
     pressEnter();
     expect(onRetry).toHaveBeenCalledOnce();
     overlay.element.querySelector<HTMLButtonElement>('.button-ghost')?.click();
-    expect(onArena).toHaveBeenCalledOnce();
+    expect(onBack).toHaveBeenCalledOnce();
     overlay.dispose();
   });
 
   it('says a new challenge comes tomorrow after the last try', () => {
-    const { overlay, onRetry, onArena, text } = setup({
+    const { overlay, onRetry, onBack, text } = setup({
       outcome: { medal: GOLD, improved: false, triesLeft: 0, payout: PAYOUT },
     });
     expect(text('.result-note')).toBe('Nowe wyzwanie jutro');
     expect(overlay.element.querySelector('.button-ghost')).toBeNull();
-    expect(text('.button-primary')).toContain('Arena');
+    expect(text('.button-primary')).toContain('Wróć');
     vi.advanceTimersByTime(KEY_READY_MS);
     pressEnter();
-    expect(onArena).toHaveBeenCalledOnce();
+    expect(onBack).toHaveBeenCalledOnce();
     expect(onRetry).not.toHaveBeenCalled();
     overlay.dispose();
   });

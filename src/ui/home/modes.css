@@ -1,0 +1,276 @@
+@import '../screenSizes.css';
+
+.mode-tiles {
+  grid-area: modes;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.mode-tile {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  min-height: 78px;
+  padding: 8px 4px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--glass);
+  backdrop-filter: blur(14px);
+  font-size: 0.92rem;
+  font-weight: 900;
+  line-height: 1.1;
+  transition: translate var(--duration-fast) var(--ease-spring);
+}
+
+@media (hover: hover) {
+  .mode-tile:hover {
+    translate: 0 -3px;
+  }
+}
+
+.mode-tile:active {
+  scale: 0.96;
+}
+
+.mode-icon {
+  width: 28px;
+  height: 28px;
+  fill: var(--accent);
+}
+
+.mode-medal {
+  position: absolute;
+  top: -6px;
+  right: -4px;
+}
+
+.mode-body {
+  display: grid;
+  gap: inherit;
+}
+
+.mode-rule,
+.mode-hint,
+.mode-start {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.mode-hint {
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.92rem;
+}
+
+.mode-start {
+  color: var(--accent-light);
+  font-weight: 900;
+}
+
+.mode-play {
+  min-height: 62px;
+  margin-bottom: 6px;
+  border-radius: 22px;
+  font-size: 1.35rem;
+}
+
+.mode-body .stage-chips {
+  justify-content: flex-start;
+  margin: 0;
+}
+
+.home-panel .world-chips {
+  flex-wrap: wrap;
+  justify-self: start;
+}
+
+.world-chips .chip {
+  padding: 9px 13px;
+}
+
+.difficulty-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.difficulty-option {
+  position: relative;
+  display: grid;
+  gap: 2px;
+  align-content: center;
+  min-height: 66px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 20px;
+  background: rgb(255 255 255 / 0.12);
+  text-align: left;
+  transition: background var(--duration-fast) ease;
+}
+
+.difficulty-option:has(> svg, > .medal) {
+  padding-right: 40px;
+}
+
+.difficulty-option strong {
+  font-size: 1.05rem;
+  font-weight: 900;
+}
+
+.difficulty-option small {
+  color: rgb(255 255 255 / 0.75);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+@media (hover: hover) {
+  .difficulty-option:not(.is-active, :disabled):hover {
+    background: rgb(255 255 255 / 0.2);
+  }
+}
+
+.difficulty-option.is-active {
+  background: #ffffff;
+  color: rgb(var(--world-ink));
+}
+
+.difficulty-option.is-active small {
+  color: rgb(var(--world-ink) / 0.8);
+}
+
+.difficulty-option:disabled {
+  background: rgb(0 0 0 / 0.24);
+  cursor: not-allowed;
+}
+
+.difficulty-option:disabled strong {
+  color: rgb(255 255 255 / 0.75);
+}
+
+.difficulty-option > .medal,
+.option-lock {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  translate: 0 -50%;
+}
+
+.option-lock {
+  width: 20px;
+  height: 20px;
+  fill: rgb(255 255 255 / 0.6);
+}
+
+@media (--narrow-portrait) {
+  .mode-tile {
+    min-height: 100px;
+    font-size: 1.15rem;
+  }
+
+  .mode-icon {
+    width: 36px;
+    height: 36px;
+  }
+}
+
+@media (--phone-narrow) {
+  .mode-tiles {
+    gap: 8px;
+  }
+
+  .mode-tile {
+    min-height: 66px;
+    border-radius: 20px;
+    font-size: 0.82rem;
+  }
+
+  .mode-icon {
+    width: 25px;
+    height: 25px;
+  }
+
+  .mode-rule {
+    font-size: 0.95rem;
+  }
+
+  .world-chips .chip {
+    padding: 9px 11px;
+    font-size: 0.9rem;
+  }
+
+  .difficulty-options {
+    gap: 8px;
+  }
+
+  .difficulty-option {
+    min-height: 58px;
+    padding-block: 8px;
+    padding-left: 12px;
+    border-radius: 18px;
+  }
+
+  .difficulty-option small {
+    font-size: 0.78rem;
+    letter-spacing: -0.01em;
+  }
+
+  .mode-play {
+    min-height: 58px;
+  }
+}
+
+@media (--phone-landscape) {
+  .mode-tiles {
+    gap: 8px;
+  }
+
+  .mode-tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    border-radius: 16px;
+    font-size: 0.8rem;
+  }
+
+  .mode-icon {
+    flex: none;
+    width: 20px;
+    height: 20px;
+  }
+
+  .mode-rule,
+  .mode-hint {
+    font-size: 0.84rem;
+    line-height: 1.25;
+  }
+
+  .world-chips {
+    padding: 2px;
+  }
+
+  .world-chips .chip {
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 0.8rem;
+  }
+
+  .difficulty-options {
+    gap: 6px;
+  }
+
+  .difficulty-option {
+    min-height: 48px;
+    padding-block: 5px;
+    padding-left: 12px;
+    border-radius: 16px;
+  }
+
+  .mode-play {
+    min-height: 48px;
+    font-size: 1.15rem;
+  }
+}

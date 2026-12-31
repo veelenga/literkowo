@@ -23,14 +23,12 @@ import { format, formatParts } from '../i18n/format';
 import { i18n } from '../i18n/i18n';
 import type { Profile } from '../profiles/Profile';
 import { PERCENT } from '../units';
-import { releasePortraits } from './CharacterPortraits';
 import { confetti } from './confetti';
 import { el, toggleChip, type Child } from './dom';
 import { icon } from './icons';
 import { itemPreview, releaseItemPreviews } from './ItemPreviews';
-import { coinIcon } from './progression';
-import { ShopHero } from './ShopHero';
-import { onShortcutKeys } from './overlay';
+import { homePanel } from './home/homePanel';
+import { coinIcon, coinPill } from './progression';
 import {
   arenaGoalNote,
   itemDescription,
@@ -39,7 +37,7 @@ import {
   rankTitle,
   trophyCopy,
 } from './shopCopy';
-import { headerCoins, lockBadge, screenHeader } from './shopParts';
+import { lockBadge } from './shopParts';
 
 export type ShopTab = ItemKind | 'trophy';
 
@@ -51,60 +49,42 @@ const FRESH_CLASS = 'is-fresh';
 const ENTERING_CLASS = 'is-entering';
 const CONFETTI_PIECES = 20;
 
-export interface ShopExit {
-  readonly onBack: (profile: Profile) => void;
-  readonly backLabel?: string;
-}
-
-interface ShopActions extends ShopExit {
+interface ShopActions {
+  readonly onClose: () => void;
   readonly onChange: (profile: Profile) => void;
 }
 
-export class ShopScreen {
-  readonly element = el('div', { class: 'screen shop-screen' });
-  private readonly hero = new ShopHero();
+export class ShopPanel {
+  readonly element: HTMLElement;
   private readonly coins = el('div', { class: 'shop-coins' });
   private readonly tabBar = el('nav', { class: 'segmented shop-tabs' });
   private readonly list = el('div', { class: 'shop-catalogue-list' });
-  private readonly catalogue = el('section', { class: 'shop-catalogue' }, this.tabBar, this.list);
-  private readonly stopKeys: () => void;
 
   constructor(
     private profile: Profile,
     private readonly actions: ShopActions,
     private tab: ShopTab = SHOP_TABS[0],
   ) {
-    this.stopKeys = onShortcutKeys(this.element, {
-      Escape: () => this.actions.onBack(this.profile),
-    });
-    this.element.append(
-      this.header(),
-      el('main', { class: 'shop-layout' }, this.hero.element, this.catalogue),
+    this.element = homePanel(
+      {
+        title: i18n.t.features.shop.title,
+        className: 'shop-panel',
+        onClose: actions.onClose,
+      },
+      this.coins,
+      this.tabBar,
+      this.list,
     );
     this.refresh(true);
   }
 
   dispose(): void {
-    this.stopKeys();
-    this.hero.dispose();
     releaseItemPreviews();
-    releasePortraits();
-  }
-
-  private header(): HTMLElement {
-    const copy = i18n.t.features.shop;
-    return screenHeader({
-      backLabel: this.actions.backLabel ?? copy.back,
-      onBack: () => this.actions.onBack(this.profile),
-      title: copy.title,
-      trailing: this.coins,
-    });
   }
 
   private refresh(entering = false): void {
-    this.catalogue.classList.toggle(ENTERING_CLASS, entering);
-    this.coins.replaceChildren(headerCoins(this.profile.coins));
-    this.hero.show(this.profile);
+    this.list.classList.toggle(ENTERING_CLASS, entering);
+    this.coins.replaceChildren(coinPill(String(this.profile.coins), 'fact'));
     this.tabBar.replaceChildren(...this.tabs());
     this.list.replaceChildren(this.content());
   }
@@ -216,7 +196,7 @@ export class ShopScreen {
   }
 
   private celebrate(item: ShopItem): void {
-    const card = this.catalogue.querySelector(`[data-item="${itemKey(item)}"]`);
+    const card = this.list.querySelector(`[data-item="${itemKey(item)}"]`);
     card?.classList.add(FRESH_CLASS);
     card?.append(confetti(CONFETTI_PIECES));
   }

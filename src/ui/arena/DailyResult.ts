@@ -18,7 +18,7 @@ import {
 } from '../ResultOverlay';
 import type { OpenShop } from '../resultTreasures';
 import { largeMedalBadge, medalName } from './arenaParts';
-import { minutesText } from './DailyCard';
+import { minutesText } from './dailyDetails';
 
 export interface DailyRunSummary {
   readonly result: GameResult;
@@ -28,7 +28,7 @@ export interface DailyRunSummary {
 }
 
 interface DailyResultActions {
-  onArena: () => void;
+  onBack: () => void;
   onRetry: () => void;
   onShop: OpenShop;
 }
@@ -62,10 +62,10 @@ export function dailyResult(summary: DailyRunSummary, actions: DailyResultAction
 }
 
 function resultActions(canRetry: boolean, actions: DailyResultActions): ResultActions {
-  const arena = { label: i18n.t.features.arena.title, run: actions.onArena };
-  if (!canRetry) return { buttons: [arena], primary: arena, note: i18n.t.features.daily.tomorrow };
+  const back = { label: i18n.t.features.arena.back, run: actions.onBack };
+  if (!canRetry) return { buttons: [back], primary: back, note: i18n.t.features.daily.tomorrow };
   const again = { label: i18n.t.features.arena.again, run: actions.onRetry };
-  return { buttons: [arena, again], primary: again };
+  return { buttons: [back, again], primary: again };
 }
 
 function nextDailyHint(daily: DailyFormat, medal: Medal): string {

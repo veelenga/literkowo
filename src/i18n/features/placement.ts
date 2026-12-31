@@ -1,6 +1,7 @@
 const pl = {
   title: 'Sprawdzian',
   knowsTyping: 'Umiem już pisać',
+  purpose: 'Pokaż, co już umiesz. Zaczniesz w krainie, która do ciebie pasuje.',
   rule: 'Pisz słowa, które widzisz. Każdy etap trwa {seconds} sekund.',
   close: 'Zamknij',
   stage: 'Etap {stage} z {count}',
@@ -19,6 +20,7 @@ const pl = {
 const uk: typeof pl = {
   title: 'Перевірка',
   knowsTyping: 'Я вже вмію друкувати',
+  purpose: 'Покажи, що вже вмієш. Почнеш у краї, який тобі пасує.',
   rule: 'Друкуй слова, які бачиш. Кожен етап триває {seconds} секунд.',
   close: 'Закрити',
   stage: 'Етап {stage} з {count}',

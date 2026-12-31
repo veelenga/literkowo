@@ -1,14 +1,14 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { DailyRecord } from '../../arena/record';
 import { keySetById, type KeySet } from '../../arena/keySets';
 import { GOLD, BRONZE } from '../../arena/medals';
 import { createProfile, type Profile } from '../../profiles/Profile';
 import { required } from '../../testing/required';
-import { dailyCard, dailyKeySet, type DailyCardView } from './DailyCard';
+import { el } from '../dom';
+import { dailyDetails, dailyKeySet } from './dailyDetails';
 
 const FRIDAY = '2026-10-16';
 
-const LAS: KeySet = required(keySetById('las', 'pl'));
 const GORY: KeySet = required(keySetById('gory', 'pl'));
 
 function record(overrides: Partial<DailyRecord> = {}): DailyRecord {
@@ -31,33 +31,25 @@ function player(name: string, daily?: DailyRecord): Profile {
   return { ...profile, arena: { ...profile.arena, ...(daily ? { daily } : {}) } };
 }
 
-function render(view: Partial<DailyCardView> = {}) {
-  const profile = view.profile ?? player('Ola');
-  const onPlay = vi.fn<(keySet: KeySet) => void>();
-  const card = dailyCard(
-    { profile, family: [profile], today: FRIDAY, chosen: GORY, ...view },
-    onPlay,
-  );
+function render(profile = player('Ola'), family = [profile]) {
+  const keySet = dailyKeySet(profile, FRIDAY, GORY);
+  const card = el('div', {}, ...dailyDetails({ profile, family, today: FRIDAY, keySet }));
   const text = (selector: string) => card.querySelector(selector)?.textContent;
-  return { card, onPlay, text };
+  const facts = [...card.querySelectorAll('.daily-info span')].map((fact) => fact.textContent);
+  return { card, text, facts };
 }
 
-describe('dailyCard', () => {
-  it('names the format of the day, its length and the key set of the chip', () => {
-    const { text, card } = render();
-    expect(text('.daily-title')).toBe('Wyzwanie dnia: Jedno serce');
-    expect([...card.querySelectorAll('.daily-tag')].map((tag) => tag.textContent)).toEqual([
-      '3 minuty',
-      'Góry',
-    ]);
-    expect(text('.daily-rule')).toBe('Tylko jedno serce, za to wolniej. Uważaj!');
-    expect(text('.daily-tries')).toBe('Próby: 0 z 3');
-    expect(card.querySelector('.daily-streak')).toBeNull();
+describe('dailyDetails', () => {
+  it('names the format of the day, its length and the picked world', () => {
+    const { text, facts, card } = render();
+    expect(text('.daily-title')).toBe('Jedno serce');
+    expect(text('.mode-rule')).toBe('Tylko jedno serce, za to wolniej. Uważaj!');
+    expect(facts).toEqual(['3 minuty', 'Góry', 'Próby: 0 z 3']);
     expect(card.querySelector('.daily-board')).toBeNull();
   });
 
   it('marks the stamps of the week, today and the days ahead', () => {
-    const { card } = render({ profile: player('Ola', record()) });
+    const { card } = render(player('Ola', record()));
     const stamps = [...card.querySelectorAll('.stamp')];
     expect(stamps.map((stamp) => stamp.querySelector('.stamp-day')?.textContent)).toEqual([
       'Pn',
@@ -82,28 +74,14 @@ describe('dailyCard', () => {
     expect(stamps[0].getAttribute('aria-label')).toBe('Pn: pieczątka');
   });
 
-  it('keeps the key set of the first try and shows the tries and the weeks in a row', () => {
-    const profile = player('Ola', record());
-    const { card, onPlay, text } = render({ profile });
-    expect(dailyKeySet({ profile, family: [profile], today: FRIDAY, chosen: GORY }).id).toBe(
-      LAS.id,
-    );
-    expect(card.querySelectorAll('.daily-tag')[1].textContent).toBe('Las');
-    expect(text('.daily-tries')).toBe('Próby: 1 z 3');
-    expect(text('.daily-streak')).toBe('Tygodnie z rzędu: 2');
-    card.querySelector<HTMLButtonElement>('.daily-play')?.click();
-    expect(onPlay.mock.lastCall?.[0].id).toBe(LAS.id);
+  it('keeps the world of the first try and shows the tries and the weeks in a row', () => {
+    const { facts } = render(player('Ola', record()));
+    expect(facts).toEqual(['3 minuty', 'Las', 'Próby: 1 z 3', 'Tygodnie z rzędu: 2']);
   });
 
-  it('follows the chip again on a new day', () => {
+  it('follows the picked world again on a new day', () => {
     const profile = player('Ola', record({ date: '2026-10-15' }));
-    expect(dailyKeySet({ profile, family: [profile], today: FRIDAY, chosen: GORY })).toBe(GORY);
-  });
-
-  it('says a new challenge comes tomorrow after three tries', () => {
-    const { card, text } = render({ profile: player('Ola', record({ tries: 3 })) });
-    expect(card.querySelector('.daily-play')).toBeNull();
-    expect(text('.daily-tomorrow')).toBe('Nowe wyzwanie jutro');
+    expect(dailyKeySet(profile, FRIDAY, GORY)).toBe(GORY);
   });
 
   it('lists who finished today and the family chest with two profiles or more', () => {
@@ -113,7 +91,7 @@ describe('dailyCard', () => {
       record({ best: { score: 1, accuracy: 0.9, seconds: 70, medal: BRONZE } }),
     );
     const ania = player('Ania', record({ date: '2026-10-15', stamps: ['2026-10-15'] }));
-    const { card, text } = render({ profile: ola, family: [ola, stas, ania] });
+    const { card, text } = render(ola, [ola, stas, ania]);
     expect(text('.daily-board')).toBe('Dziś: Ola złoto, Staś brąz');
     expect(text('.daily-family-label')).toBe('Rodzinna skrzynia');
     expect(text('.daily-family-count')).toBe('7 z 10');
@@ -121,7 +99,7 @@ describe('dailyCard', () => {
   });
 
   it('hides the family chest on a device with one profile', () => {
-    const { card } = render({ profile: player('Ola', record()) });
+    const { card } = render(player('Ola', record()));
     expect(card.querySelector('.daily-family')).toBeNull();
   });
 });
