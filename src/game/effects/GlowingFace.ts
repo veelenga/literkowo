@@ -11,6 +11,7 @@ export interface MouthSpec {
 
 export interface FaceSpec {
   color: number;
+  glow?: number;
   eyeSize: Triple;
   eyeSpacing: number;
   eyeHeight: number;
@@ -38,12 +39,12 @@ function featureGeometry(): THREE.BufferGeometry {
   return geometries.get('face-feature', () => new THREE.BoxGeometry(1, 1, 1));
 }
 
-function featureMaterial(color: number): THREE.MeshBasicMaterial {
+function featureMaterial(color: number, glow: number): THREE.MeshBasicMaterial {
   return materials.get(
-    color.toString(16),
+    `${color}:${glow}`,
     () =>
       new THREE.MeshBasicMaterial({
-        color: withLuminance(new THREE.Color(color), FEATURE_LUMINANCE),
+        color: withLuminance(new THREE.Color(color), glow),
       }),
   );
 }
@@ -61,7 +62,7 @@ export class GlowingFace {
   private time = 0;
 
   constructor(private readonly spec: FaceSpec) {
-    const material = featureMaterial(spec.color);
+    const material = featureMaterial(spec.color, spec.glow ?? FEATURE_LUMINANCE);
     for (const side of SIDES) this.eyes.push(this.createEye(side, material));
     this.group.add(...this.eyes);
     if (spec.mouth) this.group.add(this.createMouth(spec.mouth, material));

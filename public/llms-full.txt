@@ -41,15 +41,15 @@ Every level adds one new key, except the first, which teaches f and j together. 
 
 | Region        | Polish and Ukrainian name        | Theme     | New keys          | Levels |
 | ------------- | -------------------------------- | --------- | ----------------- | ------ |
-| Meadow        | Polana / Галявина                | meadow    | f j d k s l a ;   | 19     |
+| Meadow        | Polana / Галявина                | meadow    | f j d k s l a     | 17     |
 | Forest        | Las / Ліс                        | forest    | g h e i r u       | 16     |
 | Mountains     | Góry / Гори                      | mountains | t y w o q p       | 16     |
-| Cave          | Jaskinia / Печера                | cave      | v m c n x z b , . | 24     |
+| Cave          | Jaskinia / Печера                | cave      | v m c n x z b     | 19     |
 | Island        | Wyspa Ogonków / Острів Хвостиків | island    | ą ę ó ł ś ć ż ź ń | 24     |
 
-Profiles that type Polish words play all 99 levels. Profiles that type English words play 75, since the island teaches Polish letters. Every region has its own landscape, colours, enemy shape and music.
+Profiles that type Polish words play all 92 levels. Profiles that type English words play 68, since the island teaches Polish letters. Every region has its own landscape, colours, enemy shape and music.
 
-Words fit the keys taught so far. Early levels use short letter combinations that are easy to type, later levels use real words from Polish and English word lists that are safe for kids. Real words come first wherever enough of them fit the keys, and a word does not come back within the next 8 words. Letter combinations fill in where few real words fit, and in practice levels they keep the new key coming. The pace grows smoothly along the course.
+Words fit the keys taught so far. Early levels use short letter combinations that are easy to type, later levels use real words from lists of about 1250 Polish and 950 English words that are safe for kids. Real words come first wherever enough of them fit the keys, and a word does not come back within the next 8 words. Letter combinations fill in where few real words fit, such as q, v and x in Polish. The pace grows smoothly along the course.
 
 ## Key mastery
 
@@ -83,7 +83,7 @@ More things that keep levels lively:
 
 ## Bosses
 
-Each region ends with a boss fight. The boss knocks back with every typed word and gets a little faster. It fights in three phases: armour, a weak point that slows the world for a moment, and rage with helper minions. Bosses after the first region also use signature attacks: darkness hides the keyboard hint, fog hides all but the next letter of every word, and an earthquake shuffles the enemies. Every review level ends with a smaller mini boss, Mały Strażnik (the Little Guardian).
+Each region ends with a fight against its own boss: a meadow golem in Polana, a tree giant in Las, an ice golem in Góry, a crystal beetle in Jaskinia and a kraken on Wyspa Ogonków. The boss knocks back with every typed word and gets a little faster. It fights in three phases: armour, a weak point that slows the world for a moment, and rage with helper minions. Bosses after the first region also use signature attacks: darkness hides the keyboard hint, fog hides all but the next letter of every word, and an earthquake shuffles the enemies. A beaten boss falls into blocks, the letters of the region fly free, and the hero cheers. Every review level ends with a smaller mini boss, Mały Strażnik (the Little Guardian).
 
 ## Progression
 
@@ -96,7 +96,7 @@ The home screen has four ways to play: the course on the map, Arena, Wyzwanie dn
 - Key sets: the keys of the first region, and of every region the child has finished, so the arena never asks for keys the course has not taught.
 - Four difficulties: Spokojnie (calm), Normalnie (normal), Szybko (fast) and Szaleństwo (frenzy). Faster ones bring more special enemies and more events, and Szaleństwo leaves a single heart. The two fastest add a region boss every fifth wave.
 - Each wave is a little longer and faster than the one before.
-- Words are real words from the word lists, using every key of the key set. Only the first short waves on the Polana keys mix in letter combinations, since few real words fit there.
+- Words are real words from the word lists, using every key of the key set.
 - Medals: bronze, silver and gold for 3, 6 and 10 waves cleared, each also needing 85%, 93% or 97% accuracy, so rushing never earns gold.
 - Medals and new records pay coins, and arena goals unlock special items in the shop.
 

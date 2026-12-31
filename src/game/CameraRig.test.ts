@@ -3,6 +3,7 @@ import { HIGH_POSE, LOW_POSE, NO_INSETS } from './board';
 import { CAMERA_INTRO_SECONDS, CameraRig } from './CameraRig';
 
 const PRECISION = 6;
+const ZOOM_SECONDS = 1;
 
 describe('CameraRig', () => {
   it('starts the intro farther away than the board view', () => {
@@ -23,6 +24,21 @@ describe('CameraRig', () => {
     rig.fit({ width: 390, height: 660 }, NO_INSETS);
     rig.update(CAMERA_INTRO_SECONDS, 0);
     expect(rig.camera.position.y).toBeCloseTo(HIGH_POSE.position.y, PRECISION);
+  });
+
+  it('moves in on the hero and stays there', () => {
+    const rig = new CameraRig();
+    rig.update(CAMERA_INTRO_SECONDS, 0);
+    const far = rig.camera.position.length();
+    rig.zoomToHero(ZOOM_SECONDS);
+    rig.update(CAMERA_INTRO_SECONDS, ZOOM_SECONDS / 2);
+    const halfway = rig.camera.position.length();
+    expect(halfway).toBeLessThan(far);
+    rig.update(CAMERA_INTRO_SECONDS, ZOOM_SECONDS);
+    const near = rig.camera.position.length();
+    expect(near).toBeLessThan(halfway);
+    rig.update(CAMERA_INTRO_SECONDS, ZOOM_SECONDS);
+    expect(rig.camera.position.length()).toBeCloseTo(near, PRECISION);
   });
 
   it('keeps the framing of an empty viewport', () => {

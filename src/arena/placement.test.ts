@@ -4,6 +4,7 @@ import { levelTempo } from '../course/difficulty';
 import { WordSource } from '../course/WordSource';
 import { WORD_LISTS } from '../course/wordLists';
 import type { PhaseRecord } from '../game/PhaseMeter';
+import { requireLevel } from '../testing/levels';
 import {
   listedWords,
   MIN_STAGE_WORDS,
@@ -46,7 +47,7 @@ describe('placementStages', () => {
     POLISH.forEach((stage) => {
       expect(stage.words.allowedKeys).toBe(course.allowedKeys(stage.keySet.bossLevel));
     });
-    expect(POLISH[0].words.allowedKeys).toBe('fjdksla;');
+    expect(POLISH[0].words.allowedKeys).toBe('fjdksla');
   });
 
   it('asks for real words only and leans on the keys of its own region', () => {
@@ -66,11 +67,11 @@ describe('placementStages', () => {
 
   it('widens the lengths to 2 to 6 letters when a key set has too few words', () => {
     expect(stageLengths('en', 'asdf')).toEqual(WIDE_STAGE_LENGTHS);
-    expect(stageLengths('en', 'fjdksla;')).toEqual(STAGE_LENGTHS);
+    expect(stageLengths('en', 'fjdksla')).toEqual(STAGE_LENGTHS);
   });
 
   it('runs every stage at the pace of the last practice level of its region', () => {
-    expect(POLISH[0].tempo).toEqual(levelTempo(courseFor('pl').levels[16]).end);
+    expect(POLISH[0].tempo).toEqual(levelTempo(requireLevel('polana-15')).end);
     expect(POLISH[1].tempo.spawnInterval).toBeLessThan(POLISH[0].tempo.spawnInterval);
   });
 

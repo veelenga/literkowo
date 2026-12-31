@@ -78,7 +78,11 @@ export class LabelLayer {
       const side = Math.max(SAFE_SIDE, labelWidth / 2 + LABEL_SIDE_GAP);
       return {
         x: THREE.MathUtils.clamp(((this.anchor.x + 1) / 2) * width, side, width - side),
-        bottom: THREE.MathUtils.clamp(((1 - this.anchor.y) / 2) * height, top, bottom),
+        bottom: THREE.MathUtils.clamp(
+          ((1 - this.anchor.y) / 2) * height,
+          Math.max(top, top - LABEL_CLEARANCE + target.label.offsetHeight),
+          bottom,
+        ),
         width: labelWidth,
         height: target.label.offsetHeight,
       };

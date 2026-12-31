@@ -5,6 +5,7 @@ import { randomFrom } from '../../random';
 import { levelWords, requireLevel } from '../../testing/levels';
 import { MAX_ENEMIES, SPAWN_RADIUS } from '../board';
 import { Boss } from '../Boss';
+import { bossDesign } from '../bosses';
 import type { Enemy } from '../Enemy';
 import type { Phase } from '../RunPlan';
 import type { MechanicContext } from './Mechanic';
@@ -95,13 +96,7 @@ describe('WaveEvents timing', () => {
 
     const guarded = eventBoard(PICK.rush);
     guarded.enemies.push(
-      new Boss(
-        guarded.context.createLabel(),
-        1,
-        { shape: 'orb', colors: [0xffffff] },
-        () => 'kot',
-        6,
-      ),
+      new Boss(guarded.context.createLabel(), 1, bossDesign('meadow'), () => 'kot', 6),
     );
     guarded.wait(60);
     expect(guarded.mechanic.hasFired).toBe(false);

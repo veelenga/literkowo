@@ -1,7 +1,7 @@
 import type { WordLanguage } from '../profiles/Profile';
 import { systemRandom, type RandomSource, type NumberRange } from '../random';
 import type { WordStageKind } from './difficulty';
-import { cappedRange, isSpelledWith, isWithin, lettersIn } from './letters';
+import { cappedRange, isSpelledWith, isWithin } from './letters';
 import { RecentWords } from './recentWords';
 import { typability } from './typability';
 import type { WordRules } from './wordRules';
@@ -25,17 +25,12 @@ export interface KeyWeights {
   weightOf(key: string): number;
 }
 
-interface FittingWords {
-  readonly all: readonly string[];
-  readonly withFocusKey: readonly string[];
-}
-
 interface WordPools {
   readonly rules: WordRules;
   readonly fresh: string;
   readonly realWords: readonly string[];
   readonly ease: ReadonlyMap<string, number>;
-  readonly byLengths: Map<string, FittingWords>;
+  readonly byKeys: Map<string, readonly string[]>;
 }
 
 export const EVEN_WEIGHTS: KeyWeights = { weightOf: () => EVEN_WEIGHT };
@@ -77,15 +72,13 @@ export class WordSource {
   bossWord(): string {
     const queued = this.queuedBossWords.shift();
     if (queued) return queued;
-    const long = this.fitting(BOSS_LENGTHS).all;
-    return this.shown(
-      this.openWord(long) ?? this.generate(BOSS_GENERATED_LENGTH, lettersIn(this.allowed)),
-    );
+    const long = this.wordsWith(this.allowed, BOSS_LENGTHS);
+    return this.shown(this.openWord(long) ?? this.combo(BOSS_GENERATED_LENGTH, this.fresh));
   }
 
   shortWord(): string {
-    const short = this.fitting(SHORT_LENGTH).all;
-    return this.shown(this.openWord(short) ?? this.generate(SHORT_LENGTH, lettersIn(this.allowed)));
+    const short = this.wordsWith(this.allowed, SHORT_LENGTH);
+    return this.shown(this.openWord(short) ?? this.combo(SHORT_LENGTH, this.fresh));
   }
 
   queueBossWord(word: string): void {
@@ -101,35 +94,41 @@ export class WordSource {
   }
 
   private stageWord(kind: WordStageKind, lengths: NumberRange): string {
-    if (kind === 'combos') return this.focused(lengths);
+    if (kind === 'combos') return this.combo(lengths, this.fresh);
     if (kind === 'focusWords') return this.focusWord(lengths);
     return this.anyWord(lengths);
   }
 
   private anyWord(lengths: NumberRange): string {
     if (this.pools.rules.realWordsOnly) return this.listedWord(lengths);
-    return this.realWord(lengths) ?? this.generate(this.generatedWithin(lengths));
+    const keys = this.targetKeys();
+    return this.realWord(lengths, keys) ?? this.combo(this.generatedWithin(lengths), keys);
   }
 
   private listedWord(lengths: NumberRange): string {
-    const { all, withFocusKey } = this.fitting(lengths);
+    const all = this.wordsWith(this.allowed, lengths);
     const word =
-      this.openWord(withFocusKey) ??
+      this.openWord(this.wordsWith(this.fresh, lengths)) ??
       this.openWord(all) ??
       this.pickWord(all) ??
       this.pickWord(this.pools.realWords);
-    return word ?? this.generate(this.generatedWithin(lengths));
+    return word ?? this.combo(this.generatedWithin(lengths), this.fresh);
   }
 
-  private realWord(lengths: NumberRange): string | undefined {
-    const { all, withFocusKey } = this.fitting(lengths);
-    const word = this.openWord(withFocusKey);
+  private realWord(lengths: NumberRange, keys: string): string | undefined {
+    const word = this.openWord(this.wordsWith(keys, lengths));
     if (word || this.isGeneratedTurn()) return word;
-    return this.openWord(all);
+    return this.openWord(this.wordsWith(this.allowed, lengths));
   }
 
   private focusWord(lengths: NumberRange): string {
-    return this.openWord(this.fitting(lengths).withFocusKey) ?? this.focused(lengths);
+    const keys = this.targetKeys();
+    return this.openWord(this.wordsWith(keys, lengths)) ?? this.combo(lengths, keys);
+  }
+
+  private targetKeys(): string {
+    const { allowedKeys } = this.pools.rules;
+    return this.fresh === allowedKeys ? allowedKeys : this.pickChar(this.fresh);
   }
 
   private openWord(words: readonly string[]): string | undefined {
@@ -147,13 +146,14 @@ export class WordSource {
     return word;
   }
 
-  private fitting(lengths: NumberRange): FittingWords {
-    const key = `${lengths.min}:${lengths.max}`;
-    const cached = this.pools.byLengths.get(key);
+  private wordsWith(keys: string, lengths: NumberRange): readonly string[] {
+    const id = `${keys} ${lengths.min} ${lengths.max}`;
+    const cached = this.pools.byKeys.get(id);
     if (cached) return cached;
-    const all = this.pools.realWords.filter((word) => isWithin(word, lengths));
-    const words = { all, withFocusKey: all.filter((word) => usesFresh(word, this.fresh)) };
-    this.pools.byLengths.set(key, words);
+    const words = this.pools.realWords.filter(
+      (word) => usesAny(word, keys) && isWithin(word, lengths),
+    );
+    this.pools.byKeys.set(id, words);
     return words;
   }
 
@@ -177,24 +177,18 @@ export class WordSource {
     return Math.max(0, this.weights.weightOf(char));
   }
 
-  private generate(range: NumberRange, pool = this.allowed): string {
-    const fresh = [...this.fresh].filter((char) => pool.includes(char)).join('') || pool;
-    const length = this.random.intWithin(range);
-    return easiestOf(() => Array.from({ length }, () => this.biasedChar(pool, fresh)).join(''));
-  }
-
-  private focused(range: NumberRange): string {
+  private combo(range: NumberRange, keys: string): string {
     const length = this.random.intWithin(range);
     return easiestOf(() => {
       const anchor = this.random.int(length);
       return Array.from({ length }, (_, index) =>
-        index === anchor ? this.pickChar(this.fresh) : this.biasedChar(this.allowed, this.fresh),
+        index === anchor ? this.pickChar(keys) : this.biasedChar(),
       ).join('');
     });
   }
 
-  private biasedChar(pool: string, fresh: string): string {
-    return this.random.next() < NEW_KEY_BIAS ? this.pickChar(fresh) : this.pickChar(pool);
+  private biasedChar(): string {
+    return this.pickChar(this.random.next() < NEW_KEY_BIAS ? this.fresh : this.allowed);
   }
 
   private weightedPick<T>(items: readonly T[], weightOf: (item: T) => number): T | undefined {
@@ -220,15 +214,15 @@ function poolsFor(language: WordLanguage, rules: WordRules): WordPools {
   const listed = rules.wordList ?? WORD_LISTS[language];
   const realWords = listed.filter((word) => isSpelledWith(word, rules.allowedKeys));
   const ease = new Map(realWords.map((word) => [word, easeOf(word, fresh)]));
-  return { rules, fresh, realWords, ease, byLengths: new Map() };
+  return { rules, fresh, realWords, ease, byKeys: new Map() };
 }
 
 function easeOf(word: string, fresh: string): number {
   return TYPABILITY_FLOOR + typability(word, fresh);
 }
 
-function usesFresh(word: string, fresh: string): boolean {
-  return [...word].some((char) => fresh.includes(char));
+function usesAny(word: string, keys: string): boolean {
+  return [...word].some((char) => keys.includes(char));
 }
 
 function easiestOf(draw: () => string): string {

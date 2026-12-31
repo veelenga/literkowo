@@ -15,7 +15,7 @@ const SECOND_PHASE = 1;
 const RULES = levelWordRules(requireLevel('las-5'), 'pl');
 const WORDS: Phase = { kind: 'words', count: SPAWNS, speed: 1, spawnInterval: 2 };
 const NO_STARTS: ReadonlySet<string> = new Set();
-const LAS_KEYS = 'fjdksla;gheiru';
+const LAS_KEYS = 'fjdkslagheiru';
 const SHORT_WORDS = { min: 2, max: 3 };
 const REAL_RULES: WordRules = {
   allowedKeys: LAS_KEYS,

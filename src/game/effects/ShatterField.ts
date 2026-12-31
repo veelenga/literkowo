@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { FULL_TURN } from '../../angles';
 import { HIDDEN, cubePool } from './cubePool';
+import { fly, flyingCube, randomSpin, type FlyingCube } from './flyingCube';
 import { withLuminance, WHITE } from './luminance';
 
-const GRAVITY = -16;
 const MIN_SPEED = 4;
 const MAX_SPEED = 8.5;
 const UPWARD_BIAS = 0.35;
@@ -13,8 +13,6 @@ const MIN_LIFETIME = 0.8;
 const MAX_LIFETIME = 1.3;
 const SPIN_RANGE = 28;
 const SPAWN_JITTER = 0.4;
-const BOUNCE = 0.35;
-const GROUND_FRICTION = 0.55;
 const POP_IN_TIME = 0.06;
 const SHRINK_START = 0.55;
 const SPARKLE_CHANCE = 0.3;
@@ -25,11 +23,7 @@ const ROUGHNESS = 0.25;
 const METALNESS = 0.15;
 const EMISSIVE_CHUNK = '#include <emissivemap_fragment>';
 
-interface Fragment {
-  position: THREE.Vector3;
-  velocity: THREE.Vector3;
-  rotation: THREE.Euler;
-  spin: THREE.Vector3;
+interface Fragment extends FlyingCube {
   size: number;
   age: number;
   lifetime: number;
@@ -43,10 +37,7 @@ const tint = new THREE.Color();
 
 function createFragment(): Fragment {
   return {
-    position: new THREE.Vector3(),
-    velocity: new THREE.Vector3(),
-    rotation: new THREE.Euler(),
-    spin: new THREE.Vector3(),
+    ...flyingCube(),
     size: 0,
     age: 0,
     lifetime: 1,
@@ -130,11 +121,7 @@ export class ShatterField {
       Math.random() * FULL_TURN,
       Math.random() * FULL_TURN,
     );
-    fragment.spin.set(
-      THREE.MathUtils.randFloatSpread(SPIN_RANGE),
-      THREE.MathUtils.randFloatSpread(SPIN_RANGE),
-      THREE.MathUtils.randFloatSpread(SPIN_RANGE),
-    );
+    randomSpin(fragment.spin, SPIN_RANGE);
   }
 
   private fragmentTint(color: THREE.Color): THREE.Color {
@@ -150,25 +137,8 @@ export class ShatterField {
       this.retire(index);
       return;
     }
-    this.integrate(fragment, delta);
+    fly(fragment, delta, fragment.size);
     this.mesh.setMatrixAt(index, this.composeMatrix(fragment));
-  }
-
-  private integrate(fragment: Fragment, delta: number): void {
-    fragment.velocity.y += GRAVITY * delta;
-    fragment.position.addScaledVector(fragment.velocity, delta);
-    fragment.rotation.x += fragment.spin.x * delta;
-    fragment.rotation.y += fragment.spin.y * delta;
-    fragment.rotation.z += fragment.spin.z * delta;
-    if (fragment.position.y < fragment.size) this.bounce(fragment);
-  }
-
-  private bounce(fragment: Fragment): void {
-    fragment.position.y = fragment.size;
-    fragment.velocity.y = Math.abs(fragment.velocity.y) * BOUNCE;
-    fragment.velocity.x *= GROUND_FRICTION;
-    fragment.velocity.z *= GROUND_FRICTION;
-    fragment.spin.multiplyScalar(GROUND_FRICTION);
   }
 
   private composeMatrix(fragment: Fragment): THREE.Matrix4 {

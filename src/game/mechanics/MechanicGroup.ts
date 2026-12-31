@@ -37,6 +37,10 @@ export class MechanicGroup implements Required<Mechanic> {
     this.each((mechanic) => mechanic.onPhaseChange?.(phase));
   }
 
+  onRunEnd(won: boolean): void {
+    this.each((mechanic) => mechanic.onRunEnd?.(won));
+  }
+
   dispose(): void {
     this.each((mechanic) => mechanic.dispose?.());
     this.mechanics.length = 0;

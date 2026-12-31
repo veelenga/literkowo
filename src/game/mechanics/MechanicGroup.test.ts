@@ -40,6 +40,10 @@ class RecordingMechanic implements Required<Mechanic> {
     this.record(`phase ${phase.kind}`);
   }
 
+  onRunEnd(won: boolean): void {
+    this.record(`end ${String(won)}`);
+  }
+
   dispose(): void {
     this.record('dispose');
   }
@@ -70,6 +74,7 @@ describe('MechanicGroup', () => {
     group.onWordComplete(ENEMY);
     group.onMistake();
     group.onEnemyReached(ENEMY);
+    group.onRunEnd(true);
     group.dispose();
 
     expect(log).toEqual([
@@ -87,6 +92,8 @@ describe('MechanicGroup', () => {
       'b mistake',
       'a reached true',
       'b reached true',
+      'a end true',
+      'b end true',
       'a dispose',
       'b dispose',
     ]);

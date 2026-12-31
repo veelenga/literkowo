@@ -2,14 +2,14 @@ import { describe, expect, it } from 'vitest';
 import { courseFor } from '../course/course';
 import { courseProgress } from '../testing/courseProgress';
 import { levelById } from '../course/catalog';
-import { gradualCourseResults } from './courseMigration';
+import { gradualCourseResults, lettersOnlyResults } from './courseMigration';
 
 const BOSS = '';
 const OLD_COURSE: Readonly<Record<string, string>> = {
   'polana-1': 'fj',
   'polana-2': 'dk',
   'polana-3': 'sl',
-  'polana-4': 'a;',
+  'polana-4': 'a',
   'polana-5': BOSS,
   'las-1': 'gh',
   'las-2': 'ei',
@@ -22,7 +22,7 @@ const OLD_COURSE: Readonly<Record<string, string>> = {
   'jaskinia-1': 'vm',
   'jaskinia-2': 'cn',
   'jaskinia-3': 'xz',
-  'jaskinia-4': 'b,.',
+  'jaskinia-4': 'b',
   'jaskinia-5': BOSS,
   'wyspa-1': 'ąęó',
   'wyspa-2': 'łść',
@@ -39,7 +39,7 @@ function oldResults(ids: readonly string[], stars = 2): Record<string, unknown> 
 }
 
 function migratedIds(ids: readonly string[]): string[] {
-  return Object.keys(gradualCourseResults(oldResults(ids)));
+  return Object.keys(lettersOnlyResults(gradualCourseResults(oldResults(ids))));
 }
 
 function lastTarget(oldId: string): string | undefined {
@@ -54,7 +54,7 @@ describe('gradualCourseResults', () => {
       const target = levelById(lastTarget(oldId) ?? '');
       expect(target?.regionId).toBe(oldId.split('-')[0]);
       if (keys === BOSS) return expect(target?.kind).toBe('boss');
-      expect(target?.kind).toBe('practice');
+      expect(['practice', 'review']).toContain(target?.kind);
       expect(target?.focusKeys).toContain([...keys].at(-1));
     },
   );
@@ -77,10 +77,9 @@ describe('gradualCourseResults', () => {
 
   it('keeps a finished region finished and opens the next one', () => {
     const regionIds = Object.keys(OLD_COURSE).filter((id) => id.startsWith('polana-'));
-    const migrated = gradualCourseResults(oldResults(regionIds));
     const course = courseFor('pl');
     const meadow = course.regions[0].levels;
-    expect(Object.keys(migrated)).toEqual(meadow.map((level) => level.id));
+    expect(migratedIds(regionIds)).toEqual(meadow.map((level) => level.id));
     const results = Object.fromEntries(meadow.map((level) => [level.id, result(2)]));
     expect(course.isUnlocked(course.regions[1].levels[0], courseProgress(results))).toBe(true);
   });
@@ -104,5 +103,33 @@ describe('gradualCourseResults', () => {
   it('ignores ids that were never part of the old course', () => {
     expect(gradualCourseResults({ 'polana-6': result(3), unknown: result(1) })).toEqual({});
     expect(gradualCourseResults(null)).toEqual({});
+  });
+});
+
+describe('lettersOnlyResults', () => {
+  it('moves the reviews and bosses after the removed symbol levels', () => {
+    const migrated = lettersOnlyResults({
+      'polana-15': result(1),
+      'polana-16': result(1),
+      'polana-17': result(1),
+      'polana-18': result(2),
+      'polana-19': result(3),
+      'jaskinia-20': result(2),
+      'jaskinia-23': result(1),
+      'jaskinia-24': result(3),
+      'wyspa-24': result(1),
+    });
+    expect(migrated).toEqual({
+      'polana-15': result(1),
+      'polana-16': result(2),
+      'polana-17': result(3),
+      'jaskinia-18': result(2),
+      'jaskinia-19': result(3),
+      'wyspa-24': result(1),
+    });
+  });
+
+  it('gives no results for a broken value', () => {
+    expect(lettersOnlyResults(null)).toEqual({});
   });
 });

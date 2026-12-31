@@ -12,24 +12,28 @@ const STYLE_CLASSES: Record<AnnounceStyle, string> = {
   callout: 'callout',
   banner: 'callout callout-banner',
   warning: 'callout callout-warning',
+  victory: 'callout callout-victory',
 };
 
 const LIFETIMES_MS: Record<AnnounceStyle, number> = {
   callout: 900,
   banner: 1400,
   warning: 1800,
+  victory: 3200,
 };
 
 const SLOT_HEIGHTS_PX: Record<AnnounceStyle, number> = {
   callout: 88,
   banner: 120,
   warning: 96,
+  victory: 120,
 };
 
 const RISE_PX: Record<AnnounceStyle, number> = {
   callout: 50,
   banner: 0,
   warning: 0,
+  victory: 0,
 };
 
 const COLUMN_ORDER: readonly AnnounceStyle[] = ['banner', 'callout'];

@@ -100,7 +100,7 @@ describe('masteredShare', () => {
   it('counts the mastered keys of a region', () => {
     const region = regionOf(requireLevel('polana-1'));
     const keys = regionKeys(region);
-    expect(keys).toBe('fjdksla;');
+    expect(keys).toBe('fjdksla');
     const stats = { f: practised({ hits: RECENT_WINDOW }), j: practised({ hits: 3 }) };
     expect(masteredShare(keys, stats)).toBe(1 / keys.length);
     expect(masteredShare('', stats)).toBe(0);

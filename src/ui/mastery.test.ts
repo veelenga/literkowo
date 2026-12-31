@@ -38,8 +38,8 @@ describe('keyStatus', () => {
 describe('map mastery', () => {
   it('counts the mastered keys of a region', () => {
     const meter = masteryMeter(regionOf(requireLevel('polana-1')), { f: mastered() });
-    expect(meter.querySelector('strong')?.textContent).toBe('1/8');
-    expect(meter.querySelector<HTMLElement>('.mastery-meter-fill')?.style.width).toBe('13%');
+    expect(meter.querySelector('strong')?.textContent).toBe('1/7');
+    expect(meter.querySelector<HTMLElement>('.mastery-meter-fill')?.style.width).toBe('14%');
   });
 
   it('gives each new key a dot with its level', () => {

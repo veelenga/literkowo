@@ -17,7 +17,7 @@ import {
   type BobMotion,
   type ShapeStyle,
 } from './effects/enemyStyles';
-import { setEmissiveLuminance } from './effects/luminance';
+import { setEmissiveLuminance, WHITE } from './effects/luminance';
 import type { EnemyShape, Theme } from './themes';
 
 const HOVER_HEIGHT = 1.1;
@@ -46,6 +46,7 @@ const SWAY_SPEED = 1.3;
 const SWAY_ANGLE = 0.25;
 const SHELL_ROUGHNESS = 0.2;
 const SHELL_METALNESS = 0.1;
+const OPAQUE = 1;
 const CORE_ROUGHNESS = 0.35;
 const BURST_DROP = 0.8;
 const FROZEN_GLOW = 0.25;
@@ -72,6 +73,8 @@ export interface EnemyBody {
   core: THREE.BufferGeometry;
   shellShade: number;
   shellOpacity: number;
+  shellRoughness?: number;
+  shellPainted?: boolean;
   motion: EnemyMotion;
   labelHeight?: number;
   sparkCount: number;
@@ -81,7 +84,7 @@ export interface EnemyBody {
 
 export type LabelMode = 'full' | 'firstLetter' | 'hidden';
 
-type GlowingMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+export type GlowingMesh = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
 
 export function themedBody(shape: EnemyShape): EnemyBody {
   const style = SHAPE_STYLES[shape];
@@ -121,10 +124,10 @@ export class Enemy {
   protected readonly rig = new THREE.Group();
   protected readonly outward = new THREE.Vector3();
   protected readonly face: GlowingFace | undefined;
+  protected readonly body: GlowingMesh;
+  protected readonly core: GlowingMesh;
   private readonly motion: EnemyMotion;
   private readonly style: ShapeStyle;
-  private readonly body: GlowingMesh;
-  private readonly core: GlowingMesh;
   private readonly sparks: OrbitingSparks;
   private readonly glow: GroundGlow;
   private readonly trail: WispTrail | undefined;
@@ -363,12 +366,14 @@ export class Enemy {
   }
 
   private createBody(body: EnemyBody): GlowingMesh {
+    const painted = body.shellPainted === true;
     const material = new THREE.MeshStandardMaterial({
-      color: this.color.clone().multiplyScalar(body.shellShade),
+      color: painted ? WHITE : this.color.clone().multiplyScalar(body.shellShade),
+      vertexColors: painted,
       emissive: this.color,
-      transparent: true,
+      transparent: body.shellOpacity < OPAQUE,
       opacity: body.shellOpacity,
-      roughness: SHELL_ROUGHNESS,
+      roughness: body.shellRoughness ?? SHELL_ROUGHNESS,
       metalness: SHELL_METALNESS,
       flatShading: true,
     });

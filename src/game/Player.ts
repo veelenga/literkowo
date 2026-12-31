@@ -12,6 +12,7 @@ import {
   mountOnHead,
   prepareMeshes,
 } from './characterModel';
+import { createCheerClip } from './cheerClip';
 import { buildHat } from './cosmetics/hats';
 import { disposeObject } from './disposal';
 
@@ -22,6 +23,7 @@ const PUNCH_CLIP = 'attack-melee-right';
 const REFUSE_CLIP = 'emote-no';
 const BLEND_DURATION = 0.12;
 const TURN_SHARPNESS = 8;
+const FACING_CAMERA = 0;
 
 const PLACEHOLDER_COLOR = 0x8fb8de;
 const PLACEHOLDER_RADIUS = 0.3;
@@ -60,6 +62,11 @@ export class Player {
 
   hurt(): void {
     this.animator?.play(REFUSE_CLIP, this.now);
+  }
+
+  cheer(): void {
+    this.targetYaw = FACING_CAMERA;
+    this.animator?.cheer();
   }
 
   setHat(spec: HatSpec | undefined): void {
@@ -149,6 +156,14 @@ class CharacterAnimator {
     action.reset().play();
     this.gesture = action;
     this.gestureEndsAt = now + action.getClip().duration;
+  }
+
+  cheer(): void {
+    const action = this.mixer.clipAction(createCheerClip());
+    this.weights.set(action, 0);
+    action.play();
+    this.gesture = action;
+    this.gestureEndsAt = Number.POSITIVE_INFINITY;
   }
 
   update(delta: number, now: number): void {

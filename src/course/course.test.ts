@@ -4,7 +4,7 @@ import { requireLevel as level } from '../testing/levels';
 import { allowedKeysFor, courseFor, OPEN_AHEAD, type LevelResults } from './course';
 
 const WON = { stars: 1, score: 10, accuracy: 0.9, wpm: 10 };
-const POLANA_WITHOUT_REVIEW = Array.from({ length: 17 }, (_, index) => `polana-${index + 1}`);
+const POLANA_WITHOUT_REVIEW = Array.from({ length: 15 }, (_, index) => `polana-${index + 1}`);
 
 function won(...ids: string[]): LevelResults {
   return Object.fromEntries(ids.map((id) => [id, WON]));
@@ -25,15 +25,15 @@ describe('courseFor', () => {
   const english = courseFor('en');
 
   it('walks levels in order and across regions', () => {
-    expect(polish.next(level('polana-19'))?.id).toBe('las-1');
-    expect(polish.previous(level('las-1'))?.id).toBe('polana-19');
+    expect(polish.next(level('polana-17'))?.id).toBe('las-1');
+    expect(polish.previous(level('las-1'))?.id).toBe('polana-17');
     expect(polish.previous(level('polana-1'))).toBeUndefined();
   });
 
   it('ends the English course before the Polish letters region', () => {
     expect(english.levels.some((candidate) => candidate.regionId === 'wyspa')).toBe(false);
-    expect(english.next(level('jaskinia-24'))).toBeUndefined();
-    expect(polish.next(level('jaskinia-24'))?.id).toBe('wyspa-1');
+    expect(english.next(level('jaskinia-19'))).toBeUndefined();
+    expect(polish.next(level('jaskinia-19'))?.id).toBe('wyspa-1');
   });
 
   it('does not step from a level outside the course', () => {
@@ -91,14 +91,14 @@ describe('courseFor', () => {
 
   it('never opens a level past a review or boss without a star', () => {
     expect(openIds(won('polana-1', 'polana-2'))).toEqual(polanaUpTo(3));
-    expect(openIds(won(...POLANA_WITHOUT_REVIEW))).toEqual(polanaUpTo(18));
+    expect(openIds(won(...POLANA_WITHOUT_REVIEW))).toEqual(polanaUpTo(16));
   });
 
   it('opens a boss only when the review before it is won, and the next region after the boss', () => {
-    const beforeBoss = won(...POLANA_WITHOUT_REVIEW, 'polana-18');
-    expect(openIds(beforeBoss)).toEqual(polanaUpTo(19));
-    expect(openIds({ ...beforeBoss, ...won('polana-19') })).toEqual([
-      ...polanaUpTo(19),
+    const beforeBoss = won(...POLANA_WITHOUT_REVIEW, 'polana-16');
+    expect(openIds(beforeBoss)).toEqual(polanaUpTo(17));
+    expect(openIds({ ...beforeBoss, ...won('polana-17') })).toEqual([
+      ...polanaUpTo(17),
       'las-1',
       'las-2',
       'las-3',
@@ -125,12 +125,12 @@ describe('courseFor', () => {
     expect(polish.lockReason(level('polana-3'), courseProgress(results))).toBe('review');
     expect(polish.lockReason(level('polana-4'), courseProgress(results))).toBe('window');
     expect(
-      polish.lockReason(level('polana-19'), courseProgress(won(...POLANA_WITHOUT_REVIEW))),
+      polish.lockReason(level('polana-17'), courseProgress(won(...POLANA_WITHOUT_REVIEW))),
     ).toBe('boss');
   });
 
   it('opens every level of the placed regions and the first level after them', () => {
-    expect(openIds({}, 'polana')).toEqual([...polanaUpTo(19), 'las-1']);
+    expect(openIds({}, 'polana')).toEqual([...polanaUpTo(17), 'las-1']);
     expect(openIds({}, 'las').at(-1)).toBe('gory-1');
     expect(polish.lockReason(level('las-2'), courseProgress({}, 'polana'))).toBe('window');
   });
@@ -150,7 +150,7 @@ describe('courseFor', () => {
   it('marks the levels a placement covered without a star as skipped', () => {
     const progress = courseProgress(won('polana-4'), 'polana');
     expect(polish.isSkipped(level('polana-1'), progress)).toBe(true);
-    expect(polish.isSkipped(level('polana-19'), progress)).toBe(true);
+    expect(polish.isSkipped(level('polana-17'), progress)).toBe(true);
     expect(polish.isSkipped(level('polana-4'), progress)).toBe(false);
     expect(polish.isSkipped(level('las-1'), progress)).toBe(false);
     expect(polish.isSkipped(level('polana-1'), courseProgress())).toBe(false);
@@ -158,7 +158,7 @@ describe('courseFor', () => {
 
   it('opens the window past the placement after a win there', () => {
     expect(openIds(won('las-1'), 'polana')).toEqual([
-      ...polanaUpTo(19),
+      ...polanaUpTo(17),
       'las-1',
       'las-2',
       'las-3',
@@ -175,7 +175,7 @@ describe('courseFor', () => {
     const progress = courseProgress({}, 'wyspa');
     expect(english.placedRegion(progress)?.id).toBe('jaskinia');
     expect(english.levels.every((candidate) => english.isUnlocked(candidate, progress))).toBe(true);
-    expect(english.isSkipped(level('jaskinia-24'), progress)).toBe(true);
+    expect(english.isSkipped(level('jaskinia-19'), progress)).toBe(true);
     expect(english.current(progress)?.id).toBe('jaskinia-1');
   });
 

@@ -8,6 +8,7 @@ import { groundRingsIn } from '../../testing/groundRings';
 import { randomFrom } from '../../random';
 import { requireLevel } from '../../testing/levels';
 import { Boss } from '../Boss';
+import { bossDesign } from '../bosses';
 import { NORMAL_TIME_SCALE } from '../claims/TimeScale';
 import type { Enemy } from '../Enemy';
 import type { Phase } from '../RunPlan';
@@ -118,13 +119,7 @@ describe('Bombers', () => {
     const bomber = bomberAt(8);
     const near = enemyAt(4, 'dom');
     const far = enemyAt(3, 'las');
-    const boss = new Boss(
-      context.createLabel(),
-      1,
-      { shape: 'crystal', colors: [1] },
-      () => 'boss',
-      3,
-    );
+    const boss = new Boss(context.createLabel(), 1, bossDesign('meadow'), () => 'boss', 3);
     boss.object.position.set(0, 0, -7);
     enemies.push(boss);
     complete(bomber);

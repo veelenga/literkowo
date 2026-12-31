@@ -6,6 +6,7 @@ import { fakeClaims } from '../../testing/claims';
 import { levelWords, requireLevel } from '../../testing/levels';
 import { fakeMechanicContext } from '../../testing/mechanicContext';
 import { Boss } from '../Boss';
+import { bossDesign } from '../bosses';
 import { NORMAL_TIME_SCALE } from '../claims/TimeScale';
 import { Enemy } from '../Enemy';
 import type { Phase } from '../RunPlan';
@@ -32,10 +33,10 @@ const MINI_HITS = 3;
 const MINI_BANNER = 'Mały Strażnik!';
 const MINI_VICTORY = 'Mały Strażnik pokonany!';
 const BOSS_LEVELS: Record<ThemeId, string> = {
-  meadow: 'polana-19',
+  meadow: 'polana-17',
   forest: 'las-16',
   mountains: 'gory-16',
-  cave: 'jaskinia-24',
+  cave: 'jaskinia-19',
   island: 'wyspa-24',
 };
 
@@ -48,7 +49,7 @@ function setup(themeId: ThemeId = 'forest', fight: Partial<Phase> = {}) {
   const words = levelWords(requireLevel(BOSS_LEVELS[themeId]), 'pl');
   const look = { shape: theme.enemyShape, colors: theme.enemyColors };
   const phase: Phase = { kind: 'boss', count: HITS, speed: SPEED, spawnInterval: 0, ...fight };
-  const boss = new Boss(label(), SPEED, look, () => words.bossWord(), phase.count);
+  const boss = new Boss(label(), SPEED, bossDesign(themeId), () => words.bossWord(), phase.count);
   const enemies: Enemy[] = [boss];
   const addEnemy = (word: string, x = 0, z = 0) => {
     const enemy = new Enemy(word, label(), SPEED, look);

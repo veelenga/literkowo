@@ -168,7 +168,7 @@ describe('ModePanel', () => {
     });
 
     it('names where a placed child starts', () => {
-      const profile = profileUpTo('polana-19');
+      const profile = profileUpTo('polana-17');
       profile.arena.placement = { regionId: 'las', date: '2026-10-15' };
       expect(setup('test', profile).text('.mode-start')).toBe('Zaczynasz tutaj: Góry');
     });

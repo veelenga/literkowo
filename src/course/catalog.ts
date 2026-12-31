@@ -45,7 +45,7 @@ const REGION_SPECS: RegionSpec[] = [
     id: 'polana',
     theme: 'meadow',
     name: { pl: 'Polana', uk: 'Галявина' },
-    keys: ['fj', 'd', 'k', 's', 'l', 'a', ';'],
+    keys: ['fj', 'd', 'k', 's', 'l', 'a'],
   },
   {
     id: 'las',
@@ -63,7 +63,7 @@ const REGION_SPECS: RegionSpec[] = [
     id: 'jaskinia',
     theme: 'cave',
     name: { pl: 'Jaskinia', uk: 'Печера' },
-    keys: ['v', 'm', 'c', 'n', 'x', 'z', 'b', ',', '.'],
+    keys: ['v', 'm', 'c', 'n', 'x', 'z', 'b'],
   },
   {
     id: 'wyspa',

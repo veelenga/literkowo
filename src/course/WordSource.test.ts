@@ -41,7 +41,7 @@ const FOCUS_WORD_RULES: WordRules = {
   stages: [{ kind: 'focusWords', share: 1, lengths: { min: 3, max: 6 } }],
 };
 const LISTED_RULES: WordRules = {
-  allowedKeys: 'fjdksla;gheiru',
+  allowedKeys: 'fjdkslagheiru',
   focusKeys: 'gheiru',
   lengths: { min: 3, max: 5 },
   generatedLengths: { min: 3, max: 5 },
@@ -53,8 +53,8 @@ const PHASE_RULES: WordRules = {
   lengths: { min: 3, max: 3 },
   generatedLengths: { min: 3, max: 3 },
 };
-const LAS_KEYS = 'fjdksla;gheiru';
-const POLANA_KEYS = 'fjdksla;';
+const LAS_KEYS = 'fjdkslagheiru';
+const FEW_WORDS_KEYS = 'kota';
 const SHORT_WORDS = { min: 2, max: 3 };
 const ALL_KEYS_RULES: WordRules = {
   allowedKeys: LAS_KEYS,
@@ -64,18 +64,19 @@ const ALL_KEYS_RULES: WordRules = {
 };
 const FEW_WORDS_RULES: WordRules = {
   ...ALL_KEYS_RULES,
-  allowedKeys: POLANA_KEYS,
-  focusKeys: POLANA_KEYS,
+  allowedKeys: FEW_WORDS_KEYS,
+  focusKeys: FEW_WORDS_KEYS,
 };
 const SMALL_POOL_RULES: WordRules = {
-  allowedKeys: 'kot',
-  focusKeys: 'k',
+  allowedKeys: 'lod',
+  focusKeys: 'l',
   lengths: { min: 2, max: 4 },
   generatedLengths: { min: 2, max: 2 },
 };
 const MIXED_SHARE = { min: 0.4, max: 0.9 };
 const TAUGHT_SHARE = 0.6;
 const FIRST_DRAWS = 50;
+const REVIEW_KEY_SHARE = 0.2;
 
 function weakKey(key: string): KeyWeights {
   return { weightOf: (char) => (char === key ? WEAK_WEIGHT : 1) };
@@ -127,7 +128,7 @@ describe('WordSource', () => {
   it('falls back to any fitting listed word when no word has a focus key', () => {
     const words = new WordSource('en', {
       ...LISTED_RULES,
-      allowedKeys: 'fjdksla;',
+      allowedKeys: 'fjdksla',
       focusKeys: 'g',
     });
     const listed = new Set(WORD_LISTS.en);
@@ -220,7 +221,7 @@ describe('WordSource', () => {
   });
 
   it('boss words are long and contain only letters', () => {
-    const boss = requireLevel('polana-19');
+    const boss = requireLevel('polana-17');
     const source = levelWords(boss, 'pl');
     for (let i = 0; i < SAMPLES; i += 1) {
       const word = source.bossWord();
@@ -230,7 +231,7 @@ describe('WordSource', () => {
   });
 
   it('uses real words once enough letters are unlocked', () => {
-    const level = requireLevel('jaskinia-20');
+    const level = requireLevel('jaskinia-18');
     const source = levelWords(level, 'en');
     const words = new Set(Array.from({ length: SAMPLES }, () => source.next()));
     expect([...words].some((word) => ['bread', 'crab', 'bear'].includes(word))).toBe(true);
@@ -238,7 +239,7 @@ describe('WordSource', () => {
 
   it('short words have three or four letters', () => {
     const { min, max } = SHORT_LENGTH;
-    for (const id of ['polana-19', 'jaskinia-24']) {
+    for (const id of ['polana-17', 'jaskinia-19']) {
       const source = levelWords(requireLevel(id), 'pl');
       for (let i = 0; i < SAMPLES; i += 1) {
         const word = source.shortWord();
@@ -309,7 +310,7 @@ describe('WordSource', () => {
   });
 
   it('picks more real words with a weak key', () => {
-    const level = requireLevel('jaskinia-24');
+    const level = requireLevel('jaskinia-19');
     const words = (weights?: KeyWeights) => {
       const source = levelWords(level, 'en', weights);
       return Array.from({ length: WEIGHTED_SAMPLES }, () => source.bossWord());
@@ -321,7 +322,7 @@ describe('WordSource', () => {
   });
 
   it('picks generated words where no finger presses twice in a row', () => {
-    for (const id of ['las-11', 'las-12', 'gory-1', 'gory-2']) {
+    for (const id of ['polana-11', 'polana-12', 'gory-11', 'gory-12']) {
       const source = levelWords(requireLevel(id), 'pl');
       for (const progress of [0, EARLY_WORDS, LAST_SPAWN]) {
         const words = Array.from({ length: COMBO_SAMPLES }, () => source.stagedWord(progress));
@@ -413,6 +414,21 @@ describe('WordSource', () => {
     const generated = words.filter((word) => !isListed(word));
     expect(generated.length).toBeGreaterThan(0);
     expect(share(generated, (word) => word.includes('g'))).toBeGreaterThan(TAUGHT_SHARE);
+  });
+
+  it.each([
+    ['gory-15', 'pl'],
+    ['jaskinia-5', 'pl'],
+    ['jaskinia-15', 'pl'],
+    ['jaskinia-15', 'en'],
+    ['wyspa-15', 'pl'],
+  ] as const)('gives every focus key of the review %s its share in %s', (id, language) => {
+    const level = requireLevel(id);
+    const source = levelWords(level, language, EVEN_WEIGHTS);
+    const words = Array.from({ length: WEIGHTED_SAMPLES }, () => source.stagedWord(LAST_SPAWN));
+    for (const key of level.focusKeys) {
+      expect(share(words, (word) => word.includes(key))).toBeGreaterThan(REVIEW_KEY_SHARE);
+    }
   });
 
   it('picks more real words with a weak key when every key is in focus', () => {

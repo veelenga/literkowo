@@ -9,6 +9,22 @@ const GRADUAL_COURSE_TARGETS: Readonly<Record<string, readonly number[]>> = {
 };
 const NO_TARGET = 0;
 
+const REMOVED_SYMBOL_LEVELS: readonly string[] = [
+  'polana-16',
+  'polana-17',
+  'jaskinia-18',
+  'jaskinia-19',
+  'jaskinia-21',
+  'jaskinia-22',
+  'jaskinia-23',
+];
+const MOVED_LEVELS: Readonly<Partial<Record<string, string>>> = {
+  'polana-18': 'polana-16',
+  'polana-19': 'polana-17',
+  'jaskinia-20': 'jaskinia-18',
+  'jaskinia-24': 'jaskinia-19',
+};
+
 type ResultEntry = [levelId: string, result: unknown];
 
 export function gradualCourseResults(value: unknown): RawRecord {
@@ -21,6 +37,12 @@ export function gradualCourseResults(value: unknown): RawRecord {
     }),
   );
   return Object.fromEntries(entries);
+}
+
+export function lettersOnlyResults(value: unknown): RawRecord {
+  if (!isRecord(value)) return {};
+  const kept = Object.entries(value).filter(([id]) => !REMOVED_SYMBOL_LEVELS.includes(id));
+  return Object.fromEntries(kept.map(([id, result]) => [MOVED_LEVELS[id] ?? id, result]));
 }
 
 function spannedResults(
