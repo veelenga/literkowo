@@ -1,6 +1,7 @@
+import { SPACE } from '../course/letters';
 import { RIGHT_ALT_KEY } from './rightAltLatch';
 
-export const SPACE_KEY = ' ';
+export const SPACE_KEY = SPACE;
 
 export interface KeyRow {
   readonly keys: readonly string[];
@@ -41,3 +42,13 @@ export const KEYBOARD_LAYOUTS: Record<KeyboardLayoutName, KeyboardLayout> = {
     ],
   },
 };
+
+const COMPACT_WITH_SPACE: KeyboardLayout = {
+  ...KEYBOARD_LAYOUTS.compact,
+  rows: [...KEYBOARD_LAYOUTS.compact.rows, { keys: [SPACE_KEY], offset: 0 }],
+};
+
+export function keyboardLayoutFor(builtIn: boolean, typesSpaces = false): KeyboardLayout {
+  if (!builtIn) return KEYBOARD_LAYOUTS.full;
+  return typesSpaces ? COMPACT_WITH_SPACE : KEYBOARD_LAYOUTS.compact;
+}

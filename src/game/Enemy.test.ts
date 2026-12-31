@@ -21,6 +21,18 @@ describe('Enemy', () => {
     expect(enemy.label.querySelector('.rest')?.textContent).toBe('jjkj');
   });
 
+  it('marks a space only while it is the next key', () => {
+    const enemy = fakeBoard().enemyAt(DISTANCE, 'a kot');
+    const marked = () => enemy.label.querySelector('.next-space') !== null;
+    expect(marked()).toBe(false);
+    enemy.advance();
+    expect(marked()).toBe(true);
+    expect(enemy.label.textContent).toBe('a kot');
+    enemy.advance();
+    expect(marked()).toBe(false);
+    expect(enemy.label.textContent).toBe('a kot');
+  });
+
   it('shows the word as text, never as markup', () => {
     const enemy = fakeBoard().enemyAt(DISTANCE, MARKUP_WORD);
     enemy.advance();

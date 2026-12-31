@@ -15,7 +15,7 @@ import { Callouts } from '../ui/Callouts';
 import { Hud } from '../ui/Hud';
 import { usesBuiltInKeyboard } from '../ui/formFactor';
 import { KeyboardHint } from '../ui/KeyboardHint';
-import { KEYBOARD_LAYOUTS } from '../ui/keyboardLayout';
+import { keyboardLayoutFor } from '../ui/keyboardLayout';
 import { loadErrorOverlay } from '../ui/LoadErrorOverlay';
 import { Notice } from '../ui/Notice';
 import { OverlaySlot, type Overlay } from '../ui/overlay';
@@ -195,8 +195,7 @@ export class App {
       run.plan,
     );
     const builtInKeyboard = usesBuiltInKeyboard();
-    const layout = builtInKeyboard ? KEYBOARD_LAYOUTS.compact : KEYBOARD_LAYOUTS.full;
-    const keyboard = new KeyboardHint(type, layout);
+    const keyboard = new KeyboardHint(type, keyboardLayoutFor(builtInKeyboard, run.typesSpaces));
     const callouts = new Callouts();
     const hint = run.rotateHint ? rotateHint() : undefined;
     this.showScreen(

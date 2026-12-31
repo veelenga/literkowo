@@ -23,7 +23,7 @@ describe('choosePowerWord', () => {
   });
 
   it('picks only words of the profile language', () => {
-    const keys = keysOf('wyspa-24', 'pl');
+    const keys = keysOf('wyspa-25', 'pl');
     for (const power of POWERS) {
       const choice = choosePowerWord(power, keys, 'pl');
       expect(choice.isReal).toBe(true);

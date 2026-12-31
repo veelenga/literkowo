@@ -1,5 +1,13 @@
 import type { RandomSource, NumberRange } from '../random';
 
+export const SPACE = ' ';
+// Right Alt with the space bar types a no-break space on some keyboards.
+const NO_BREAK_SPACE = '\u00a0';
+
+export function withPlainSpace(char: string): string {
+  return char === NO_BREAK_SPACE ? SPACE : char;
+}
+
 export function isSpelledWith(word: string, keys: string): boolean {
   return [...word].every((char) => keys.includes(char));
 }

@@ -13,17 +13,18 @@ const MAIN_PHASE: Readonly<Record<LevelKind, PhaseKind>> = {
   learn: 'learn',
   practice: 'words',
   review: 'words',
+  phrases: 'phrases',
   boss: 'boss',
 };
 
 export function levelPhases(level: Level, language: WordLanguage): RunPhase[] {
-  const { warmup, main, miniBoss } = difficultyFor(level);
+  const { warmup, main, boardSize, miniBoss } = difficultyFor(level);
   const words = levelWordRules(level, language);
   const opening: RunPhase[] = warmup ? [{ kind: 'warmup', ...warmup, words }] : [];
   const closing: RunPhase[] = miniBoss
     ? [{ kind: 'boss', ...miniBoss, miniBoss: true, words }]
     : [];
-  return [...opening, { kind: MAIN_PHASE[level.kind], ...main, words }, ...closing];
+  return [...opening, { kind: MAIN_PHASE[level.kind], ...main, boardSize, words }, ...closing];
 }
 
 export function levelPlan(level: Level, language: WordLanguage): RunPlan {

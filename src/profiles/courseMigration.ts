@@ -25,6 +25,12 @@ const MOVED_LEVELS: Readonly<Partial<Record<string, string>>> = {
   'jaskinia-24': 'jaskinia-19',
 };
 
+const BOSSES_AFTER_PHRASES: Readonly<Partial<Record<string, string>>> = {
+  'gory-16': 'gory-17',
+  'jaskinia-19': 'jaskinia-20',
+  'wyspa-24': 'wyspa-25',
+};
+
 type ResultEntry = [levelId: string, result: unknown];
 
 export function gradualCourseResults(value: unknown): RawRecord {
@@ -42,7 +48,18 @@ export function gradualCourseResults(value: unknown): RawRecord {
 export function lettersOnlyResults(value: unknown): RawRecord {
   if (!isRecord(value)) return {};
   const kept = Object.entries(value).filter(([id]) => !REMOVED_SYMBOL_LEVELS.includes(id));
-  return Object.fromEntries(kept.map(([id, result]) => [MOVED_LEVELS[id] ?? id, result]));
+  return movedResults(kept, MOVED_LEVELS);
+}
+
+export function phraseLevelResults(value: unknown): RawRecord {
+  return isRecord(value) ? movedResults(Object.entries(value), BOSSES_AFTER_PHRASES) : {};
+}
+
+function movedResults(
+  entries: readonly ResultEntry[],
+  moves: Readonly<Partial<Record<string, string>>>,
+): RawRecord {
+  return Object.fromEntries(entries.map(([id, result]) => [moves[id] ?? id, result]));
 }
 
 function spannedResults(

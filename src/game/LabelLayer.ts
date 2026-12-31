@@ -6,6 +6,7 @@ import type { Viewport } from './RenderHost';
 const LAYER_CLASS = 'label-layer';
 const LABEL_CLASS = 'word-label';
 const SAFE_SIDE = 80;
+const LABEL_SIDE_GAP = 4;
 const LABEL_CLEARANCE = 48;
 const FALLBACK_SAFE_TOP = 120;
 const CHROME_INSET_VARIABLE = '--chrome-inset';
@@ -73,14 +74,16 @@ export class LabelLayer {
     const bottom = Math.max(top, height - insets.bottom);
     const boxes = targets.map((target): LabelBox => {
       this.anchor.copy(target.object.position).setY(target.labelHeight).project(camera);
+      const labelWidth = target.label.offsetWidth;
+      const side = Math.max(SAFE_SIDE, labelWidth / 2 + LABEL_SIDE_GAP);
       return {
-        x: THREE.MathUtils.clamp(((this.anchor.x + 1) / 2) * width, SAFE_SIDE, width - SAFE_SIDE),
+        x: THREE.MathUtils.clamp(((this.anchor.x + 1) / 2) * width, side, width - side),
         bottom: THREE.MathUtils.clamp(
           ((1 - this.anchor.y) / 2) * height,
           Math.max(top, top - LABEL_CLEARANCE + target.label.offsetHeight),
           bottom,
         ),
-        width: target.label.offsetWidth,
+        width: labelWidth,
         height: target.label.offsetHeight,
       };
     });

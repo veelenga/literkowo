@@ -72,7 +72,7 @@ describe('ModePanel', () => {
     it('starts on the last open world and Normalnie, and plays the choice', () => {
       const { panel, worlds, levels, active, onEndless, onWorld } = setup(
         'endless',
-        profileUpTo('wyspa-24'),
+        profileUpTo('wyspa-25'),
       );
       expect(worlds()).toHaveLength(5);
       expect(active(worlds())).toBe('Wyspa Ogonków');
@@ -96,7 +96,7 @@ describe('ModePanel', () => {
     });
 
     it('keeps the choice of the last run', () => {
-      const profile = profileUpTo('gory-16');
+      const profile = profileUpTo('gory-17');
       const first = setup('endless', profile);
       first.worlds()[0].click();
       first.levels()[0].click();
@@ -109,7 +109,7 @@ describe('ModePanel', () => {
     });
 
     it('steps through the worlds and the open levels without leaving the ends', () => {
-      const { panel, worlds, levels, active } = setup('endless', profileUpTo('gory-16'));
+      const { panel, worlds, levels, active } = setup('endless', profileUpTo('gory-17'));
       panel.stepWorld(1);
       expect(active(worlds())).toBe('Góry');
       panel.stepWorld(-1);
@@ -123,7 +123,7 @@ describe('ModePanel', () => {
 
   describe('the daily challenge', () => {
     it('plays the picked world', () => {
-      const { panel, worlds, levels, onDaily } = setup('daily', profileUpTo('gory-16'));
+      const { panel, worlds, levels, onDaily } = setup('daily', profileUpTo('gory-17'));
       expect(levels()).toHaveLength(0);
       worlds()[1].click();
       panel.play();
@@ -131,7 +131,7 @@ describe('ModePanel', () => {
     });
 
     it('keeps the world of the first try and closes for today after the third', () => {
-      const profile = profileUpTo('gory-16');
+      const profile = profileUpTo('gory-17');
       const daily = {
         date: TODAY,
         keySet: 'las',

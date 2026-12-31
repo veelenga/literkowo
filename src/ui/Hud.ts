@@ -173,6 +173,7 @@ function progressLabel(
     warmup: t.warmup,
     learn: t.words,
     words: t.words,
+    phrases: t.features.phrases.progress,
     boss: t.bossHealth,
     test: t.words,
   };

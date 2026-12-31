@@ -142,10 +142,10 @@ describe('storyAfter', () => {
   });
 
   it('ends each course with the finale', () => {
-    expect(storyAfter(profileWith(), level('wyspa-24'), 1)?.id).toBe('finale');
-    expect(storyAfter(profileWith({ wordLanguage: 'en' }), level('jaskinia-19'), 1)?.id).toBe(
+    expect(storyAfter(profileWith(), level('wyspa-25'), 1)?.id).toBe('finale');
+    expect(storyAfter(profileWith({ wordLanguage: 'en' }), level('jaskinia-20'), 1)?.id).toBe(
       'finale',
     );
-    expect(storyAfter(profileWith(), level('jaskinia-19'), 1)?.id).toBe('after-jaskinia');
+    expect(storyAfter(profileWith(), level('jaskinia-20'), 1)?.id).toBe('after-jaskinia');
   });
 });

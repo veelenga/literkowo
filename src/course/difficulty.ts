@@ -34,13 +34,14 @@ export interface WordStage {
 export interface Difficulty {
   readonly warmup: Pace | undefined;
   readonly main: Pace;
+  readonly boardSize?: number;
   readonly miniBoss: Pace | undefined;
   readonly lengths: NumberRange;
   readonly generatedLengths: NumberRange;
   readonly stages: readonly WordStage[];
 }
 
-type TeachingKind = Exclude<LevelKind, 'boss'>;
+type TeachingKind = Exclude<LevelKind, 'phrases' | 'boss'>;
 
 interface Warmup {
   readonly count: number;
@@ -65,6 +66,7 @@ const PACE_STEPS: Readonly<Record<LevelKind, number>> = {
   learn: 1,
   practice: 1,
   review: 1,
+  phrases: 0,
   boss: 0,
 };
 const GENERATED_MAX_LENGTH: Span = { first: 3, last: 5 };
@@ -102,6 +104,20 @@ export const KIND_RULES: Readonly<Record<TeachingKind, KindRules>> = {
   },
 };
 
+const PHRASE_SPAWN_INTERVAL = 2.5;
+const PHRASE_PACE: Pace = {
+  count: 12,
+  speed: 0.28,
+  spawnInterval: PHRASE_SPAWN_INTERVAL,
+  rampTo: { speed: 0.16, spawnInterval: PHRASE_SPAWN_INTERVAL },
+};
+const PHRASES_ON_BOARD = 2;
+const PHRASE_STAGES: readonly WordStage[] = [
+  { kind: 'words', share: 0.35, lengths: { min: 8, max: 12 } },
+  { kind: 'words', share: 0.35, lengths: { min: 13, max: 16 } },
+  { kind: 'words', share: 0.3, lengths: { min: 17, max: 20 } },
+];
+
 const NO_SPAWN_INTERVAL = 0;
 const NO_STAGES: readonly WordStage[] = [];
 const PACE_SPANS = paceSpans(LEVELS);
@@ -109,6 +125,7 @@ const PACE_SPANS = paceSpans(LEVELS);
 export function difficultyFor(level: Level): Difficulty {
   const position = coursePosition(level);
   if (level.kind === 'boss') return bossDifficulty(position);
+  if (level.kind === 'phrases') return phrasesDifficulty();
   const rules = KIND_RULES[level.kind];
   const { start, end } = levelTempo(level);
   const lengths = stagesSpan(rules.stages);
@@ -157,6 +174,19 @@ function paceSpans(levels: readonly Level[]): Map<string, PaceSpan> {
     spans.set(level.id, { start: start / total, end: walked / total });
   }
   return spans;
+}
+
+function phrasesDifficulty(): Difficulty {
+  const lengths = stagesSpan(PHRASE_STAGES);
+  return {
+    warmup: undefined,
+    main: PHRASE_PACE,
+    boardSize: PHRASES_ON_BOARD,
+    miniBoss: undefined,
+    lengths,
+    generatedLengths: lengths,
+    stages: PHRASE_STAGES,
+  };
 }
 
 function bossDifficulty(position: number): Difficulty {

@@ -11,9 +11,10 @@ import {
 } from './catalog';
 import { courseFor } from './course';
 
-const POLISH_LEVELS = 92;
-const ENGLISH_LEVELS = 68;
+const POLISH_LEVELS = 95;
+const ENGLISH_LEVELS = 70;
 const FIRST_KEYS = 'fj';
+const PHRASE_REGIONS = ['gory', 'jaskinia', 'wyspa'];
 const UNKNOWN_REGION = 'nowhere';
 
 function keyLevels(levels: readonly Level[]): Level[] {
@@ -41,13 +42,20 @@ describe('catalog', () => {
 
   it('reviews every two new keys and ends each region with a review and a boss', () => {
     for (const region of REGIONS) {
-      const [review, boss] = region.levels.slice(-2);
+      const [review, boss] = region.levels.filter((level) => level.kind !== 'phrases').slice(-2);
       expect(review.kind).toBe('review');
       expect(boss.kind).toBe('boss');
       const reviews = region.levels.filter((level) => level.kind === 'review');
       for (const level of reviews.slice(0, -1)) {
         expect([...level.focusKeys]).toHaveLength(KEYS_PER_REVIEW);
       }
+    }
+  });
+
+  it('puts one phrase level right before the boss from Góry on', () => {
+    for (const region of REGIONS) {
+      const phrases = region.levels.filter((level) => level.kind === 'phrases');
+      expect(phrases).toEqual(PHRASE_REGIONS.includes(region.id) ? [region.levels.at(-2)] : []);
     }
   });
 

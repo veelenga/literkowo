@@ -16,22 +16,23 @@ Owner: `src/course/catalog.ts`.
 | ---------- | -------------------------------- | --------- | ----------------------------------- | ------ | -------------- |
 | `polana`   | Polana / Галявина                | meadow    | `fj` `d` `k` `s` `l` `a`            | 17     | pl, en         |
 | `las`      | Las / Ліс                        | forest    | `g` `h` `e` `i` `r` `u`             | 16     | pl, en         |
-| `gory`     | Góry / Гори                      | mountains | `t` `y` `w` `o` `q` `p`             | 16     | pl, en         |
-| `jaskinia` | Jaskinia / Печера                | cave      | `v` `m` `c` `n` `x` `z` `b`         | 19     | pl, en         |
-| `wyspa`    | Wyspa Ogonków / Острів Хвостиків | island    | `ą` `ę` `ó` `ł` `ś` `ć` `ż` `ź` `ń` | 24     | pl             |
+| `gory`     | Góry / Гори                      | mountains | `t` `y` `w` `o` `q` `p`             | 17     | pl, en         |
+| `jaskinia` | Jaskinia / Печера                | cave      | `v` `m` `c` `n` `x` `z` `b`         | 20     | pl, en         |
+| `wyspa`    | Wyspa Ogonków / Острів Хвостиків | island    | `ą` `ę` `ó` `ł` `ś` `ć` `ż` `ź` `ń` | 25     | pl             |
 
 The course adds one new key per level. The only exception is the first level, which teaches `f` and `j` together, the two index fingers on the bumps.
 The levels of a region are built from its keys, so the catalog lists keys and not levels. Every level has a kind and focus keys:
 
 - `learn`: introduces one new key. Its focus key is the new key. The warm-up shows only that key, see [Difficulty](#difficulty).
 - `practice`: comes right after the learn level of the same key, with real words of all known keys and a bias to the new key.
-- `review`: comes after every two new keys of a region (`KEYS_PER_REVIEW`) and mixes all known keys. Its focus keys are the keys since the previous review. A key left over at the end of a region gets its own review, so a review always comes right before the boss. Every review ends with a mini boss, see [Boss phases](#boss-phases).
+- `review`: comes after every two new keys of a region (`KEYS_PER_REVIEW`) and mixes all known keys. Its focus keys are the keys since the previous review. A key left over at the end of a region gets its own review, so every key is reviewed before the boss. Every review ends with a mini boss, see [Boss phases](#boss-phases).
+- `phrases`: short sentences with spaces, right before the boss of Góry, Jaskinia and Wyspa Ogonków (`hasPhrases`). It adds no keys, and its focus keys are all keys of the region. See [Phrase levels](#phrase-levels).
 - `boss`: the last level of each region. It adds no keys, and its focus keys are all keys of the region.
 
 More rules:
 
 - Level ids are `<region>-<number>`, counted from 1 in each region.
-- Polish word profiles get 34 learn, 34 practice, 19 review and 5 boss levels, 92 in total. English word profiles get 25 learn, 25 practice, 14 review and 4 boss levels, 68 in total.
+- Polish word profiles get 34 learn, 34 practice, 19 review, 3 phrase and 5 boss levels, 95 in total. English word profiles get 25 learn, 25 practice, 14 review, 2 phrase and 4 boss levels, 70 in total.
 - The course teaches letters only. Symbols such as `;` `,` and `.` are hard to reach on a tablet or phone, so no level asks for them.
 - A region lists the word languages it supports. Wyspa Ogonków teaches Polish letters, so English word profiles do not see it.
 - A level allows every key introduced up to and including that level (`src/course/course.ts`).
@@ -39,7 +40,7 @@ More rules:
   - Before any win only the first level is open.
   - After that, every level up to 3 levels past the furthest won level is open (`OPEN_AHEAD`), so a child can try ahead.
   - A placement opens every level of the placed regions and the first level of the next region, see [Placement test](#placement-test).
-  - Reviews and bosses are gates, and the open window never goes past a gate without a star. A review opens only when every practice level before it in its region is won, and a boss only when the review before it is won. A gate that cannot open yet stays locked, and so do the levels after it.
+  - Reviews and bosses are gates, and the open window never goes past a gate without a star. A review opens only when every practice level before it in its region is won, and a boss only when the last review before it is won. A phrase level is not a gate, so it opens together with the boss after it and a child can leave it for later. A gate that cannot open yet stays locked, and so do the levels after it.
   - For example, with `polana-1` won, `polana-2` is open and the review `polana-3` is locked. With `polana-1` to `polana-3` won, `polana-4`, `polana-5` and `polana-6` are open.
   - The current level is the first open level without a star after the furthest win or the placement (from the first level of the placed region when it is the last region), or the first open level without a star when none is left ahead. The map marks it with the hero and the Play tag. The other open levels look the same but have no marker.
   - The result card offers the next level only when it is open.
@@ -49,42 +50,42 @@ All levels:
 
 Every review in the table ends with a mini boss.
 
-| Region     | Key     | Learn         | Practice      | Then                                     |
-| ---------- | ------- | ------------- | ------------- | ---------------------------------------- |
-| `polana`   | `f` `j` | `polana-1`    | `polana-2`    | review `polana-3`                        |
-| `polana`   | `d`     | `polana-4`    | `polana-5`    |                                          |
-| `polana`   | `k`     | `polana-6`    | `polana-7`    | review `polana-8`                        |
-| `polana`   | `s`     | `polana-9`    | `polana-10`   |                                          |
-| `polana`   | `l`     | `polana-11`   | `polana-12`   | review `polana-13`                       |
-| `polana`   | `a`     | `polana-14`   | `polana-15`   | review `polana-16`, boss `polana-17`     |
-| `las`      | `g`     | `las-1`       | `las-2`       |                                          |
-| `las`      | `h`     | `las-3`       | `las-4`       | review `las-5`                           |
-| `las`      | `e`     | `las-6`       | `las-7`       |                                          |
-| `las`      | `i`     | `las-8`       | `las-9`       | review `las-10`                          |
-| `las`      | `r`     | `las-11`      | `las-12`      |                                          |
-| `las`      | `u`     | `las-13`      | `las-14`      | review `las-15`, boss `las-16`           |
-| `gory`     | `t`     | `gory-1`      | `gory-2`      |                                          |
-| `gory`     | `y`     | `gory-3`      | `gory-4`      | review `gory-5`                          |
-| `gory`     | `w`     | `gory-6`      | `gory-7`      |                                          |
-| `gory`     | `o`     | `gory-8`      | `gory-9`      | review `gory-10`                         |
-| `gory`     | `q`     | `gory-11`     | `gory-12`     |                                          |
-| `gory`     | `p`     | `gory-13`     | `gory-14`     | review `gory-15`, boss `gory-16`         |
-| `jaskinia` | `v`     | `jaskinia-1`  | `jaskinia-2`  |                                          |
-| `jaskinia` | `m`     | `jaskinia-3`  | `jaskinia-4`  | review `jaskinia-5`                      |
-| `jaskinia` | `c`     | `jaskinia-6`  | `jaskinia-7`  |                                          |
-| `jaskinia` | `n`     | `jaskinia-8`  | `jaskinia-9`  | review `jaskinia-10`                     |
-| `jaskinia` | `x`     | `jaskinia-11` | `jaskinia-12` |                                          |
-| `jaskinia` | `z`     | `jaskinia-13` | `jaskinia-14` | review `jaskinia-15`                     |
-| `jaskinia` | `b`     | `jaskinia-16` | `jaskinia-17` | review `jaskinia-18`, boss `jaskinia-19` |
-| `wyspa`    | `ą`     | `wyspa-1`     | `wyspa-2`     |                                          |
-| `wyspa`    | `ę`     | `wyspa-3`     | `wyspa-4`     | review `wyspa-5`                         |
-| `wyspa`    | `ó`     | `wyspa-6`     | `wyspa-7`     |                                          |
-| `wyspa`    | `ł`     | `wyspa-8`     | `wyspa-9`     | review `wyspa-10`                        |
-| `wyspa`    | `ś`     | `wyspa-11`    | `wyspa-12`    |                                          |
-| `wyspa`    | `ć`     | `wyspa-13`    | `wyspa-14`    | review `wyspa-15`                        |
-| `wyspa`    | `ż`     | `wyspa-16`    | `wyspa-17`    |                                          |
-| `wyspa`    | `ź`     | `wyspa-18`    | `wyspa-19`    | review `wyspa-20`                        |
-| `wyspa`    | `ń`     | `wyspa-21`    | `wyspa-22`    | review `wyspa-23`, boss `wyspa-24`       |
+| Region     | Key     | Learn         | Practice      | Then                                                            |
+| ---------- | ------- | ------------- | ------------- | --------------------------------------------------------------- |
+| `polana`   | `f` `j` | `polana-1`    | `polana-2`    | review `polana-3`                                               |
+| `polana`   | `d`     | `polana-4`    | `polana-5`    |                                                                 |
+| `polana`   | `k`     | `polana-6`    | `polana-7`    | review `polana-8`                                               |
+| `polana`   | `s`     | `polana-9`    | `polana-10`   |                                                                 |
+| `polana`   | `l`     | `polana-11`   | `polana-12`   | review `polana-13`                                              |
+| `polana`   | `a`     | `polana-14`   | `polana-15`   | review `polana-16`, boss `polana-17`                            |
+| `las`      | `g`     | `las-1`       | `las-2`       |                                                                 |
+| `las`      | `h`     | `las-3`       | `las-4`       | review `las-5`                                                  |
+| `las`      | `e`     | `las-6`       | `las-7`       |                                                                 |
+| `las`      | `i`     | `las-8`       | `las-9`       | review `las-10`                                                 |
+| `las`      | `r`     | `las-11`      | `las-12`      |                                                                 |
+| `las`      | `u`     | `las-13`      | `las-14`      | review `las-15`, boss `las-16`                                  |
+| `gory`     | `t`     | `gory-1`      | `gory-2`      |                                                                 |
+| `gory`     | `y`     | `gory-3`      | `gory-4`      | review `gory-5`                                                 |
+| `gory`     | `w`     | `gory-6`      | `gory-7`      |                                                                 |
+| `gory`     | `o`     | `gory-8`      | `gory-9`      | review `gory-10`                                                |
+| `gory`     | `q`     | `gory-11`     | `gory-12`     |                                                                 |
+| `gory`     | `p`     | `gory-13`     | `gory-14`     | review `gory-15`, phrases `gory-16`, boss `gory-17`             |
+| `jaskinia` | `v`     | `jaskinia-1`  | `jaskinia-2`  |                                                                 |
+| `jaskinia` | `m`     | `jaskinia-3`  | `jaskinia-4`  | review `jaskinia-5`                                             |
+| `jaskinia` | `c`     | `jaskinia-6`  | `jaskinia-7`  |                                                                 |
+| `jaskinia` | `n`     | `jaskinia-8`  | `jaskinia-9`  | review `jaskinia-10`                                            |
+| `jaskinia` | `x`     | `jaskinia-11` | `jaskinia-12` |                                                                 |
+| `jaskinia` | `z`     | `jaskinia-13` | `jaskinia-14` | review `jaskinia-15`                                            |
+| `jaskinia` | `b`     | `jaskinia-16` | `jaskinia-17` | review `jaskinia-18`, phrases `jaskinia-19`, boss `jaskinia-20` |
+| `wyspa`    | `ą`     | `wyspa-1`     | `wyspa-2`     |                                                                 |
+| `wyspa`    | `ę`     | `wyspa-3`     | `wyspa-4`     | review `wyspa-5`                                                |
+| `wyspa`    | `ó`     | `wyspa-6`     | `wyspa-7`     |                                                                 |
+| `wyspa`    | `ł`     | `wyspa-8`     | `wyspa-9`     | review `wyspa-10`                                               |
+| `wyspa`    | `ś`     | `wyspa-11`    | `wyspa-12`    |                                                                 |
+| `wyspa`    | `ć`     | `wyspa-13`    | `wyspa-14`    | review `wyspa-15`                                               |
+| `wyspa`    | `ż`     | `wyspa-16`    | `wyspa-17`    |                                                                 |
+| `wyspa`    | `ź`     | `wyspa-18`    | `wyspa-19`    | review `wyspa-20`                                               |
+| `wyspa`    | `ń`     | `wyspa-21`    | `wyspa-22`    | review `wyspa-23`, phrases `wyspa-24`, boss `wyspa-25`          |
 
 ## Level flow
 
@@ -97,9 +98,10 @@ The game runs a run plan: its phases by index, its lives, what a hit on the hero
    - Learn level: "Nowy klawisz" / "Нова клавіша" ("Nowe klawisze" / "Нові клавіші" for `f` `j`), the new key with its finger and mastery status, the hands diagram and the hint to put the fingers on the home row.
    - Practice level: "Trening" / "Тренування", the key and one line: "Ćwiczymy w krótkich słowach. Najpierw dokładnie, potem szybko!" / "Тренуємося на коротких словах. Спершу точно, потім швидко!".
    - Review level: "Powtórka" / "Повторення", the reviewed keys and one line: "Powtarzamy wszystkie poznane klawisze. Na końcu czeka Mały Strażnik!" / "Повторюємо всі вивчені клавіші. Наприкінці чекає Малий Вартовий!".
+   - Phrase level: its own card with the space bar, see [Phrase levels](#phrase-levels).
 3. Camera intro of 1.8 seconds. Typing is ignored until it ends.
 4. Warm-up. Single letters from the level's focus keys. A letter that reaches the player is removed and costs nothing.
-5. Main phase. A learn level runs a learn phase, practice and review levels run a words phase. A word that reaches the player costs a life and counts as a mistake. Counts, the pace and the word stages are in [Difficulty](#difficulty).
+5. Main phase. A learn level runs a learn phase, practice and review levels run a words phase and a phrase level runs a phrases phase. A word that reaches the player costs a life and counts as a mistake. Counts, the pace and the word stages are in [Difficulty](#difficulty).
 6. Boss. A boss level has only the region boss, with no learn card and no warm-up. A review level ends with a mini boss once its words are cleared. A boss needs the number of words in [Difficulty](#difficulty). Each hit knocks it back and makes it 12% faster. When it reaches the player, it jumps back to distance 9 and the player loses a life (`src/game/Boss.ts`). The HUD shows its health in the progress bar. Beating it starts the [win moment](#boss-phases).
 7. Result card. It shows stars, score, accuracy, words per minute and letters freed, the XP bar with the XP and coins earned, the keys row (see [Key mastery](#key-mastery)), the treasure chips (see [Shop](#shop)), and buttons for the next level when there is one, retry and map (`src/ui/LevelResult.ts`, `src/ui/ResultProgress.ts`). Enter presses the main button, marked with ⏎: the next level when there is one, retry after a run without stars and the map otherwise, and, like Enter on the learn card, it is ignored for the first 600 ms so keys pressed at the end of the level do not skip either card.
 
@@ -164,11 +166,27 @@ A run plan can carry a `seed`, a whole number. `hashSeed` in `src/random.ts` mak
 - Not seeded: looks and sound, such as enemy colours, confetti, particles, camera shake, trails and music.
 - The spawns remember their last 8 words from one phase to the next (see [Level flow](#level-flow)), so the words of a phase also follow from the words of the phase before. A seeded words phase always sends all its words before the next phase starts and a boss phase sends none, so this stays the same on every device.
 
+## Phrase levels
+
+Owners: `src/course/phrases.ts` (the sentences), `src/course/difficulty.ts` (pace and lengths), `src/course/wordRules.ts`, `src/ui/PhraseCard.ts`, `src/ui/phrases.css`, `src/i18n/features/phrases.ts`.
+
+A phrase level sends short lowercase sentences of 2 to 4 words, such as "to jest tort". The space is the only new key.
+
+- Every region with a phrase level has its own list per word language: about 55 Polish and 45 English sentences in Góry, 40 and 40 in Jaskinia and 58 Polish ones in Wyspa Ogonków. A sentence uses only keys taught by then and at least one key of its region, so Wyspa Ogonków has a Polish letter in every sentence.
+- Only letters and spaces: no punctuation, no capitals and no names apart from "ala".
+- The start card "Krótkie zdania" / "Короткі речення" shows the space bar, both thumbs and one line: "Między słowami naciskaj spację kciukiem." / "Між словами натискай пробіл великим пальцем.".
+- One phase of the kind `phrases` sends 12 sentences, at most 2 on the board, and a finished one brings the next at once. The first 35% have 8 to 12 characters, the next 35% have 13 to 16 and the rest 17 to 20 (`PHRASE_STAGES`). There is no warm-up, no mini boss, no special enemies, no events and no power words.
+- All phrase levels share one calm pace: the speed goes from 0.28 to 0.16, so a longer sentence leaves more time (`PHRASE_PACE`). Steady typing at about 9 words per minute loses no heart.
+- A space is typed like a letter: a wrong key there is a mistake, and it counts for the combo and the points. Key statistics do not follow it. A no-break space, which right Alt with the space bar types on some keyboards, counts as a space (`src/game/Targeting.ts`).
+- While a space is the next key, the gap in the label lights up as a block, which does not look like an underscore, the space bar glows and the key hint says "Spacja" / "Пробіл".
+- The built-in phone keyboard gets a fourth row with a space bar, only in these levels (`keyboardLayoutFor` in `src/ui/keyboardLayout.ts`).
+- Hearts, stars, points, XP and coins follow the rules of every course level.
+
 ## Difficulty
 
 Owner: `src/course/difficulty.ts`. Every pace and length limit comes from the kind of the level and its place in the course.
 
-Position is `order / (number of levels − 1)`, from 0 at `polana-1` to 1 at `wyspa-24`. Order counts every level of the catalog from 0, bosses included, so an English course ends at `jaskinia-19`, position 0.74. A value written as "a to b" grows in a straight line from a at position 0 to b at position 1.
+Position is `order / (number of levels − 1)`, from 0 at `polana-1` to 1 at `wyspa-25`. Order counts every level of the catalog from 0, phrase levels and bosses included, so an English course ends at `jaskinia-20`, position 0.73. A value written as "a to b" grows in a straight line from a at position 0 to b at position 1.
 
 | Value       | Learn                                                                  | Practice                                                              | Review                 |
 | ----------- | ---------------------------------------------------------------------- | --------------------------------------------------------------------- | ---------------------- |
@@ -179,7 +197,7 @@ Position is `order / (number of levels − 1)`, from 0 at `polana-1` to 1 at `wy
 
 Pace:
 
-- The course has one pace that grows without jumps. Every learn, practice and review level walks one step of it, and a boss walks none (`PACE_STEPS`). A level starts at the pace the level before it ended with.
+- The course has one pace that grows without jumps. Every learn, practice and review level walks one step of it, and a phrase level and a boss walk none (`PACE_STEPS`). A phrase level has its own pace, see [Phrase levels](#phrase-levels). A level starts at the pace the level before it ended with.
 - The pace at step progress `p`, from 0 at the start of `polana-1` to 1 at the end of the last review, is a word speed of 0.42 to 1.2 (`WORD_SPEED`) and a spawn interval of 4.4 to 1.9 seconds (`SPAWN_INTERVAL`), both taken at `p^1.5` (`PACE_EASING`). So Polana grows slowly and the later regions carry the growth.
 - The main phase eases the speed and the spawn interval of each new enemy from the start pace of the level to its end pace, by the number of enemies sent (`rampTo` and `tempoAt` in `src/game/RunPlan.ts`). The warm-up runs at the start pace.
 - An enemy walks 9.4 units from the spawn arc to the hero. That takes about 22.4 seconds at the start of `polana-1`, 22.1 seconds at the end of `polana-3`, 19.5 seconds at the end of Polana, 16.0 at the end of Las, 13.1 at the end of Góry, 10.3 at the end of Jaskinia and 7.8 at the end of Wyspa Ogonków.
@@ -189,7 +207,7 @@ More rules:
 - Word counts are rounded.
 - Enemies never come from straight behind the hero, where the hero would hide them (`spawnAngle` in `src/game/SpawnScript.ts`).
 - Generated words of a `words` stage have at most `round(3 to 5)` letters (`GENERATED_MAX_LENGTH`) and never more than the stage allows, so early levels get generated strings of at most 3 letters. Real words and combos use the full length of the stage.
-- Boss: `round(4 to 14)` words (`BOSS_HITS`), so 6, 8, 9, 11 and 14 for the five bosses, at speed 0.3 to 0.52 (`BOSS_SPEED`). Other enemies in a boss fight use 2 to 5 letters.
+- Boss: `round(4 to 14)` words (`BOSS_HITS`), so 6, 7, 9, 11 and 14 for the five bosses, at speed 0.3 to 0.52 (`BOSS_SPEED`). Other enemies in a boss fight use 2 to 5 letters.
 - Mini boss of a review: `round(3 to 5)` words (`MINI_BOSS_HITS`), so 3 in Polana and `las-5`, 4 from `las-10` to `jaskinia-18` and 5 in Wyspa Ogonków, at 0.8 times the speed the review ends with (`MINI_BOSS_SPEED_SHARE`), but never faster than the boss of its region (`BOSS_SPEED` at the boss level). So today every mini boss runs at the speed of its region boss. Its words are the review's own words.
 - Apart from warm-ups and the rush and meteor events, single letters show only in learn levels.
 
@@ -225,7 +243,7 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 - Several profiles per device, stored as a JSON array in localStorage under `literkowo.profiles`.
 - The game can be open in several tabs or windows at once, such as the installed app and a browser tab. Every save reads the stored list first and changes only its own profile, so a tab never wipes or reverts the other profiles. When two tabs save the same profile, the last save wins.
 - A tab listens for changes that other tabs save. The home screen refreshes its cards at once, and leaves an open panel alone until it closes. The map loads the newest saved copy of the profile when it opens. A running level is never interrupted.
-- Schema version is 9 (`PROFILE_SCHEMA_VERSION`). Older profiles are migrated on load: version 1 moves the best score into the total score, version 2 seeds XP with `round(totalScore / 10)`, version 3 starts with empty key statistics, version 4 gets the starter inventory and nothing equipped, version 5 moves level results onto the course with one key per level (`src/profiles/courseMigration.ts`), version 6 gets an empty arena record, version 7 gets counters seeded from what it already has (`src/profiles/countersMigration.ts`), version 8 loses the results of the removed `;` `,` and `.` levels and keeps the rest (`src/profiles/courseMigration.ts`). Every migrated profile also gets every trophy it already earned. A shape change bumps the version and adds a migration.
+- Schema version is 10 (`PROFILE_SCHEMA_VERSION`). Older profiles are migrated on load: version 1 moves the best score into the total score, version 2 seeds XP with `round(totalScore / 10)`, version 3 starts with empty key statistics, version 4 gets the starter inventory and nothing equipped, version 5 moves level results onto the course with one key per level (`src/profiles/courseMigration.ts`), version 6 gets an empty arena record, version 7 gets counters seeded from what it already has (`src/profiles/countersMigration.ts`), version 8 loses the results of the removed `;` `,` and `.` levels and keeps the rest (`src/profiles/courseMigration.ts`), version 9 makes room for the phrase levels (`src/profiles/courseMigration.ts`). Every migrated profile also gets every trophy it already earned. A shape change bumps the version and adds a migration.
 - Each migration is one step in the `MIGRATIONS` table of `src/profiles/profileSchema.ts`. A step reads the raw stored data of its version and keeps the course and shop data it needs frozen inside the step, so a later change to levels or prices never changes how an old profile migrates.
 - Seeded counters: bosses beaten from boss levels with a star, coins earned from the coins plus the version 8 price of every owned item, perfect levels and the best speed from level results with stars, and the current skin as played. Words, power words and special enemies start at 0, since older profiles did not count them.
 - Version 5 and older had one level per two or three keys. Each old result moves to the new level that completes the same keys: the practice level of the last key of the old level, or the boss for an old boss. When the old result has at least one star, the new levels between the previous target and this one get the same result, so a finished region stays finished and the next open level is the first one the child has not played. A result without stars only moves to its target. XP, coins, scores, stories, key statistics, items and trophies stay as they are. The table uses the level ids of version 8.
@@ -256,6 +274,7 @@ Owners: `src/profiles/Profile.ts`, `src/profiles/profileSchema.ts`, `src/profile
 | `wyspa-4`    | `wyspa-24`    | `wyspa-23`                     |
 
 - Version 8 and older taught `;` in `polana-16` and `polana-17`, `,` in `jaskinia-18` and `jaskinia-19`, and `.` in `jaskinia-21` to `jaskinia-23`. Those results go away. The levels after them move up with their results: `polana-18` to `polana-16`, `polana-19` to `polana-17`, `jaskinia-20` to `jaskinia-18` and `jaskinia-24` to `jaskinia-19`.
+- Version 9 and older had no phrase levels, so three bosses move with their results: `gory-16` to `gory-17`, `jaskinia-19` to `jaskinia-20` and `wyspa-24` to `wyspa-25`. The phrase levels start without a result. A child past them keeps their place, and the phrase levels stay open to go back to.
 
 - Entries that cannot be read are dropped, and the raw value is copied to `literkowo.profiles.backup` first.
 - Fields: id, name (up to 16 characters, `src/ui/home/createPanel.ts`), avatar, word language, total score, letters freed, XP, coins, seen stories, the best result per level, the key statistics, the inventory, the equipped items, the arena record (see [Arena](#arena)) and the counters (see [Trophies](#trophies)).
@@ -984,10 +1003,10 @@ Map:
 - The map is one tall scene. The regions are stacked from top to bottom as bands that blend into each other: meadow, forest, mountains, cave and island. Locked bands are dimmed.
 - The map is compact: a band of 16 levels fits in a 1280 by 720 window, and the whole Polish course is about a quarter of the height it had with one stop per row (`JOURNEY_SPACING` in `src/ui/map/journeyLayout.ts`).
 - One winding road runs in a snake, two stops per row: each row runs to the other side, and the road turns around in a wide curve to the next row. The rows wave a little. The walked part, up to the stop of the last open level, is gold.
-- A learn level is a smaller satellite of the practice level of the same key, joined to it by a short dashed link that turns gold once the learn level has a star (`stopRoles`). It hangs on the side the row comes from, so the road reads learn, then practice. Review levels and bosses are full stops on the road, bosses bigger.
+- A learn level is a smaller satellite of the practice level of the same key, joined to it by a short dashed link that turns gold once the learn level has a star (`stopRoles`). It hangs on the side the row comes from, so the road reads learn, then practice. Review levels, phrase levels and bosses are full stops on the road, bosses bigger.
 - The row of the current level gets extra room above it for the hero.
 - Each band starts with a sign: the chapter number with the stars earned out of the total and the mastery meter in one row, the region name, and a short mood line (`src/i18n/features/worldMap.ts`). Phones show the badges under the name and no mood line. The sign sits on the side away from where the road enters the band.
-- Levels are round badges with their focus keys. Learn levels carry a ✨ badge and review levels a 👑 badge for their mini boss, and the title names the kind and the keys, for example "Trening D" / "Тренування D" (`src/ui/levelKind.ts`). Unlocked learn, practice and review levels show the key dots under the keys, see [Key mastery](#key-mastery). Bosses have a crown. Locked levels show a lock, and their title says what to win first: "Wygraj poziomy przed powtórką" / "Виграй рівні перед повторенням" on a review whose practice levels are not all won, "Wygraj powtórkę przed bossem" / "Виграй повторення перед босом" on a boss whose review is not won, and "Najpierw ukończ wcześniejsze poziomy" / "Спочатку пройди попередні рівні" on any other level outside the open window (`lockReason` in `src/course/course.ts`). Levels with stars glow in the region colour and show their stars on a pill across their lower edge. The open levels pulse. Levels a placement skipped have a dashed ring, see [Placement test](#placement-test). The current level also has a Play tag, and the hero stands on it.
+- Levels are round badges with their focus keys. Learn levels carry a ✨ badge and review levels a 👑 badge for their mini boss, and the title names the kind and the keys, for example "Trening D" / "Тренування D" (`src/ui/levelKind.ts`). Unlocked learn, practice and review levels show the key dots under the keys, see [Key mastery](#key-mastery). Phrase levels show 💬 in place of the keys, and their title is "Krótkie zdania" / "Короткі речення". Bosses have a crown. Locked levels show a lock, and their title says what to win first: "Wygraj poziomy przed powtórką" / "Виграй рівні перед повторенням" on a review whose practice levels are not all won, "Wygraj powtórkę przed bossem" / "Виграй повторення перед босом" on a boss whose review is not won, and "Najpierw ukończ wcześniejsze poziomy" / "Спочатку пройди попередні рівні" on any other level outside the open window (`lockReason` in `src/course/course.ts`). Levels with stars glow in the region colour and show their stars on a pill across their lower edge. The open levels pulse. Levels a placement skipped have a dashed ring, see [Placement test](#placement-test). The current level also has a Play tag, and the hero stands on it.
 - The hero on the current level wears the equipped hat and has the equipped pet in front of its hip, a little larger than in the game. The hero is framed like the plain portrait, so it keeps the same size, and a hat rises above the marker. It is a rendered image, not a live 3D view, so the map stays light on phones (`src/ui/OutfitAvatar.ts`, `src/ui/portraits/OutfitStudio.ts`). Until the image is ready, and when it cannot be rendered, the plain portrait shows. Each outfit is rendered once per session and kept in memory, so reopening the map shows it at once. With nothing equipped the hero is the plain portrait.
 - The header floats over the map: the avatar with the level number, the name, the rank and a thin XP bar, then the stars, the shop button with the coins and the sound toggle. A tap on the avatar goes back to the home screen. The shop button is the same as on the home screen: the bag, the label "Sklep" / "Крамниця" on bigger screens, the coins, and the green dot when something can be bought or claimed.
 - On open the map scrolls smoothly to the current level, or to the last open level when all levels have stars. Levels pop in as they scroll into view, at most 12 steps of 70 ms apart. With reduced motion the scroll is instant and nothing pops in.
@@ -1158,7 +1177,7 @@ Owner: `src/seo/contentSecurityPolicy.ts`.
 
 Owners: `src/app/devShortcut.ts`, `src/app/App.ts`.
 
-- In development only, `?level=<id>` starts a level directly, for example `http://localhost:5173/?level=jaskinia-19` for the cave boss. Every level id is in the table under [Regions and levels](#regions-and-levels).
+- In development only, `?level=<id>` starts a level directly, for example `http://localhost:5173/?level=jaskinia-20` for the cave boss. Every level id is in the table under [Regions and levels](#regions-and-levels).
 - It uses a temporary profile named Test. It takes the word language, the character, the inventory and the equipped pet and hat of the active profile, or the first character with Polish words and without items when there is none. Story and learn cards are skipped. Results are not saved.
 - In development only, `?arena=<key set>-<difficulty>` starts an endless arena run directly, for example `http://localhost:5173/?arena=las-2` for Las on Normalnie. The key set is a region id and the difficulty is the preset level from 1 to 4, see [Arena](#arena). It uses the same temporary profile, so the arena does not need to be open and results are not saved. A key set that the word language of the active profile does not have, such as Wyspa Ogonków with English words, opens the home screen.
 - In development only, `?daily=<key set>` starts today's [Daily challenge](#daily-challenge) directly, for example `http://localhost:5173/?daily=las`, and `&weekday=<0..6>` forces the format of a weekday, 0 for Monday, for example `?daily=las&weekday=1` for Dwie minuty. It uses the same temporary profile, so results are not saved.
@@ -1172,6 +1191,6 @@ Not built yet. In this order:
 1. More arena modes: a race against a shadow and modifiers in free play.
 2. Daily training: short sessions built from weak keys, with spaced repetition and streaks.
 3. Typing test with certificates.
-4. New chapters after the letters: capitals, numbers, sentences and speed.
+4. New chapters after the letters: numbers and speed.
 5. Runner segments.
 6. Own avatars from Ready Player Me, deferred.

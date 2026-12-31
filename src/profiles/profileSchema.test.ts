@@ -262,6 +262,17 @@ describe('normalizeProfile', () => {
     expect(Object.keys(profile?.levelResults ?? {})).toEqual(['polana-15', 'polana-17']);
   });
 
+  it('makes room for the phrase levels in a version 9 profile', () => {
+    const won = { stars: 2, score: 10, accuracy: 0.95, wpm: 12 };
+    const profile = normalizeProfile({
+      schemaVersion: 9,
+      id: 'x',
+      name: 'A',
+      levelResults: { 'gory-15': won, 'gory-16': won },
+    });
+    expect(profile?.levelResults).toEqual({ 'gory-15': won, 'gory-17': won });
+  });
+
   it('keeps the counters of a current profile and drops broken values', () => {
     const profile = normalizeProfile({
       schemaVersion: PROFILE_SCHEMA_VERSION,

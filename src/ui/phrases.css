@@ -1,0 +1,34 @@
+@import './screenSizes.css';
+
+.keycap.keycap-space {
+  width: min(360px, 100%);
+  height: 72px;
+  padding-inline: 48px;
+  font-size: 1.6rem;
+}
+
+.word-label .next-space {
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--accent) 70%, transparent);
+}
+
+@media (--phone) {
+  .keycap.keycap-space {
+    height: 52px;
+    font-size: 1.2rem;
+  }
+
+  .keyboard.keyboard-compact:has(.key-space) {
+    --key-size: clamp(32px, calc((40dvh - 30px - var(--safe-bottom)) / 4), 46px);
+  }
+
+  .keyboard-compact .key.key-space {
+    max-width: 60%;
+  }
+}
+
+@media (--phone-landscape) {
+  .keyboard.keyboard-compact:has(.key-space) {
+    --key-size: clamp(28px, calc((40dvh - 30px - var(--safe-bottom)) / 4), 40px);
+  }
+}

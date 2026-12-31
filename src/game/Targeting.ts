@@ -1,3 +1,5 @@
+import { withPlainSpace } from '../course/letters';
+
 export interface Typable {
   readonly expectedChar: string | undefined;
   readonly isComplete: boolean;
@@ -25,7 +27,8 @@ export class Targeting<T extends Typable> {
   }
 
   type(char: string, ranked: readonly T[]): Keystroke<T> {
-    const matching = this.pool(ranked).filter((item) => item.expectedChar === char);
+    const typed = withPlainSpace(char);
+    const matching = this.pool(ranked).filter((item) => item.expectedChar === typed);
     if (!matching.length) return MISS;
     this.narrowTo(matching);
     matching.forEach((item) => item.advance());

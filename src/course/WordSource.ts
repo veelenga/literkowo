@@ -211,7 +211,8 @@ export class WordSource {
 
 function poolsFor(language: WordLanguage, rules: WordRules): WordPools {
   const fresh = rules.focusKeys || rules.allowedKeys;
-  const realWords = WORD_LISTS[language].filter((word) => isSpelledWith(word, rules.allowedKeys));
+  const listed = rules.wordList ?? WORD_LISTS[language];
+  const realWords = listed.filter((word) => isSpelledWith(word, rules.allowedKeys));
   const ease = new Map(realWords.map((word) => [word, easeOf(word, fresh)]));
   return { rules, fresh, realWords, ease, byKeys: new Map() };
 }
