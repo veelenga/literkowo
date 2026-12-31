@@ -439,7 +439,7 @@ export class Game {
       isMini ? MINI_BOSS_SCALE : BOSS_SCALE,
     );
     this.boss = boss;
-    this.spawnScripted(() => this.addEnemy(boss, BOSS_SPAWN_RADIUS, this.script.angle()));
+    this.spawnScripted(() => this.addEnemy(boss, BOSS_SPAWN_RADIUS, this.script.bossAngle()));
   }
 
   private addEnemy(enemy: Enemy, radius?: number, angle?: number): void {

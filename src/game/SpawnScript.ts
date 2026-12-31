@@ -7,11 +7,16 @@ import type { Phase } from './RunPlan';
 
 const WORDS_STREAM = 'scriptWords';
 const ARC_STREAM = 'scriptArc';
-const SPAWN_ARC_MARGIN = 0.35;
-const SPAWN_ARC = { from: Math.PI - SPAWN_ARC_MARGIN, span: Math.PI + SPAWN_ARC_MARGIN * 2 };
+const SPAWN_ARC = halfCircleWith(0.35);
+const BOSS_ARC = halfCircleWith(-0.52);
 const BEHIND_HERO_GAP = 0.6;
 const NO_STARTS: ReadonlySet<string> = new Set();
 const FIRST_PHASE = 0;
+
+interface SpawnArc {
+  readonly from: number;
+  readonly span: number;
+}
 
 export interface SpawnScriptSetup {
   readonly language: WordLanguage;
@@ -52,6 +57,10 @@ export class SpawnScript {
     return spawnAngle(this.current.arc);
   }
 
+  bossAngle(): number {
+    return spawnAngle(this.current.arc, BOSS_ARC);
+  }
+
   nextIndex(): number {
     const index = this.spawns;
     this.spawns += 1;
@@ -73,8 +82,12 @@ export class SpawnScript {
   }
 }
 
-export function spawnAngle(random: RandomSource): number {
-  const sides = SPAWN_ARC.span - BEHIND_HERO_GAP;
+export function spawnAngle(random: RandomSource, { from, span } = SPAWN_ARC): number {
+  const sides = span - BEHIND_HERO_GAP;
   const turn = random.next() * sides;
-  return SPAWN_ARC.from + turn + (turn > sides / 2 ? BEHIND_HERO_GAP : 0);
+  return from + turn + (turn > sides / 2 ? BEHIND_HERO_GAP : 0);
+}
+
+function halfCircleWith(margin: number): SpawnArc {
+  return { from: Math.PI - margin, span: Math.PI + margin * 2 };
 }
