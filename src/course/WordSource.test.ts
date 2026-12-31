@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { levelWords, requireLevel } from '../testing/levels';
+import { levelWords, requireLevel, TEACHING_LEVELS } from '../testing/levels';
 import { difficultyFor, FOCUS_WORD_LENGTHS, PRACTICE_LENGTHS } from './difficulty';
 import { LEVELS, REGIONS } from './catalog';
 import { allowedKeysFor } from './course';
@@ -137,7 +137,7 @@ describe('WordSource', () => {
   });
 
   it.each(REGIONS.map((region) => region.id))('only uses keys unlocked so far in %s', (id) => {
-    const levels = LEVELS.filter((level) => level.regionId === id && !level.isBoss);
+    const levels = TEACHING_LEVELS.filter((level) => level.regionId === id);
     for (const level of levels) {
       const allowed = allowedKeysFor(level, 'pl');
       const source = levelWords(level, 'pl');
@@ -239,7 +239,7 @@ describe('WordSource', () => {
 
   it('short words have three or four letters', () => {
     const { min, max } = SHORT_LENGTH;
-    for (const id of ['polana-17', 'jaskinia-19']) {
+    for (const id of ['polana-17', 'jaskinia-20']) {
       const source = levelWords(requireLevel(id), 'pl');
       for (let i = 0; i < SAMPLES; i += 1) {
         const word = source.shortWord();
@@ -310,7 +310,7 @@ describe('WordSource', () => {
   });
 
   it('picks more real words with a weak key', () => {
-    const level = requireLevel('jaskinia-19');
+    const level = requireLevel('jaskinia-20');
     const words = (weights?: KeyWeights) => {
       const source = levelWords(level, 'en', weights);
       return Array.from({ length: WEIGHTED_SAMPLES }, () => source.bossWord());

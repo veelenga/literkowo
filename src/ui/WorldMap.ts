@@ -17,7 +17,7 @@ import {
 import { followScroll, revealOnEnter, type StopEffect } from './map/journeyMotion';
 import { mapHeader } from './map/mapHeader';
 import { ART_HEIGHT, ART_WIDTH, CEILING_HEIGHT, regionArt, type ArtLayer } from './map/regionArt';
-import { keyLabel, levelTitle } from './levelKind';
+import { drillsKeys, keyLabel, levelTitle } from './levelKind';
 import { keyDots, masteryMeter } from './mastery';
 import { hasAmbientMotion } from './menuMotion';
 import { scrollBehavior, prefersReducedMotion } from './motionPreference';
@@ -30,6 +30,7 @@ import './worldMap.css';
 
 const LEVEL_STARS = { className: 'level-stars', delayMs: 260, staggerMs: 110 };
 const BOSS_FACE = '🌑';
+const PHRASES_FACE = '💬';
 const KIND_BADGES: Readonly<Partial<Record<LevelKind, string>>> = { learn: '✨', review: '👑' };
 const HALF = 2;
 const STOP_CLASS = 'journey-stop';
@@ -291,14 +292,17 @@ export class WorldMap {
       level.isBoss ? el('span', { class: 'node-crown' }, icon('crown', 'node-crown-icon')) : null,
       state === 'locked' ? null : kindBadge(level.kind),
       this.nodeFace(level, state),
-      state === 'locked' || level.isBoss ? null : keyDots(level.focusKeys, this.profile.keyStats),
+      state === 'locked' || !drillsKeys(level)
+        ? null
+        : keyDots(level.focusKeys, this.profile.keyStats),
     );
   }
 
   private nodeFace(level: Level, state: NodeState): Element {
     if (state === 'locked') return icon('lock', 'node-lock');
     if (level.isBoss) return el('span', { class: 'level-label level-label-boss', text: BOSS_FACE });
-    return el('span', { class: 'level-label', text: keyLabel(level.focusKeys) });
+    const text = level.kind === 'phrases' ? PHRASES_FACE : keyLabel(level.focusKeys);
+    return el('span', { class: 'level-label', text });
   }
 
   private stateOf(level: Level): NodeState {

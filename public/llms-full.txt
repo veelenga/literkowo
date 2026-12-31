@@ -37,19 +37,21 @@ Stars: one at 85% accuracy, two at 93%, three at 97%. A lost level earns no star
 
 ## The course
 
-Every level adds one new key, except the first, which teaches f and j together. A learn level introduces a key, a practice level right after it uses real words with that key, a review after every two keys mixes everything learned so far and ends with a mini boss, and a boss level closes each region. A level opens when the levels before it are won, and the child can try up to three levels ahead. Polish letters are typed with right Alt, and AltGr works on Windows.
+Every level adds one new key, except the first, which teaches f and j together. A learn level introduces a key, a practice level right after it uses real words with that key, a review after every two keys mixes everything learned so far and ends with a mini boss, and a boss level closes each region. In the mountains, the cave and on the island, a level with short sentences comes right before the boss. A level opens when the levels before it are won, and the child can try up to three levels ahead. Polish letters are typed with right Alt, and AltGr works on Windows.
 
 | Region        | Polish and Ukrainian name        | Theme     | New keys          | Levels |
 | ------------- | -------------------------------- | --------- | ----------------- | ------ |
 | Meadow        | Polana / Галявина                | meadow    | f j d k s l a     | 17     |
 | Forest        | Las / Ліс                        | forest    | g h e i r u       | 16     |
-| Mountains     | Góry / Гори                      | mountains | t y w o q p       | 16     |
-| Cave          | Jaskinia / Печера                | cave      | v m c n x z b     | 19     |
-| Island        | Wyspa Ogonków / Острів Хвостиків | island    | ą ę ó ł ś ć ż ź ń | 24     |
+| Mountains     | Góry / Гори                      | mountains | t y w o q p       | 17     |
+| Cave          | Jaskinia / Печера                | cave      | v m c n x z b     | 20     |
+| Island        | Wyspa Ogonków / Острів Хвостиків | island    | ą ę ó ł ś ć ż ź ń | 25     |
 
-Profiles that type Polish words play all 92 levels. Profiles that type English words play 68, since the island teaches Polish letters. Every region has its own landscape, colours, enemy shape and music.
+Profiles that type Polish words play all 95 levels. Profiles that type English words play 70, since the island teaches Polish letters. Every region has its own landscape, colours, enemy shape and music.
 
 Words fit the keys taught so far. Early levels use short letter combinations that are easy to type, later levels use real words from lists of about 1250 Polish and 950 English words that are safe for kids. Real words come first wherever enough of them fit the keys, and a word does not come back within the next 8 words. Letter combinations fill in where few real words fit, such as q, v and x in Polish. The pace grows smoothly along the course.
+
+The sentence levels (Krótkie zdania) send 12 sentences of 2 to 4 words, such as "to jest tort" or "dad plays guitar", and teach the space bar with the thumbs. The sentences use only letters the child knows by then, with no capitals and no punctuation. They come slowly, at most two at a time, and without special enemies. On a phone the keyboard on the screen gets a space bar for these levels. The sentence level opens together with the boss, so a child can also play it later.
 
 ## Key mastery
 

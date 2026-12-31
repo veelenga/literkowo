@@ -106,6 +106,7 @@ describe('CourseFlow', () => {
     expect(run.plan.lives).toBe(LEVEL_LIVES);
     expect(run.rotateHint).toBe(true);
     expect(run.canEnd).toBe(false);
+    expect(run.typesSpaces).toBe(false);
   });
 
   it('plays the intro story once before the learn card of the first level', () => {
@@ -129,6 +130,17 @@ describe('CourseFlow', () => {
     flow.open(bossPlayer(), BOSS);
     expect(overlays).toHaveLength(0);
     expect(runs[0].level.id).toBe(BOSS.id);
+  });
+
+  it('shows the space bar before a phrase level, types spaces in it and saves its stars', () => {
+    const { flow, runs, overlays, saved } = setup();
+    flow.open(newPlayer(), requireLevel('gory-16'));
+    expect(overlays[0].element.querySelector('.keycap-space')?.textContent).toBe('Spacja');
+    click(overlays[0], '.learn-panel .button-primary');
+    expect(runs[0].typesSpaces).toBe(true);
+    runs[0].onFinished(WON);
+    expect(saved[0].levelResults['gory-16']?.stars).toBe(3);
+    overlays.forEach((overlay) => overlay.dispose());
   });
 
   it('saves the stars and the coin payout of a won level', () => {

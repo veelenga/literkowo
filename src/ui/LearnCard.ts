@@ -26,7 +26,7 @@ export function learnCard(level: Level, keyStats: KeyStats, actions: StartCardAc
 
 function guidance(level: Level): Element[] {
   if (level.kind === 'learn') return [handsDiagram(level.newKeys), cardHint(i18n.t.placeFingers)];
-  if (level.kind === 'boss') return [];
+  if (level.kind !== 'practice' && level.kind !== 'review') return [];
   return [cardHint(i18n.t.features.course.hints[level.kind])];
 }
 

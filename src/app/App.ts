@@ -30,7 +30,6 @@ import {
   devArenaFromUrl,
   devDailyFromUrl,
   devLevelFromUrl,
-  devPhrasesFromUrl,
   devPlacementFromUrl,
   devProfile,
   unlockAudioOnFirstInput,
@@ -41,7 +40,6 @@ import { visitShop, type FlowHost } from './flowHost';
 import type { GameRun } from './GameRun';
 import { loadGameModule, prefetchGameModule, type GameModule } from './gameModule';
 import { PageAttention } from './PageAttention';
-import { PhrasesFlow } from './PhrasesFlow';
 import { PlacementFlow } from './PlacementFlow';
 import { progressBackupActions } from './progressBackup';
 import { saveWatch } from './saveWatch';
@@ -87,7 +85,6 @@ export class App {
     clearScreen: () => this.leaveScreen(),
   });
   private readonly placement = new PlacementFlow(this.host);
-  private readonly phrases = new PhrasesFlow(this.host);
   private game: Game | undefined;
   private run: GameRun | undefined;
   private touch: TouchTyping | undefined;
@@ -123,8 +120,6 @@ export class App {
     const daily = devDailyFromUrl(profile.wordLanguage);
     if (daily) return () => this.arena.startDaily(profile, daily);
     if (devPlacementFromUrl()) return () => this.placement.start(profile);
-    const phrases = devPhrasesFromUrl();
-    if (phrases) return () => this.phrases.open({ ...profile, wordLanguage: phrases });
     return undefined;
   }
 

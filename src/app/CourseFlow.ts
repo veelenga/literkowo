@@ -15,6 +15,8 @@ import type { Profile } from '../profiles/Profile';
 import type { StoryScene } from '../story/story';
 import { learnCard } from '../ui/LearnCard';
 import { levelResult } from '../ui/LevelResult';
+import { phraseCard } from '../ui/PhraseCard';
+import type { StartCardActions } from '../ui/startCard';
 import { storyCard } from '../ui/StoryCard';
 import { earnedOf } from './earned';
 import { visitShop, type FlowHost, type Leave } from './flowHost';
@@ -29,9 +31,9 @@ export class CourseFlow {
 
   open(profile: Profile, level: Level): void {
     const story = storyBefore(profile, level);
-    if (!story) return this.showLearnCard(profile, level);
+    if (!story) return this.showStartCard(profile, level);
     const seen = this.host.save(markStorySeen(profile, story.id));
-    this.showStory(story, () => this.showLearnCard(seen, level));
+    this.showStory(story, () => this.showStartCard(seen, level));
   }
 
   start(profile: Profile, level: Level): void {
@@ -40,19 +42,21 @@ export class CourseFlow {
       plan: levelPlan(level, profile.wordLanguage),
       rotateHint: courseFor(profile.wordLanguage).isFirst(level),
       canEnd: false,
+      typesSpaces: level.kind === 'phrases',
       onFinished: (result) => this.finish(profile, level, result),
       restart: () => this.start(profile, level),
     });
   }
 
-  private showLearnCard(profile: Profile, level: Level): void {
+  private showStartCard(profile: Profile, level: Level): void {
     if (level.isBoss) return this.start(profile, level);
-    this.host.openOverlay(
-      learnCard(level, profile.keyStats, {
-        onStart: this.host.dismissThen(() => this.start(profile, level)),
-        onClose: this.host.dismissThen(() => this.host.showMap(profile)),
-      }),
-    );
+    const actions: StartCardActions = {
+      onStart: this.host.dismissThen(() => this.start(profile, level)),
+      onClose: this.host.dismissThen(() => this.host.showMap(profile)),
+    };
+    const card =
+      level.kind === 'phrases' ? phraseCard(actions) : learnCard(level, profile.keyStats, actions);
+    this.host.openOverlay(card);
   }
 
   private finish(profile: Profile, level: Level, result: GameResult): void {

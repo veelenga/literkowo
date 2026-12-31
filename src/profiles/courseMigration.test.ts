@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { courseFor } from '../course/course';
 import { courseProgress } from '../testing/courseProgress';
 import { levelById } from '../course/catalog';
-import { gradualCourseResults, lettersOnlyResults } from './courseMigration';
+import { requireLevel } from '../testing/levels';
+import { gradualCourseResults, lettersOnlyResults, phraseLevelResults } from './courseMigration';
 
 const BOSS = '';
 const OLD_COURSE: Readonly<Record<string, string>> = {
@@ -39,7 +40,8 @@ function oldResults(ids: readonly string[], stars = 2): Record<string, unknown> 
 }
 
 function migratedIds(ids: readonly string[]): string[] {
-  return Object.keys(lettersOnlyResults(gradualCourseResults(oldResults(ids))));
+  const migrated = phraseLevelResults(lettersOnlyResults(gradualCourseResults(oldResults(ids))));
+  return Object.keys(migrated);
 }
 
 function lastTarget(oldId: string): string | undefined {
@@ -97,7 +99,8 @@ describe('gradualCourseResults', () => {
 
   it('maps every old level of both courses', () => {
     const migrated = migratedIds(Object.keys(OLD_COURSE));
-    expect(migrated).toEqual(courseFor('pl').levels.map((level) => level.id));
+    const played = courseFor('pl').levels.filter((level) => level.kind !== 'phrases');
+    expect(migrated).toEqual(played.map((level) => level.id));
   });
 
   it('ignores ids that were never part of the old course', () => {
@@ -131,5 +134,39 @@ describe('lettersOnlyResults', () => {
 
   it('gives no results for a broken value', () => {
     expect(lettersOnlyResults(null)).toEqual({});
+  });
+});
+
+describe('phraseLevelResults', () => {
+  it('moves the bosses after the new phrase levels and leaves those unplayed', () => {
+    const migrated = phraseLevelResults({
+      'las-16': result(1),
+      'gory-15': result(2),
+      'gory-16': result(3),
+      'jaskinia-18': result(1),
+      'jaskinia-19': result(2),
+      'wyspa-24': result(1),
+    });
+    expect(migrated).toEqual({
+      'las-16': result(1),
+      'gory-15': result(2),
+      'gory-17': result(3),
+      'jaskinia-18': result(1),
+      'jaskinia-20': result(2),
+      'wyspa-25': result(1),
+    });
+  });
+
+  it('keeps the place of a player who has beaten a boss that moved', () => {
+    const migrated = phraseLevelResults(oldResults(['gory-15', 'gory-16', 'jaskinia-1']));
+    const results = Object.fromEntries(Object.keys(migrated).map((id) => [id, result(2)]));
+    const course = courseFor('pl');
+    const progress = courseProgress(results);
+    expect(course.current(progress)?.id).toBe('jaskinia-2');
+    expect(course.isUnlocked(requireLevel('gory-16'), progress)).toBe(true);
+  });
+
+  it('gives no results for a broken value', () => {
+    expect(phraseLevelResults(null)).toEqual({});
   });
 });

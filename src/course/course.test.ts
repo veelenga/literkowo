@@ -32,8 +32,8 @@ describe('courseFor', () => {
 
   it('ends the English course before the Polish letters region', () => {
     expect(english.levels.some((candidate) => candidate.regionId === 'wyspa')).toBe(false);
-    expect(english.next(level('jaskinia-19'))).toBeUndefined();
-    expect(polish.next(level('jaskinia-19'))?.id).toBe('wyspa-1');
+    expect(english.next(level('jaskinia-20'))).toBeUndefined();
+    expect(polish.next(level('jaskinia-20'))?.id).toBe('wyspa-1');
   });
 
   it('does not step from a level outside the course', () => {
@@ -103,6 +103,14 @@ describe('courseFor', () => {
       'las-2',
       'las-3',
     ]);
+  });
+
+  it('opens a phrase level and the boss after it once the review before them is won', () => {
+    const review = polish.levels.filter(({ order }) => order < level('gory-16').order);
+    const progress = courseProgress(won(...review.map(({ id }) => id)));
+    expect(polish.current(progress)?.id).toBe('gory-16');
+    expect(polish.isUnlocked(level('gory-17'), progress)).toBe(true);
+    expect(polish.isUnlocked(level('jaskinia-1'), progress)).toBe(false);
   });
 
   it('puts the current level on the first open level after the furthest win', () => {
@@ -175,7 +183,7 @@ describe('courseFor', () => {
     const progress = courseProgress({}, 'wyspa');
     expect(english.placedRegion(progress)?.id).toBe('jaskinia');
     expect(english.levels.every((candidate) => english.isUnlocked(candidate, progress))).toBe(true);
-    expect(english.isSkipped(level('jaskinia-19'), progress)).toBe(true);
+    expect(english.isSkipped(level('jaskinia-20'), progress)).toBe(true);
     expect(english.current(progress)?.id).toBe('jaskinia-1');
   });
 

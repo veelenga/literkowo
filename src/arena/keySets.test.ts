@@ -42,8 +42,8 @@ describe('openKeySets', () => {
   });
 
   it('opens every region after the last boss', () => {
-    expect(ids(profileUpTo('wyspa-24'))).toEqual(['polana', 'las', 'gory', 'jaskinia', 'wyspa']);
-    expect(ids(profileUpTo('jaskinia-19', 'en'))).toEqual(['polana', 'las', 'gory', 'jaskinia']);
+    expect(ids(profileUpTo('wyspa-25'))).toEqual(['polana', 'las', 'gory', 'jaskinia', 'wyspa']);
+    expect(ids(profileUpTo('jaskinia-20', 'en'))).toEqual(['polana', 'las', 'gory', 'jaskinia']);
   });
 
   it('opens the regions up to the placement', () => {

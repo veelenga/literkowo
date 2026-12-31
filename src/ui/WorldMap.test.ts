@@ -65,6 +65,15 @@ describe('WorldMap', () => {
     expect(badges).toEqual(['✨', null, '👑']);
   });
 
+  it('marks a phrase level with a speech bubble instead of keys', () => {
+    const profile = createProfile('Ola', 'a');
+    const map = mapOf({ ...profile, levelResults: { 'gory-15': DONE } });
+    const node = nodes(map).find((candidate) => candidate.classList.contains('is-phrases'));
+    expect(node?.title).toBe('Krótkie zdania');
+    expect(node?.querySelector('.level-label')?.textContent).toBe('💬');
+    expect(node?.querySelector('.node-keys')).toBeNull();
+  });
+
   it('shows the levels of the window as open with the hero on the first one', () => {
     const profile = createProfile('Ola', 'a');
     const results = { 'polana-1': DONE, 'polana-2': DONE, 'polana-3': DONE };

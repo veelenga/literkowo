@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { SPACE } from '../course/letters';
 import { Targeting, type Keystroke, type Typable } from './Targeting';
 
 class FakeWord implements Typable {
@@ -43,6 +44,12 @@ function misses(keystrokes: readonly Keystroke<FakeWord>[]): number {
 }
 
 describe('Targeting', () => {
+  it('takes a no-break space for a space', () => {
+    const { board, type } = setup(`to${SPACE}jest`);
+    expect(type('to\u00a0j').map(({ kind }) => kind)).toEqual(['hit', 'hit', 'hit', 'hit']);
+    expect(board[0].typed).toBe(4);
+  });
+
   it('completes the word the player meant when two words share a first letter', () => {
     const { board, targeting, type } = setup('jjkj', 'jij');
     const [nearest, meant] = board;

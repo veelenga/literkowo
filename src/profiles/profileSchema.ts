@@ -23,7 +23,7 @@ import {
   type Profile,
 } from './Profile';
 import { seededCounters } from './countersMigration';
-import { gradualCourseResults, lettersOnlyResults } from './courseMigration';
+import { gradualCourseResults, lettersOnlyResults, phraseLevelResults } from './courseMigration';
 import {
   countOf,
   entriesOf,
@@ -51,6 +51,7 @@ const INVENTORY_SCHEMA_VERSION = 5;
 const GRADUAL_COURSE_SCHEMA_VERSION = 6;
 const ARENA_SCHEMA_VERSION = 7;
 const COUNTERS_SCHEMA_VERSION = 8;
+const LETTERS_ONLY_SCHEMA_VERSION = 9;
 const SCORE_PER_SEEDED_XP = 10;
 const KNOWN_PETS = PETS.map((pet) => pet.id);
 const KNOWN_HATS = HATS.map((hat) => hat.id);
@@ -81,6 +82,10 @@ const MIGRATIONS: Partial<Record<number, Migration>> = {
   [COUNTERS_SCHEMA_VERSION]: (raw) => ({
     ...raw,
     levelResults: lettersOnlyResults(raw.levelResults),
+  }),
+  [LETTERS_ONLY_SCHEMA_VERSION]: (raw) => ({
+    ...raw,
+    levelResults: phraseLevelResults(raw.levelResults),
   }),
 };
 

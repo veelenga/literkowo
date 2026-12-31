@@ -3,7 +3,7 @@ import { WORD_LANGUAGES, type WordLanguage } from '../profiles/Profile';
 
 export type ThemeId = 'meadow' | 'forest' | 'mountains' | 'cave' | 'island';
 
-export type LevelKind = 'learn' | 'practice' | 'review' | 'boss';
+export type LevelKind = 'learn' | 'practice' | 'review' | 'phrases' | 'boss';
 
 export interface Level {
   readonly id: string;
@@ -28,6 +28,7 @@ interface RegionSpec {
   theme: ThemeId;
   name: Record<UiLanguage, string>;
   keys: readonly string[];
+  hasPhrases?: boolean;
   languages?: readonly WordLanguage[];
 }
 
@@ -58,23 +59,26 @@ const REGION_SPECS: RegionSpec[] = [
     theme: 'mountains',
     name: { pl: 'Góry', uk: 'Гори' },
     keys: ['t', 'y', 'w', 'o', 'q', 'p'],
+    hasPhrases: true,
   },
   {
     id: 'jaskinia',
     theme: 'cave',
     name: { pl: 'Jaskinia', uk: 'Печера' },
     keys: ['v', 'm', 'c', 'n', 'x', 'z', 'b'],
+    hasPhrases: true,
   },
   {
     id: 'wyspa',
     theme: 'island',
     name: { pl: 'Wyspa Ogonków', uk: 'Острів Хвостиків' },
     keys: ['ą', 'ę', 'ó', 'ł', 'ś', 'ć', 'ż', 'ź', 'ń'],
+    hasPhrases: true,
     languages: ['pl'],
   },
 ];
 
-function regionSteps(keys: readonly string[]): LevelStep[] {
+function regionSteps({ keys, hasPhrases }: RegionSpec): LevelStep[] {
   const steps: LevelStep[] = [];
   let unreviewed = NO_KEYS;
   for (const key of keys) {
@@ -85,7 +89,9 @@ function regionSteps(keys: readonly string[]): LevelStep[] {
     unreviewed = NO_KEYS;
   }
   if (unreviewed) steps.push(reviewStep(unreviewed));
-  steps.push(bossStep(keys.join('')));
+  const regionKeys = keys.join('');
+  if (hasPhrases) steps.push(phrasesStep(regionKeys));
+  steps.push(bossStep(regionKeys));
   return steps;
 }
 
@@ -101,6 +107,10 @@ function reviewStep(keys: string): LevelStep {
   return { kind: 'review', newKeys: NO_KEYS, focusKeys: keys };
 }
 
+function phrasesStep(keys: string): LevelStep {
+  return { kind: 'phrases', newKeys: NO_KEYS, focusKeys: keys };
+}
+
 function bossStep(keys: string): LevelStep {
   return { kind: 'boss', newKeys: NO_KEYS, focusKeys: keys };
 }
@@ -112,7 +122,7 @@ function buildRegions(specs: RegionSpec[]): Region[] {
     theme: spec.theme,
     name: spec.name,
     languages: spec.languages ?? WORD_LANGUAGES,
-    levels: regionSteps(spec.keys).map((step, index) => ({
+    levels: regionSteps(spec).map((step, index) => ({
       ...step,
       id: `${spec.id}-${index + 1}`,
       regionId: spec.id,

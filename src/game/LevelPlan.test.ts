@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { COINS_PER_WORD } from '../course/coins';
 import { KIND_RULES, MINI_BOSS_HITS } from '../course/difficulty';
 import { LEVELS, REGIONS, type Level, type LevelKind } from '../course/catalog';
-import { requireLevel } from '../testing/levels';
+import { SPACE } from '../course/letters';
+import { phrasesFor } from '../course/phrases';
+import { requireLevel, TEACHING_LEVELS } from '../testing/levels';
+import { scriptedWords } from '../testing/runWords';
 import { LEVEL_LIVES, LEVEL_XP_FACTOR, levelPhases, levelPlan } from './LevelPlan';
 import type { Phase, RunPhase, RunPlan } from './RunPlan';
 
 const PRECISION = 6;
+const PHRASE_SEEDS = [1, 2, 3];
 
 const bossLevel = (regionIndex: number): Level =>
   REGIONS[regionIndex].levels.find((level) => level.isBoss)!;
@@ -110,7 +114,7 @@ describe('levelPlan', () => {
       spawnInterval: 4.342943,
       rampTo: { speed: 0.44175, spawnInterval: 4.33029 },
     });
-    expectSteady(plan.phaseAt(2), { kind: 'boss', count: 3, speed: 0.338681, spawnInterval: 0 });
+    expectSteady(plan.phaseAt(2), { kind: 'boss', count: 3, speed: 0.337447, spawnInterval: 0 });
     expect(plan.phaseAt(2)?.miniBoss).toBe(true);
     expect(plan.phaseAt(2)?.words).toBe(plan.phaseAt(1)?.words);
     expect(plan.phaseAt(3)).toBeUndefined();
@@ -125,7 +129,7 @@ describe('levelPlan', () => {
 
   it('runs a boss level as a single boss phase', () => {
     const plan = levelPlan(requireLevel('polana-17'), 'pl');
-    expectSteady(plan.phaseAt(0), { kind: 'boss', count: 6, speed: 0.338681, spawnInterval: 0 });
+    expectSteady(plan.phaseAt(0), { kind: 'boss', count: 6, speed: 0.337447, spawnInterval: 0 });
     expect(plan.phaseAt(1)).toBeUndefined();
     expect(plan.phaseAt(0)?.miniBoss).toBeUndefined();
     expect(plan.phaseAt(0)?.words).toEqual({
@@ -134,6 +138,29 @@ describe('levelPlan', () => {
       lengths: { min: 2, max: 5 },
       generatedLengths: { min: 2, max: 3 },
       stages: [],
+    });
+  });
+
+  it('runs a phrase level as a single phase with few phrases on the board', () => {
+    const plan = levelPlan(requireLevel('gory-16'), 'pl');
+    expect(plan.phaseAt(0)).toMatchObject({ kind: 'phrases', count: 12, boardSize: 2 });
+    expect(plan.phaseAt(0)?.words.allowedKeys).toBe(`fjdkslagheirutywoqp${SPACE}`);
+    expect(plan.phaseAt(1)).toBeUndefined();
+  });
+
+  it.each([
+    ['gory-16', 'pl'],
+    ['gory-16', 'en'],
+    ['jaskinia-19', 'pl'],
+    ['jaskinia-19', 'en'],
+    ['wyspa-24', 'pl'],
+  ] as const)('sends only listed phrases, each once, in %s in %s', (id, language) => {
+    const level = requireLevel(id);
+    const listed = phrasesFor(level.regionId, language);
+    PHRASE_SEEDS.forEach((seed) => {
+      const [sent] = scriptedWords({ ...levelPlan(level, language), seed }, language, 1);
+      expect(sent.filter((phrase) => !listed.includes(phrase))).toEqual([]);
+      expect(new Set(sent).size).toBe(sent.length);
     });
   });
 
@@ -163,6 +190,7 @@ describe('levelPhases', () => {
     expect(kinds('polana-2')).toEqual(['warmup', 'words']);
     expect(kinds('polana-3')).toEqual(['warmup', 'words', 'boss']);
     expect(kinds('polana-17')).toEqual(['boss']);
+    expect(kinds('gory-16')).toEqual(['phrases']);
   });
 
   it('matches the phases the plan gives by index', () => {
@@ -172,7 +200,7 @@ describe('levelPhases', () => {
   });
 
   it('starts every level at the pace the level before it ended with', () => {
-    const teaching = LEVELS.filter((level) => !level.isBoss).map(mainPhase);
+    const teaching = TEACHING_LEVELS.map(mainPhase);
     for (let index = 1; index < teaching.length; index += 1) {
       const previous = teaching[index - 1].rampTo;
       expect(teaching[index].speed).toBeCloseTo(previous?.speed ?? NaN, PRECISION);
@@ -181,14 +209,14 @@ describe('levelPhases', () => {
   });
 
   it('starts the warmup at the pace the main phase starts with', () => {
-    for (const level of LEVELS.filter((candidate) => !candidate.isBoss)) {
+    for (const level of TEACHING_LEVELS) {
       const [warmup, main] = phasesOf(level);
       expect(warmup.speed).toBe(main.speed);
     }
   });
 
   it('speeds up inside a level', () => {
-    for (const level of LEVELS.filter((candidate) => !candidate.isBoss)) {
+    for (const level of TEACHING_LEVELS) {
       const main = mainPhase(level);
       expect(main.rampTo?.speed).toBeGreaterThan(main.speed);
       expect(main.rampTo?.spawnInterval).toBeLessThan(main.spawnInterval);

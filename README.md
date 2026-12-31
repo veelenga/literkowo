@@ -6,7 +6,7 @@ A free typing adventure for kids: learn to touch type in Polish or English by be
 
 ![Literkowo: the hero in a wizard hat with a dragon pet fights word monsters on the island, with the journey map, the arena and the shop below](docs/screenshot.jpg)
 
-- **One new key per level.** A gradual course from `f j` on the home row to the Polish letters typed with right Alt, with finger hints, reviews and a boss at the end of each of the five worlds.
+- **One new key per level.** A gradual course from `f j` on the home row to the Polish letters typed with right Alt, with finger hints, reviews, short sentences from the third world on and a boss at the end of each of the five worlds.
 - **11 kinds of tricky enemies and real bosses.** Jumpers, ghosts, thieves, swarms, shields, bulls, chameleons and more, plus power words, bombers, mini bosses and a different boss in every world with its own attacks.
 - **Arena and shop.** Endless waves with medals once the first world is beaten, and coins that buy pets, hats and characters, each pet and hat with a small power.
 

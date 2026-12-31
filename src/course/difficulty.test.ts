@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { requireLevel } from '../testing/levels';
+import { requireLevel, TEACHING_LEVELS } from '../testing/levels';
 import { LEVELS, REGIONS, regionOf, type Region } from './catalog';
 import {
   difficultyFor,
@@ -18,7 +18,7 @@ const FIRST_LEVEL_SECONDS = 22;
 const SECONDS_PRECISION = 0;
 const SMALL_STEP = 1.02;
 const PRECISION = 6;
-const POLANA_BOSS_SPEED = 0.338681;
+const POLANA_BOSS_SPEED = 0.337447;
 
 function regionGrowth(region: Region): number {
   const teaching = region.levels.filter((level) => !level.isBoss);
@@ -57,7 +57,7 @@ describe('difficultyFor', () => {
   });
 
   it('reaches the last word speed at the end of the course', () => {
-    const lastTeaching = LEVELS.filter((level) => !level.isBoss).at(-1);
+    const lastTeaching = TEACHING_LEVELS.at(-1);
     expect(lastTeaching && levelTempo(lastTeaching).end.speed).toBeCloseTo(
       WORD_SPEED.last,
       PRECISION,
@@ -71,6 +71,21 @@ describe('difficultyFor', () => {
     expect(boss.start).toEqual(review);
     expect(boss.end).toEqual(review);
     expect(nextLearn).toEqual(review);
+  });
+
+  it('keeps the pace through a phrase level', () => {
+    const review = levelTempo(requireLevel('gory-15')).end;
+    expect(levelTempo(requireLevel('gory-16'))).toEqual({ start: review, end: review });
+  });
+
+  it('gives every phrase level the same calm pace, slower for the longer phrases', () => {
+    const [first, ...others] = LEVELS.filter((level) => level.kind === 'phrases').map(
+      difficultyFor,
+    );
+    others.forEach((other) => expect(other).toEqual(first));
+    expect(first.warmup).toBeUndefined();
+    expect(first.main.rampTo?.speed).toBeLessThan(first.main.speed);
+    expect(first.main.speed).toBeLessThan(WORD_SPEED.first);
   });
 
   it('allows single letters only in learn levels', () => {
